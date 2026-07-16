@@ -1,0 +1,16 @@
+# Put your custom commands here that should be executed once
+# the system init finished. By default this file does nothing.
+
+amixer cset name="HPOUT Switch" 1
+
+# capture
+
+amixer -Dhw:audiocodec cset name='Input2 Mux' 0
+amixer -Dhw:audiocodec cset name='Input3 Mux' 0
+amixer -Dhw:audiocodec cset name='MIC2 Input Select' 1
+amixer -Dhw:audiocodec cset name='MIC2 Switch' 1
+amixer -Dhw:audiocodec cset name='MIC3 Input Select' 1
+amixer -Dhw:audiocodec cset name='MIC3 Switch' 1
+
+
+exit 0
