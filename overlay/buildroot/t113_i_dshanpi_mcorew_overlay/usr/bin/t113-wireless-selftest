@@ -1,0 +1,61 @@
+#!/bin/sh
+
+LOG=/var/log/t113-wireless-selftest.log
+
+exec >>"$LOG" 2>&1
+
+echo "=== T113 wireless self-test: $(date) ==="
+
+count=0
+while [ ! -d /sys/class/net/wlan0 ] && [ "$count" -lt 100 ]; do
+	usleep 100000
+	count=$((count + 1))
+done
+
+if [ ! -d /sys/class/net/wlan0 ]; then
+	echo "WIFI: FAIL (wlan0 missing)"
+else
+	killall dhcpcd 2>/dev/null
+	mkdir -p /var/run/wpa_supplicant
+	ifconfig wlan0 up
+	if ! pidof wpa_supplicant >/dev/null; then
+		wpa_supplicant -B -Dnl80211 -i wlan0 -c /etc/wpa_supplicant.conf
+	else
+		wpa_cli -i wlan0 reconfigure >/dev/null
+	fi
+
+	count=0
+	while [ "$count" -lt 60 ]; do
+		[ "$(wpa_cli -i wlan0 status 2>/dev/null | sed -n 's/^wpa_state=//p')" = "COMPLETED" ] && break
+		sleep 1
+		count=$((count + 1))
+	done
+
+	if [ "$(wpa_cli -i wlan0 status 2>/dev/null | sed -n 's/^wpa_state=//p')" = "COMPLETED" ]; then
+		udhcpc -i wlan0 -n -q -t 5
+		echo "WIFI: PASS"
+		wpa_cli -i wlan0 status | grep -E '^(bssid|freq|ssid|wpa_state|ip_address|address)='
+		ip -4 addr show dev wlan0
+		ip route
+		ping -c 3 -W 2 1.1.1.1
+		ping -c 3 -W 2 www.baidu.com
+	else
+		echo "WIFI: FAIL (association timeout)"
+		wpa_cli -i wlan0 scan_results
+	fi
+fi
+
+if /etc/bluetooth/bt_init.sh start; then
+	if hciconfig hci0 up; then
+		echo "BLUETOOTH: PASS (controller up)"
+		hciconfig -a
+		echo "BLUETOOTH CLASSIC SCAN:"
+		hcitool -i hci0 scan
+	else
+		echo "BLUETOOTH: FAIL (hci0 cannot be raised)"
+	fi
+else
+	echo "BLUETOOTH: FAIL (initialization failed)"
+fi
+
+echo "=== self-test complete ==="

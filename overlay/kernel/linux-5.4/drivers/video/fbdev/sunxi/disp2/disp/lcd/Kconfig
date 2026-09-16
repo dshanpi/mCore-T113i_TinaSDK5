@@ -16,17 +16,11 @@ config LCD_SUPPORT_TFT720X1280
 	---help---
 		If you want to support dx0960be40a1 panel for display driver, select it.
 
-config LCD_SUPPORT_LT8912B
-        bool "LCD support LT8912B MIPI DSI to HDMI connector"
-        default n
-        ---help---
-                if you want to enable support for MIPI DSI to HDMI connector.
-
-config LCD_SUPPORT_AML020T024A_MIPI
-	bool "LCD support AML020T024A MIPI Panel"
+config LCD_SUPPORT_TFT800X1280
+	bool "LCD support VI101GP351 800x1280 MIPI DSI panel"
 	default n
 	---help---
-		If you want to support AML020T024A Panel for display driver, select it.
+		Enable the four-lane VI101GP351 panel used by dshanpi_mcorew.
 
 config LCD_SUPPORT_FD055HD003S
 	bool "LCD support fd055hd003s panel"

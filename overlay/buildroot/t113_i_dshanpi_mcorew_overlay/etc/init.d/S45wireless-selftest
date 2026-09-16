@@ -1,0 +1,16 @@
+#!/bin/sh
+
+case "$1" in
+	start)
+		/usr/bin/t113-wireless-selftest &
+		;;
+	stop)
+		killall t113-wireless-selftest 2>/dev/null
+		;;
+	*)
+		echo "Usage: $0 {start|stop}"
+		exit 1
+		;;
+esac
+
+exit 0

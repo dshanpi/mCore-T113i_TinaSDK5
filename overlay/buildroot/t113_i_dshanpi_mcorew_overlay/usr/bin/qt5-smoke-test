@@ -1,0 +1,6 @@
+#!/bin/sh
+
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-linuxfb}"
+export QT_QUICK_BACKEND="${QT_QUICK_BACKEND:-software}"
+
+exec /usr/bin/qmlscene /usr/share/qt5-smoke-test/main.qml "$@"

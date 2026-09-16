@@ -712,15 +712,31 @@
 		bias-pull-down;
 	};
 
+	pwm2_pin_a: pwm2@0 {
+		/* Carrier J2 pin 36: LCD_BL_PWM -> T113-i PB11/PWM2. */
+		pins = "PB11";
+		function = "pwm2";
+		drive-strength = <10>;
+		bias-pull-up;
+	};
+
+	pwm2_pin_b: pwm2@1 {
+		pins = "PB11";
+		function = "gpio_in";
+		muxsel = <0>;
+		bias-pull-down;
+	};
+
 	pwm3_pin_a: pwm3@0 {
-		pins = "PB0";
+		/* Temporary backlight jumper: PD19 has native PWM3 mux function 5. */
+		pins = "PD19";
 		function = "pwm3";
 		drive-strength = <10>;
 		bias-pull-up;
 	};
 
 	pwm3_pin_b: pwm3@1 {
-		pins = "PB0";
+		pins = "PD19";
 		function = "gpio_in";
 		bias-pull-down;
 	};
@@ -746,34 +762,6 @@
 	ledc_pins_b: ledc@1 {
 		pins = "PF2";
 		function = "gpio_in";
-	};
-	rgb24_pins_a: rgb24@0 {
-		allwinner,pins = "PB2", "PB3", "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", \
-			"PB4", "PB5", "PD6", "PD7", "PD8", "PD9", "PD10", "PD11", \
-			"PB6", "PB7", "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", \
-			"PD18", "PD19", "PD20", "PD21";
-		allwinner,pname = "lcdd0", "lcdd1", "lcdd2", "lcdd3", "lcdd4", "lcdd5", "lcdd6", "lcdd7", \
-			"lcdd8", "lcdd9", "lcdd10", "lcdd11", "lcdd12", "lcdd13", "lcdd14", "lcdd15", \
-			"lcdd16", "lcdd17", "lcdd18", "lcdd19", "lcdd20", "lcdd21", "lcdd22", "lcdd23", \
-			"lcdclk", "lcdde", "lcdhsync", "lcdvsync";
-		allwinner,function = "lcd0";
-		allwinner,muxsel = <2>;
-		allwinner,drive = <3>;
-		allwinner,pull = <0>;
-	};
-	rgb24_pins_b: rgb24@1 {
-		allwinner,pins = "PB2", "PB3", "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", \
-			"PB4", "PB5", "PD6", "PD7", "PD8", "PD9", "PD10", "PD11", \
-			"PB6", "PB7", "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", \
-			"PD18", "PD19", "PD20", "PD21";
-		allwinner,pname = "lcdd0", "lcdd1", "lcdd2", "lcdd3", "lcdd4", "lcdd5", "lcdd6", "lcdd7", \
-			"lcdd8", "lcdd9", "lcdd10", "lcdd11", "lcdd12", "lcdd13", "lcdd14", "lcdd15", \
-			"lcdd16", "lcdd17", "lcdd18", "lcdd19", "lcdd20", "lcdd21", "lcdd22", "lcdd23", \
-			"lcdclk", "lcdde", "lcdhsync", "lcdvsync";
-		allwinner,function = "io_disabled";
-		allwinner,muxsel = <7>;
-		allwinner,drive = <3>;
-		allwinner,pull = <0>;
 	};
 	dsi4lane_pins_a: dsi4lane@0 {
         allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
@@ -934,34 +922,15 @@
 	pinctrl-0 = <&twi2_pins_a>;
 	pinctrl-1 = <&twi2_pins_b>;
 	pinctrl-names = "default", "sleep";
-	twi_drv_used = <1>;
+	twi_drv_used = <0>;
 	dmas = <&dma 45>, <&dma 45>;
 	dma-names = "tx", "rx";
-	status = "okay";
-
-		focaltech@38{
-	                status = "okay";
-	                compatible = "focaltech,fts";
-	                reg = <0x38>;
-	                interrupt-parent = <&pio>;
-	                // interrupts = <PD 17 IRQ_TYPE_LEVEL_LOW>; /* old hardware */
-	                interrupts = <PB 10 IRQ_TYPE_LEVEL_LOW>;
-	                // focaltech,reset-gpio = <&pio PD 18 GPIO_ACTIVE_HIGH>; /* old hardware */
-	                focaltech,reset-gpio = <&pio PE 17 GPIO_ACTIVE_HIGH>;
-	                // focaltech,irq-gpio = <&pio PD 17 IRQ_TYPE_LEVEL_LOW>; /* old hardware */
-	                focaltech,irq-gpio = <&pio PB 10 IRQ_TYPE_LEVEL_LOW>;
-                
-                focaltech,max-touch-number = <10>;
-                focaltech,display-coords =  <0 0 320 480>;
-
-                focaltech,reg_vdd = <0x0000001f>;
-                focaltech,reg_avdd = <0x0000001f>;
-        };
+	status = "disabled";
 
 	lt8912b@48 {
 		compatible = "lt,lt8912b";
 		reg = <0x48>;
-		status = "okay";
+		status = "disabled";
 	};
 
 };
@@ -1048,7 +1017,7 @@
 	};
 
 	st7789v@0 {
-                status = "okay";
+		status = "disabled";
                 compatible = "sitronix,st7789v";
                 reg = <0>;
                 spi-max-frequency = <10000000>;
@@ -1210,8 +1179,8 @@ this option is necessary if CONFIG_SUNXI_PM_DOMAINS enable
 	btlpm: btlpm@0 {
 		compatible  = "allwinner,sunxi-btlpm";
 		uart_index  = <0x1>;
-		bt_wake     = <&pio PD 13 GPIO_ACTIVE_HIGH>;
-		bt_hostwake = <&pio PD 12 GPIO_ACTIVE_HIGH>;
+		bt_wake     = <&pio PG 16 GPIO_ACTIVE_HIGH>;
+		bt_hostwake = <&pio PG 17 GPIO_ACTIVE_HIGH>;
 		status      = "okay";
 	};
 	ddr_mgt:addr_mgt {
@@ -1376,8 +1345,8 @@ chn_cfg_mode     : Hardware DE channel allocation config. 0:single display with 
 	def_output_dev           = <0>;
 
 	fb0_format               = <0>;
-	fb0_width                = <0>;
-	fb0_height               = <0>;
+	fb0_width                = <800>;
+	fb0_height               = <1280>;
 
 	fb1_format               = <0>;
 	fb1_width                = <0>;
@@ -1522,40 +1491,47 @@ pull up or pull down(default 0), driver level(default 1), data>
 #endif
 
 &lcd0 {
-        lcd_used            = <1>;
+	lcd_used            = <1>;
 
-        lcd_driver_name     = "panel-lt8912b-hdmi";
-        lcd_backlight       = <255>;
-        lcd_if              = <4>;
+	lcd_driver_name     = "tft800x1280";
+	lcd_if              = <4>;
 
-        lcd_x               = <1920>;
-        lcd_y               = <1080>;
-        lcd_dclk_freq       = <148>;
+	lcd_x               = <800>;
+	lcd_y               = <1280>;
+	lcd_width           = <135>;
+	lcd_height          = <216>;
+	lcd_dclk_freq       = <86>;
 
-        lcd_hbp             = <192>;
-        lcd_ht              = <2200>;
-        lcd_hspw            = <44>;
-        lcd_vbp             = <41>;
-        lcd_vt              = <1125>;
-        lcd_vspw            = <5>;
+	lcd_hbp             = <80>;
+	lcd_ht              = <980>;
+	lcd_hspw            = <20>;
+	lcd_vbp             = <12>;
+	lcd_vt              = <1316>;
+	lcd_vspw            = <4>;
 
-        lcd_dsi_lane        = <4>;
-        lcd_dsi_if          = <0>;
-        lcd_dsi_format      = <0>;
-        lcd_dsi_te          = <0>;
-        lcd_frm             = <0>;
-        lcd_io_phase        = <0>;
-        lcd_gamma_en        = <0>;
-        lcd_bright_curve_en = <0>;
-        lcd_cmap_en         = <0>;
+	lcd_dsi_lane        = <4>;
+	lcd_dsi_if          = <0>;
+	lcd_dsi_format      = <0>;
+	lcd_dsi_te          = <0>;
+	lcd_frm             = <1>;
+	lcd_io_phase        = <0>;
+	lcd_gamma_en        = <0>;
+	lcd_bright_curve_en = <0>;
+	lcd_cmap_en         = <0>;
 
-        deu_mode            = <0>;
-        lcdgamma4iep        = <22>;
-        smart_color         = <90>;
+	lcd_pwm_used        = <1>;
+	lcd_pwm_ch          = <2>;
+	lcd_pwm_freq        = <50000>;
+	lcd_pwm_pol         = <0>;
+	lcd_pwm_max_limit   = <255>;
+	lcd_backlight       = <255>;
 
-        // lcd_gpio_0 = <&pio PE 17 GPIO_ACTIVE_HIGH>; /* PE17 is used by current CTP reset */
-        pinctrl-0 = <&dsi4lane_pins_a>;
-        pinctrl-1 = <&dsi4lane_pins_b>;
+	deu_mode            = <0>;
+	lcdgamma4iep        = <22>;
+	smart_color         = <90>;
+
+	pinctrl-0 = <&dsi4lane_pins_a>;
+	pinctrl-1 = <&dsi4lane_pins_b>;
 };
 
 /*
@@ -1871,11 +1847,18 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
         status = "okay";
 };
 
+&pwm2 {
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&pwm2_pin_a>;
+	pinctrl-1 = <&pwm2_pin_b>;
+	status = "okay";
+};
+
 &pwm3 {
 	pinctrl-names = "active", "sleep";
 	pinctrl-0 = <&pwm3_pin_a>;
 	pinctrl-1 = <&pwm3_pin_b>;
-	status = "disabled";
+	status = "okay";
 };
 
 &pwm7 {

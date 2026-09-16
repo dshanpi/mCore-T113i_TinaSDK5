@@ -60,8 +60,9 @@ size = 16384
 
 [partition]
     name         = rootfs
-    size         = 2097152
-    downloadfile = "rootfs.fex"
+    ; 256 MiB rounded up to a 504-sector NAND logical-block boundary.
+    size         = 525168
+    downloadfile = "rootfs-ubifs.fex"
     user_type    = 0x8000
 
 [partition]
@@ -79,5 +80,3 @@ size = 16384
 [partition]
     name         = UDISK
     user_type    = 0x8100
-
-

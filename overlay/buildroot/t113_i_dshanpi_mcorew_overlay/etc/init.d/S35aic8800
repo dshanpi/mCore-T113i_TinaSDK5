@@ -1,0 +1,20 @@
+#!/bin/sh
+
+case "$1" in
+	start)
+		modprobe aic8800_bsp
+	modprobe aic8800_fdrv aicwf_dbg_level=0
+		modprobe aic8800_btlpm
+		;;
+	stop)
+		modprobe -r aic8800_btlpm 2>/dev/null
+		modprobe -r aic8800_fdrv 2>/dev/null
+		modprobe -r aic8800_bsp 2>/dev/null
+		;;
+	*)
+		echo "Usage: $0 {start|stop}"
+		exit 1
+		;;
+esac
+
+exit 0

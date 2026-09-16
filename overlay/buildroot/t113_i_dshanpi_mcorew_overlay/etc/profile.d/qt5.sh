@@ -1,0 +1,2 @@
+export QT_QPA_PLATFORM=linuxfb
+export QT_QUICK_BACKEND=software

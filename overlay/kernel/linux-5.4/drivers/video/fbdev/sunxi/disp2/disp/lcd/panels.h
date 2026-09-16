@@ -77,21 +77,20 @@ int lcd_init(void);
 
 extern struct __lcd_panel default_eink;
 extern struct __lcd_panel default_panel;
-extern struct __lcd_panel lt8912b_panel;
 extern struct __lcd_panel lt070me05000_panel;
 extern struct __lcd_panel wtq05027d01_panel;
 extern struct __lcd_panel t27p06_panel;
 extern struct __lcd_panel dx0960be40a1_panel;
 extern struct __lcd_panel tft720x1280_panel;
+#ifdef CONFIG_LCD_SUPPORT_TFT800X1280
+extern struct __lcd_panel tft800x1280_panel;
+#endif
 extern struct __lcd_panel S6D7AA0X01_panel;
 extern struct __lcd_panel gg1p4062utsw_panel;
 extern struct __lcd_panel ls029b3sx02_panel;
 extern struct __lcd_panel he0801a068_panel;
 #ifdef CONFIG_LCD_SUPPORT_INET_DSI_PANEL
 extern struct __lcd_panel inet_dsi_panel;
-#endif
-#ifdef CONFIG_LCD_SUPPORT_AML020T024A_MIPI
-extern struct __lcd_panel aml020t024a_panel;
 #endif
 #ifdef CONFIG_LCD_SUPPORT_LQ101R1SX03
 extern struct __lcd_panel lq101r1sx03_panel;

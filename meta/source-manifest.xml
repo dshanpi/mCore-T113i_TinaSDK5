@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote fetch="../T113_all_Tina5.0/tina5.0-t113" name="tina"/>
+
+  <default remote="tina" revision="product-da-t113-tina5.0-stable" sync-j="4"/>
+
+  <project groups="tina" name="kunos/buildroot-201902" path="buildroot/buildroot-201902" revision="3f77d27b71a22ecd01cedbca9826a0442fa0bcab" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="kunos/platform/config" path="buildroot/config" revision="bd899189f0a9c3ebf3617f5f1af1f4f664de49e6" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/brandy-2.0/spl-pub" path="brandy/brandy-2.0/spl-pub" revision="f5e757acae3b711e6cb74c70962a351191266a68" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/brandy-2.0/tools" path="brandy/brandy-2.0/tools" revision="ac42021deea69bee808dec8dec71c9457bd8fa14" upstream="product-da-t113-tina5.0-stable">
+    <linkfile dest="brandy/brandy-2.0/build.sh" src="build.sh"/>
+  </project>
+  <project name="lichee/brandy-2.0/u-boot-2018" path="brandy/brandy-2.0/u-boot-2018" revision="ce06dac482586d72e9366729fb53ffd907b92c4f" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/bsp" path="bsp" revision="73ca56dfc64d5af1fc72973433a370983cfb8748" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/build" path="build" revision="2e8281342e9932b4680bfeea6b449581daebb164" upstream="product-da-t113-tina5.0-stable">
+    <linkfile dest="build.sh" src="top_build.sh"/>
+  </project>
+  <project name="lichee/device/config/chips/t113_i" path="device/config/chips/t113_i" revision="edfaac6423aa23c1767532573a06253c0fa8e691" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/common" path="device/config/common" revision="25fc7f574c1680481779a0bd4bcaffbcd0189ad6" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/rootfs_tar" path="device/config/rootfs_tar" revision="172a8c898624331140a895da514122ee2f5e568c" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/t113" path="device/config/chips/t113" revision="4c094a5ff1f1875d934dbd8ec5a3b41960032a8b" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/t113_s3p" path="device/config/chips/t113_s3p" revision="7f811fdf48c219ec3426301ed8a00187cbdcc1be" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/t113_s4" path="device/config/chips/t113_s4" revision="19a0653952ff2455186a04756097bd1248bb317d" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/t113_s4p" path="device/config/chips/t113_s4p" revision="aef1f610100b85e420e8934b8d85ce583eb933a9" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/device/config/t113s2" path="device/config/chips/t113s2" revision="40313dc4ee48c86b9371853293821ca63213da24" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/freertos" path="rtos/lichee/dsp" revision="c90ed8f7ca3e3de036aae91b0ccb91bd0bfb85ca" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/linux-5.10" path="kernel/linux-5.10-origin" revision="88655273ec3c484511052ba4e65e894f006ad62d" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/linux-5.10-rt" path="kernel/linux-5.10-rt" revision="76748c16f1078398e971f56266a0864b5882e750" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/linux-5.10-xenomai" path="kernel/linux-5.10-xenomai" revision="851c87123b97366aaf11b3576eccdbf100d7f83c" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/linux-5.4" path="kernel/linux-5.4" revision="b48025609328be3d67e112bdb630ef7128ddfec0" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="lichee/tools" path="tools" revision="5aea5238ad6bb4acac91035908cf0b349d70180c" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="media/cedarc-release/libcedarc" path="platform/allwinner/multimedia/libcedarc" revision="18fe6cf9a0e760ff8da11d333991fb91682c4036" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="media/cedare" path="platform/allwinner/multimedia/libcedare" revision="1d31e5a03513f75fdddecaf1fa4234ff550f179f" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="media/cedarx" path="platform/allwinner/multimedia/libcedarx" revision="8a94945d837dbb4443fb46db97f42a25c996ef55" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="platform/framework/display" path="platform/allwinner/display/pqd" revision="6ec0df333b80d3f76fe1da4763a247b893b4f870" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/adbd" path="platform/allwinner/usb/adbd" revision="8d692cc474a9f17dac278778f6617edd23441b07" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/amp_shell" path="platform/allwinner/system/amp_shell" revision="8680daebc4caffb61854db6ecc8e1ea4c2ec8780" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/boot-play" path="platform/allwinner/utils/boot-play" revision="a7c522c370f9118b444eabc06c5624a3c248db83" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/btmanager" path="platform/allwinner/wireless/btmanager" revision="7ad24f584fef9c075a887e4119073ede6bcf7b10" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/cpu_monitor" path="platform/allwinner/utils/cpu_monitor" revision="9e1b6629a35f8abb7ba4bea0c4a971dcab54046c" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/g2d-sample" path="platform/allwinner/display/g2d-sample" revision="a403fc4a2e099a62c6c6cb1fd1bc70f49e970a9d" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/healthd" path="platform/allwinner/power/healthd" revision="1d4e55d7b659a2b19552d58d60f18762e741f804" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libawion" path="platform/allwinner/common/libawion" revision="3951f2626ec700cc7259ea698202ea065300bada" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libbase" path="platform/allwinner/common/libbase" revision="61765f55d4e4a161b487fa5591be1755dc29f3b6" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libcedarse" path="platform/allwinner/multimedia/libcedarse" revision="5e21ffce5ea13a99d5dcbea610e1813841185383" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libcutils" path="platform/thirdparty/libs/libcutils" revision="1a35f290f78db346b2a0fac9864590f4ec5218a0" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libkey" path="platform/allwinner/common/libkey" revision="69406dbaaf8d79337fcc805d5ff1620f8c5341f5" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/librpmsg" path="platform/allwinner/system/rpmsg" revision="425451a28bd68f57fdcadedeed590e8785c7f53e" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libsocket_db" path="platform/allwinner/utils/libsocket_db" revision="243c6a37ab868ab6f40b4a3629a9810866e8cff5" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/libuapi" path="platform/allwinner/display/libuapi" revision="e851dbebd20cb588af26c6131987c3c04b9d32ed" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/littlevgl-8" path="platform/thirdparty/gui/lvgl-8" revision="e8677a22243f0f2dcc341f70908817ab1b3f0d31" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/mtop" path="platform/allwinner/utils/mtop" revision="8a7dbb4c7574f060ac727f57a812e93eeb75ca16" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/mtp" path="platform/allwinner/usb/mtp" revision="0511468a30249c7c4823780a02059a4f3c16f8bc" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/multimedia" path="platform/allwinner/multimedia/libtmedia" revision="80b6b760fbb0f72c77f6c9bd70f396c0aed3de6a" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/multimedia_demo" path="platform/allwinner/multimedia/multimedia_demo" revision="877d3c90d71a03164fce73904d09b55672a03c24" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/ota-burnboot" path="platform/allwinner/system/ota-burnboot" revision="3e04b365a89e565c637c21f3f923b4024ab605b2" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/powerkey" path="platform/allwinner/power/powerkey" revision="1dd556583515a4da5db7963340d24c51bd17aaa9" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/qt" path="platform/thirdparty/gui/qt" revision="69626c435a06f80bccea1df69f5ea990944e2efc" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/rpbuf" path="platform/allwinner/system/rpbuf" revision="3e91b7f0f37360c6b0f7bb29bbcc4a52dac94a3c" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/setusbconfig" path="platform/allwinner/usb/setusbconfig" revision="e3df8a966c31f1c3d5042b4812483b28dd1b61dd" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/stressapptest" path="platform/thirdparty/utils/stressapptest" revision="bf6d825036d8938756d60873c04a0dada511b5bc" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/uevent-monitor" path="platform/allwinner/utils/uevent-monitor" revision="c3db1666fef2ce87bc07cd9400f97af79b8ac6fd" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/wifimanager" path="platform/allwinner/wireless/wifimanager" revision="39724d8dcdbf1e7f114b646ab0454e9ec246a434" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/wireless_common" path="platform/allwinner/wireless/common" revision="e102f176eeb936d6d40af86dfa5604ecb507129d" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/linux/external/wireless_firmware" path="platform/allwinner/wireless/firmware" revision="611e8ca4a018bfe4c75450ce57a7669188e63fe8" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/rtos-components" path="rtos/lichee/rtos-components" revision="aff924c7aefa360580a3c38106455cf740a58d6b" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/rtos/device/chips/t113_i_c906" path="rtos/board/t113_i_c906" revision="fb1526e9b9404f49f08663bc7d4b2710cf7e7b27" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/rtos/device/chips/t113_s3_c906" path="rtos/board/t113_c906" revision="32df00b7ba3cb0e526d6e02141de928693a7e3d3" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/rtos/device/chips/t113_s3p_c906" path="rtos/board/t113_s3p_c906" revision="64c1a3d6acf2a605f93c715e48e15ac74091cb7b" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/rtos/device/chips/t113_s4_c906" path="rtos/board/t113_s4_c906" revision="b4d33bd37b5f2e2244a815b8fab666bc9a7f4ead" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/rtos/device/chips/t113_s4p_c906" path="rtos/board/t113_s4p_c906" revision="d49cf980ad969d1567c499e9de542a51769119fc" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/tina/rtos-hal" path="rtos/lichee/rtos-hal" revision="e156c0bf6ed5ed054768ffc4046828ee1e7b3116" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/tina/rtos-tools" path="rtos/tools" revision="dc61515b01695577a03d5b8f1de4da4f8aaced65" upstream="product-da-t113-tina5.0-stable">
+    <linkfile dest="rtos/envsetup.sh" src="scripts/source_envsetup.sh"/>
+  </project>
+  <project groups="tina" name="product/tina/tina-ng/build" path="openwrt/build" revision="162b31e45f385780b8a8b1f4389a463285b3eb96" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/dl" path="openwrt/dl" revision="8b3d8f364bb255a16e5e31e6cd007a7b4b302f90" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/tina/tina-ng/openwrt" path="openwrt/openwrt" revision="2c95a1d80267eac8c2cfe8cd23128b9e4eb81c7b" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/aactd" path="openwrt/package/allwinner/audio/aactd" revision="c4817fe0c0752a6fe09984df239abc34731397cb" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/aactd-lib" path="openwrt/package/allwinner/audio/aactd-lib" revision="0dcdbb43c63cb081adea7b9cfffcdc369ad95f6a" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/adb" path="openwrt/package/allwinner/usb/adbd" revision="59784c990d73323ffd34d962aee3e118688ffacd" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/alsa-plugins-aw" path="openwrt/package/allwinner/audio/alsa-plugins-aw" revision="23101aa48b21f3576562307e955ced6b036af339" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/audio-process" path="openwrt/package/allwinner/audio/audio-process" revision="400bf88dc40ca8f215915b65d80c3e8bf725b5cd" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/auto" path="buildroot/package/allwinner/auto" revision="6d4b75f8a19a59f27529ea41ef97582f1f0b0a21" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/awrpaf" path="openwrt/package/allwinner/audio/awrpaf" revision="5548731bf84f6578ebbf4c5f9be6a5d9e87fb0ee" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/boot-play" path="openwrt/package/allwinner/display/boot-play" revision="e7bbdc1fe8c684b46460b73f766660909b7e97fa" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/btmanager" path="openwrt/package/allwinner/wireless/btmanager" revision="109e1f4c291e64f5a61bc459d0c758078f237b76" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/busybox-init-base-files" path="openwrt/package/allwinner/system/busybox-init-base-files" revision="1ff807bc27c9f24963d8d46053516efaf7a33511" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/camerademo" path="openwrt/package/allwinner/vision/camerademo" revision="7fee18b76cb2e8fcecd9aae5d00b5df085ed5536" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/common" path="openwrt/package/allwinner/common" revision="78fbc3c5d962cf9f9bcae1d5a2db33548368c778" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/g2d-sample" path="openwrt/package/allwinner/display/g2d-sample" revision="a0334a32682422a0b274abcbee47ac96495583a0" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/healthd" path="openwrt/package/allwinner/power/healthd" revision="45af3714a810c526d4a64f8fc3970ccfe4599519" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/ir_test" path="openwrt/package/allwinner/other/ir_test" revision="8f2cf4dc2a432519dc439c58b1eb3522389de42b" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/liballwinner-base" path="openwrt/package/allwinner/other/liballwinner-base" revision="a22526d93ce01a35fa3b7415615ada0703fc86f5" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/libuapi" path="openwrt/package/allwinner/display/libuapi" revision="7d21aaedaac4f4892d19e08a9cdcc48a1870fd68" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/mtp" path="openwrt/package/allwinner/usb/mtp" revision="b824eaec724e1728feb6582b572d3a5f74d5e474" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/nativepower" path="openwrt/package/allwinner/power/nativepower" revision="83f817c03708d3a5371231378c6b5bdb195c1e1e" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/ota-burnboot" path="openwrt/package/allwinner/system/ota-burnboot" revision="36cc6978ad46299588845d2455b6884cd82b1152" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/pqd" path="openwrt/package/allwinner/display/pqd" revision="ba146da06ece81f8d582b4e251ffba0a4da20941" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/security" path="openwrt/package/allwinner/security" revision="663f8a694d3b167dafd955f9ce03a1ff516ecd79" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/setusbconfig" path="openwrt/package/allwinner/usb/setusbconfig" revision="6dd812fc6a841c208d62ccbca9bc45fe6294ef03" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/swupdate" path="openwrt/package/allwinner/system/swupdate" revision="c3a79e73f8cfa5d81fc154857f6ce4aca7f62a7e" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/testapk" path="openwrt/package/allwinner/testtools/testapk" revision="adca8b0868f2bcb3c06c6ae71728236cb113a5ad" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/testdata" path="openwrt/package/allwinner/testtools/testdata" revision="40b6de365e3379bf64dd0a6d34f65d5e7e3b0728" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/tina_multimedia" path="openwrt/package/allwinner/multimedia/tina_multimedia" revision="ba97e4a383a4eb331e892579285a91dd289c74e0" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/tina_multimedia_demo" path="openwrt/package/allwinner/multimedia/tina_multimedia_demo" revision="5f60895c56ae317de18ae70e5f24305bfe0437e6" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/tinatest" path="openwrt/package/allwinner/testtools/tinatest" revision="ebb2ed8f626e4e373462d99b608f8ff3a1903982" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/tinymp3" path="openwrt/package/allwinner/audio/tinymp3" revision="9f7b2a41285a742bb4f4ebee0f2ca13e316586c4" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/uart_test" path="openwrt/package/allwinner/other/uart_test" revision="87d9aa16c1b06cea6100cd9da06a18548bba1d4f" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/uevent-monitor" path="openwrt/package/allwinner/other/uevent-monitor" revision="7bd3ce007fb1137453b14b4cbba6223b03d4fdba" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/wifimanager" path="openwrt/package/allwinner/wireless/wifimanager" revision="2d4da6de15bd08a094ec34f84011ea48daaf14a0" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/wireless_common" path="openwrt/package/allwinner/wireless/common" revision="528ab035529dae17bbbe038a2f6cd60f8c50ff43" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/allwinner/yuview" path="openwrt/package/allwinner/display/yuview" revision="982bf2b3c3465cac13793cd40cb9043f55be9112" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/feeds_packages" path="openwrt/package/feeds" revision="e2d2733226891f8a59139e7a7f6b9da4a1ecf7d6" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/bluez-alsa" path="openwrt/package/thirdparty/multimedia/bluez-alsa" revision="5762ce6e6d5241d4ffc9f75943e4b349af293a8c" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/directfb" path="openwrt/package/thirdparty/gui/directfb" revision="fb353e2bf680160361b9c8621209aa430fd26659" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/flutter" path="openwrt/package/thirdparty/gui/flutter" revision="44092432754857de0409f37790c7057080b242ae" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/gstreamer" path="openwrt/package/thirdparty/multimedia/gstreamer" revision="445fa2485433b54cafe3bb50a0f540d94e7992ea" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/gui/lvgl-6" path="openwrt/package/thirdparty/gui/lvgl-6" revision="61bd8d85f0b589b68535c0172b45baad6aa4f806" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/lvgl-8" path="openwrt/package/thirdparty/gui/lvgl-8" revision="3a4b86309d97ae46b3e966bd02ea9cabbcf452e0" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/modules" path="openwrt/package/thirdparty/modules" revision="887b1543d7f9bcf4646f66faf89588393b312286" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/qt" path="openwrt/package/thirdparty/gui/qt" revision="6fe01df9a5daa377725e0b1d0fa414f78deb0c23" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/package/thirdparty/security" path="openwrt/package/thirdparty/security" revision="69fba2e2863e58dfbf396eb9583089522a6e5d1d" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/tina/tina-ng/prebuilt/arm" path="prebuilt/rootfsbuilt/arm" revision="f344bc970f47b62af8582f99295c0a6e023711f5" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/prebuilt/hostbuilt" path="prebuilt/hostbuilt" revision="874888d1ffee5b2c00a5ffe5126c9f094bbeae5a" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/tina/tina-ng/prebuilt/kernel-built/arm" path="prebuilt/kernelbuilt/arm" revision="39c68b1e30de4496ae77aca23d22106132a5f349" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/target/t113" path="openwrt/target/t113" revision="cf160db7753ec37bd6d837c3ce929ce3aea11526" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/target/t113-i" path="openwrt/target/t113_i" revision="e548f4f52c9ad0745b0d3c1397266a4cdd8a91be" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/target/t113_s3p" path="openwrt/target/t113_s3p" revision="f6b01cfc8c473ac0496124713fb17cbaa94fc534" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/target/t113_s4" path="openwrt/target/t113_s4" revision="d76f0a4ab8fdeab72512bf40dfce15ac40c05c1d" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/target/t113_s4p" path="openwrt/target/t113_s4p" revision="7b70226ff416dc103932f9af51843b042234d2a7" upstream="product-da-t113-tina5.0-stable"/>
+  <project groups="tina" name="product/tina/tina-ng/target/t113s2" path="openwrt/target/t113s2" revision="38c9a6d0adc63b043c9cb940209148afb19c186e" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="product/tina/tina-rt" path="rtos/lichee/rtos" revision="276abec826ecf346fa3705e98245082b313d0efa" upstream="product-da-t113-tina5.0-stable"/>
+  <project name="t-coffer/tee_kit" path="platform/allwinner/security/optee" revision="57d7346f3c2f5e7b75bffff34e1ad474cdf03416" upstream="product-da-t113-tina5.0-stable"/>
+</manifest>
