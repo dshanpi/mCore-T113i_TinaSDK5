@@ -1,0 +1,25 @@
+#!/bin/sh
+# TCON patterns bypass applications, allowing LVDS wiring to be tested alone.
+base=/sys/class/disp/disp/attr
+case "${1:-status}" in
+    status)
+        echo "M238HVN03.3: PD22/PWM7 backlight; CPU DVFS disabled"
+        uname -r
+        cat /proc/cmdline
+        cat /sys/class/graphics/fb0/virtual_size 2>/dev/null
+        cat "$base/sys" 2>/dev/null
+        dmesg | grep -Ei 'm238|lcd|lvds|disp|pinctrl|pwm' | tail -60
+        exit 0 ;;
+    normal) pattern=0 ;;
+    bars) pattern=1 ;;
+    gray) pattern=2 ;;
+    checker) pattern=3 ;;
+    black) pattern=4 ;;
+    white) pattern=5 ;;
+    grid) pattern=7 ;;
+    *) echo "Usage: $0 {status|bars|gray|checker|black|white|grid|normal}"; exit 2 ;;
+esac
+[ -w "$base/colorbar" ] || { echo "Display sysfs missing: $base/colorbar" >&2; exit 1; }
+echo 0 > "$base/disp" || exit 1
+echo "$pattern" > "$base/colorbar" || exit 1
+echo "LVDS pattern: $1 (use '$0 normal' before running Qt/video)"

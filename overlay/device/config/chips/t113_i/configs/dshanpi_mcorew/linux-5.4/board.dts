@@ -242,17 +242,7 @@
 		status = "okay";
 	};
 
-	reg_vdd_cpu: vdd-cpu {
-		compatible = "sunxi-pwm-regulator";
-		pwms = <&pwm 7 5000 1>;
-		regulator-name = "vdd_cpu";
-		regulator-min-microvolt = <800000>;
-		regulator-max-microvolt = <1150000>;
-		regulator-settling-time-us = <4000>;
-		regulator-always-on;
-		regulator-boot-on;
-		status = "okay";
-	};
+	/* PD22 is backlight-only on this hardware; no PWM CPU regulator. */
 
 	reg_usb1_vbus: usb1-vbus {
 		compatible = "regulator-fixed";
@@ -293,7 +283,8 @@
 };
 
 &cpu0 {
-	cpu-supply = <&reg_vdd_cpu>;
+	/* Fixed external CPU supply. Keep the boot clock; CPUFREQ is disabled. */
+	/delete-property/ cpu-supply;
 };
 
 &pio {
@@ -717,7 +708,7 @@
 		pins = "PB11";
 		function = "pwm2";
 		drive-strength = <10>;
-		bias-pull-up;
+		bias-pull-down;
 	};
 
 	pwm2_pin_b: pwm2@1 {
@@ -727,30 +718,17 @@
 		bias-pull-down;
 	};
 
-	pwm3_pin_a: pwm3@0 {
-		/* Temporary backlight jumper: PD19 has native PWM3 mux function 5. */
-		pins = "PD19";
-		function = "pwm3";
-		drive-strength = <10>;
-		bias-pull-up;
-	};
-
-	pwm3_pin_b: pwm3@1 {
-		pins = "PD19";
-		function = "gpio_in";
-		bias-pull-down;
-	};
-
 	pwm7_pin_a: pwm7@0 {
 		pins = "PD22";
 		function = "pwm7";
 		drive-strength = <10>;
-		bias-pull-up;
+		bias-pull-down;
 	};
 
 	pwm7_pin_b: pwm7@1 {
 		pins = "PD22";
 		function = "gpio_in";
+		bias-pull-down;
 	};
 
 	ledc_pins_a: ledc@0 {
@@ -1078,13 +1056,10 @@
 	status = "okay";
 };
 
-/*
-this option is necessary if CONFIG_SUNXI_PM_DOMAINS enable
 &ve {
-	power-domains = <>;
+	/* Keep the SoC VE power domain: CONFIG_SUNXI_PM_DOMAINS is enabled. */
 	status = "okay";
 };
-*/
 
 &soc {
 	platform@45000004 {
@@ -1345,8 +1320,8 @@ chn_cfg_mode     : Hardware DE channel allocation config. 0:single display with 
 	def_output_dev           = <0>;
 
 	fb0_format               = <0>;
-	fb0_width                = <800>;
-	fb0_height               = <1280>;
+	fb0_width                = <1920>;
+	fb0_height               = <1080>;
 
 	fb1_format               = <0>;
 	fb1_width                = <0>;
@@ -1491,47 +1466,46 @@ pull up or pull down(default 0), driver level(default 1), data>
 #endif
 
 &lcd0 {
-	lcd_used            = <1>;
-
-	lcd_driver_name     = "tft800x1280";
-	lcd_if              = <4>;
-
-	lcd_x               = <800>;
-	lcd_y               = <1280>;
-	lcd_width           = <135>;
-	lcd_height          = <216>;
-	lcd_dclk_freq       = <86>;
-
-	lcd_hbp             = <80>;
-	lcd_ht              = <980>;
-	lcd_hspw            = <20>;
-	lcd_vbp             = <12>;
-	lcd_vt              = <1316>;
-	lcd_vspw            = <4>;
-
-	lcd_dsi_lane        = <4>;
-	lcd_dsi_if          = <0>;
-	lcd_dsi_format      = <0>;
-	lcd_dsi_te          = <0>;
-	lcd_frm             = <1>;
-	lcd_io_phase        = <0>;
-	lcd_gamma_en        = <0>;
+	status = "okay";
+	lcd_used = <1>;
+	lcd_driver_name = "m238hvn03";
+	lcd_if = <3>;
+	lcd_x = <1920>;
+	lcd_y = <1080>;
+	lcd_width = <527>;
+	lcd_height = <296>;
+	/* Full-pixel clock/totals. Each odd/even link runs at half this clock. */
+	lcd_dclk_freq = <146>;
+	lcd_ht = <2100>;
+	lcd_hbp = <120>;
+	lcd_hspw = <40>;
+	lcd_vt = <1160>;
+	lcd_vbp = <40>;
+	lcd_vspw = <5>;
+	/* M238HVN03.3: dual-link RGB888, NS/VESA mapping, DE timing. */
+	lcd_lvds_if = <1>;
+	lcd_lvds_colordepth = <0>;
+	lcd_lvds_mode = <0>;
+	lcd_frm = <0>;
+	lcd_io_phase = <0>;
+	lcd_gamma_en = <0>;
 	lcd_bright_curve_en = <0>;
-	lcd_cmap_en         = <0>;
-
-	lcd_pwm_used        = <1>;
-	lcd_pwm_ch          = <2>;
-	lcd_pwm_freq        = <50000>;
-	lcd_pwm_pol         = <0>;
-	lcd_pwm_max_limit   = <255>;
-	lcd_backlight       = <255>;
-
-	deu_mode            = <0>;
-	lcdgamma4iep        = <22>;
-	smart_color         = <90>;
-
-	pinctrl-0 = <&dsi4lane_pins_a>;
-	pinctrl-1 = <&dsi4lane_pins_b>;
+	lcd_cmap_en = <0>;
+	/* User confirmed PD22 is wired only to the OB3350 backlight.
+	 * No CPU supply or DVFS consumer may request this PWM channel.
+	 */
+	lcd_pwm_used = <1>;
+	lcd_pwm_ch = <7>;
+	lcd_pwm_freq = <1000>;
+	lcd_pwm_pol = <0>;
+	lcd_pwm_max_limit = <255>;
+	lcd_backlight = <128>;
+	deu_mode = <1>;
+	lcdgamma4iep = <22>;
+	smart_color = <90>;
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&m238_lvds0_active &m238_lvds1_active>;
+	pinctrl-1 = <&m238_lvds_sleep>;
 };
 
 /*
@@ -1851,14 +1825,12 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 	pinctrl-names = "active", "sleep";
 	pinctrl-0 = <&pwm2_pin_a>;
 	pinctrl-1 = <&pwm2_pin_b>;
-	status = "okay";
+	status = "disabled";
 };
 
 &pwm3 {
-	pinctrl-names = "active", "sleep";
-	pinctrl-0 = <&pwm3_pin_a>;
-	pinctrl-1 = <&pwm3_pin_b>;
-	status = "okay";
+	/* The temporary PD19 backlight jumper is no longer used. */
+	status = "disabled";
 };
 
 &pwm7 {
@@ -1909,3 +1881,69 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 		};
 	};
 };
+
+/* AUO M238HVN03.3 dual-link LVDS owns every PD0..PD19 display pin. */
+&pio {
+	m238_lvds0_active: m238-lvds0-active {
+		pins = "PD0", "PD1", "PD2", "PD3", "PD4",
+		       "PD5", "PD6", "PD7", "PD8", "PD9";
+		function = "lvds0";
+		drive-strength = <10>;
+		bias-disable;
+	};
+	m238_lvds1_active: m238-lvds1-active {
+		pins = "PD10", "PD11", "PD12", "PD13", "PD14",
+		       "PD15", "PD16", "PD17", "PD18", "PD19";
+		function = "lvds1";
+		drive-strength = <10>;
+		bias-disable;
+	};
+	m238_lvds_sleep: m238-lvds-sleep {
+		pins = "PD0", "PD1", "PD2", "PD3", "PD4",
+		       "PD5", "PD6", "PD7", "PD8", "PD9",
+		       "PD10", "PD11", "PD12", "PD13", "PD14",
+		       "PD15", "PD16", "PD17", "PD18", "PD19";
+		function = "io_disabled";
+		bias-disable;
+	};
+};
+
+&spi1 {
+	/* PD10..PD15 now carry the even-pixel LVDS link. */
+	status = "disabled";
+};
+
+
+/* SCH_V0.3_2026-12-07 carrier, M238HVN03.3 on U15, CN1 backlight.
+ * J3.30/PD18 and J3.35/PD19 now route LVDS1_V3P/N to U15.8/9.
+ * J3.34/PD22 drives OB3350 via R75/R58; active-high PWM7.
+ * U15 numbers reverse the panel connector (board n -> panel 31-n).
+ */
+/ {
+    model = "DshanPI mCore T113-i / carrier 2026-12-07 / M238HVN03";
+    chosen {
+        carrier-revision = "2026-12-07";
+        firmware-id = "m238hvn03-dec09-nand-r6-phy0-sequence";
+    };
+};
+
+/* The fitted flash is SPI NAND. SDC2 shares PC2..PC7 with SPI0. */
+&sdc2 { status = "disabled"; };
+&spi0 {
+    spi_board@0 { status = "disabled"; };
+};
+
+/* PE pins are reused for carrier inputs/outputs, not an RGMII PHY. */
+&gmac0 { status = "disabled"; };
+&mdio0 { status = "disabled"; };
+&gmac0_phy0 { status = "disabled"; };
+&csi0 { status = "disabled"; };
+
+/* TP_Y2 is IRM1 on this revision. No resistive touchscreen is fitted. */
+&rtp { status = "disabled"; };
+&pinctrl_test { status = "disabled"; };
+/* PWM0 is unused; only PWM7 drives the fitted LVDS backlight. */
+&pwm0 { status = "disabled"; };
+
+/* Backlight 42-57 V / 240 mA: hardware current/OVP must be corrected first. */
+&lcd0 { lcd_backlight = <0>; };

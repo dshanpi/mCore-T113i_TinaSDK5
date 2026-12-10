@@ -1,0 +1,12 @@
+#!/bin/sh
+# Show the M238HVN03.3 framebuffer through the normal display pipeline.
+case "$1" in
+    start)
+        [ -e /etc/m238-no-autotest ] && exit 0
+        /usr/bin/m238-fb-bars --rgb || exit 1
+        /usr/bin/m238-lvds-test normal || exit 1
+        echo "RGB test: red | green | blue" ;;
+    stop) /usr/bin/m238-lvds-test normal ;;
+    restart) "$0" stop; "$0" start ;;
+esac
+exit 0

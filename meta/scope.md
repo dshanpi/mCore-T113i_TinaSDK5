@@ -1,19 +1,5 @@
-# 差异范围
+# R6 覆盖范围
 
-## 纳入
+分支基于仓库的 `feature/mcore-t113i-512m-qt5`。沿用它的 Qt、无线软件包、构建工具、源包清单和覆盖脚本。板级配置沿用 SDK 的 `dshanpi_mcorew` 路径，以便复用原板的 C906 工程。Linux 板级设备树使用 R6 发布版内容。
 
-- `dshanpi_mcorew` 的设备、Buildroot 和 C906 板级目录；
-- VI101GP351 的 Linux 显示驱动、DSI 时序修复及 PWM2 支持；
-- AIC8800D80 内核驱动、固件和 Buildroot rootfs 启动配置；
-- Qt 5.11.3/GCC9、离线源码包及 W25N04KV 512MB SPI NAND 分区；
-- 原厂 SDK 中为完成同一构建链所需的 host tar 替换。
-
-## 排除
-
-- OpenWrt/Tina rootfs、T113/T113_S4/100ASK 和其他 EVB 板卡修改；
-- EPD、ST7789、LT8912、GN101/HX8394F 及禁用的触摸实验；
-- `out/`、下载目录中的展开源码仓库、编译缓存、备份、日志和硬件资料；
-- OpenixCLI、serial_agent 等开发机调试工具。
-
-overlay 不执行删除操作；其功能结果以 `t113_i-dshanpi_mcorew-buildroot` 的完整构建和
-最终镜像审计为准。
+本次覆盖涉及双路 LVDS、面板开关时序、背光引脚、UART3 控制台、SPI NAND 分区、U-Boot 配置、Buildroot 板级配置与开机三色条。根文件系统的 post-build 钩子交叉编译绘图程序。整镜像和演示视频作为独立交付物保存。

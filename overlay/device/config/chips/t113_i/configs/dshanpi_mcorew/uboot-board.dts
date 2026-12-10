@@ -57,6 +57,7 @@
 	/* Carrier J2 pin 36: LCD_BL_PWM -> T113-i PB11/PWM2. */
 	pins = "PB11";
 	function = "pwm2";
+	muxsel = <3>;
 	drive-strength = <10>;
 	bias-pull-up;
 };
@@ -88,7 +89,7 @@
 };
 
 &pwm3 {
-	/* Linux owns PD19/PWM3 for the temporary backlight jumper. */
+	/* The panel backlight uses PB11/PWM2, not PWM3. */
 	status = "disabled";
 };
 

@@ -799,13 +799,21 @@ __s32 lvds_combphy_close(__u32 sel)
 
 __s32 lvds_combphy_open(__u32 sel, struct disp_panel_para *panel)
 {
+	u32 second = 0x5, third = 0x7;
 
+#if defined(CONFIG_ARCH_SUN8IW20)
+	/* T113 manual 5.1.4.2: charge pump, MIPI, LVDS, then combo LDO. */
+	if (sel == 0 && panel->lcd_lvds_if == LCD_LVDS_IF_DUAL_LINK) {
+		second = 0x9;
+		third = 0xd;
+	}
+#endif
 	dphy_dev[sel]->combo_phy_reg1.dwval = 0x43;
 	dphy_dev[sel]->combo_phy_reg0.dwval = 0x1;
 	dsi_delay_us(5);
-	dphy_dev[sel]->combo_phy_reg0.dwval = 0x5;
+	dphy_dev[sel]->combo_phy_reg0.dwval = second;
 	dsi_delay_us(5);
-	dphy_dev[sel]->combo_phy_reg0.dwval = 0x7;
+	dphy_dev[sel]->combo_phy_reg0.dwval = third;
 	dsi_delay_us(5);
 	dphy_dev[sel]->combo_phy_reg0.dwval = 0xf;
 

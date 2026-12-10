@@ -1,3 +1,9 @@
+config LCD_SUPPORT_M238HVN03
+	bool "AUO M238HVN03.3 dual-link LVDS panel"
+	default n
+	help
+	  RGB888 NS/VESA panel with 500 ms backlight-on delay.
+
 config LCD_SUPPORT_GG1P4062UTSW
 	bool "LCD support cpu_gg1p4062utsw panel"
 	default n

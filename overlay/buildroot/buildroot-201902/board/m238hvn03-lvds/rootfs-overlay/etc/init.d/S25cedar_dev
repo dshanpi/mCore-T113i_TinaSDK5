@@ -1,0 +1,24 @@
+#!/bin/sh
+
+case "$1" in
+	start)
+		# devtmpfs normally creates this node. Keep a fallback for CedarX
+		# images where the VE class appears after the initial /dev scan.
+		if [ ! -c /dev/cedar_dev ] && \
+		   [ -r /sys/class/cedar_ve/cedar_dev/dev ]; then
+			cedar_devt="$(cat /sys/class/cedar_ve/cedar_dev/dev)"
+			cedar_major="${cedar_devt%:*}"
+			cedar_minor="${cedar_devt#*:}"
+			mknod /dev/cedar_dev c "$cedar_major" "$cedar_minor"
+		fi
+		[ ! -c /dev/cedar_dev ] || chmod 0660 /dev/cedar_dev
+		;;
+	stop)
+		;;
+	*)
+		echo "Usage: $0 {start|stop}"
+		exit 1
+		;;
+esac
+
+exit 0
