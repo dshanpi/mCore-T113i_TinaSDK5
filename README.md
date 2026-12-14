@@ -68,12 +68,12 @@ m238-control carplay
 m238-control home
 ```
 
-无触摸时使用鼠标或键盘左右键、回车、Esc。无线测试热点需手动开启。ADB 默认关闭，串口执行 `m238-adb` 可临时开启。
+Qt 本地界面无触摸时使用鼠标或键盘左右键、回车、Esc；这些输入不等于已经映射到手机 CarPlay 画布。普通 overlay 的无线测试热点需手动开启，ADB 默认关闭，串口执行 `m238-adb` 可临时开启。**R5-TEST 镜像**带 `/etc/t113-test-mode` 标记，会自动开启测试热点和 ADB，详见下方专用测试固件。
 
 ## 无线 CarPlay 使用
 
 1. 按正常方式启动底板、HDMI 和喇叭。模拟音频由 `S47testplus-audio` 配置，Qt 由 `S99m238lvds` 启动。
-2. 当前热点需执行一次 `t113-hotspot start`；它使用随机口令，只提供本地网络。手机连接通过 CarPlay 的蓝牙交接完成，无需扫码或 USB 投屏。
+2. 普通 overlay 或当前 R2 增量系统需执行一次 `t113-hotspot start`；R5-TEST 镜像已配置开机自动执行。热点使用随机口令，只提供本地网络。手机连接通过 CarPlay 的蓝牙交接完成，无需扫码或 USB 投屏。
 3. 执行 `m238-control carplay` 打开发现页面。在 iPhone「设置 → 通用 → CarPlay 车载」选择 `T113i-Drive`，核对 HDMI 与手机显示的六位码，在板端执行 `m238-control ok` 并在手机确认。发现窗口 5 分钟，配对确认窗口 120 秒。
 4. 已配对手机通过入站连接自动交给接收端；必要时可按 [无线文档](docs/wireless.md) 主动重连。不要同时启动两个接收端。
 5. 无触摸 HDMI 的点击和滑动可通过 `/run/t113-wireless/input` 回传；实体鼠标到 CarPlay 的映射尚未完成，Qt 本地鼠标/键盘操作与之不同。
@@ -114,3 +114,5 @@ sh "$app/wireless/install.sh" "$work/out" "$TARGET_DIR"
 ## 专用测试固件
 
 已制作不含产品身份的 [R5 测试镜像](docs/test-firmware-r5.md)，默认启用 HDMI 界面、功放音频、测试热点和 ADB；新增 `t113-test` 检查入口。镜像格式、组件及敏感材料排除校验通过，整机冷启动仍待重新烧录验收。
+
+完整交付目录、离线源码恢复、版本对应关系及烧录后验收顺序见 [系统交付与恢复](docs/delivery-r5.md)。R5 镜像源配置固定在 `5bdfbf7`，后续交付文档提交不代表镜像已经重新构建。完整包同时保留实测 R2 应用恢复备份，两套程序哈希不同，不能混作同一实测固件。
