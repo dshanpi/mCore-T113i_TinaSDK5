@@ -2,6 +2,10 @@
 
 适用于 2026-12-07 版底板、512 MiB SPI NAND 和 AUO M238HVN03.3。屏接口为 1920×1080、双路 RGB888 LVDS。R6 实板已显示开机三色条、Qt 5 Gallery，并播放了 1080p60 H.264 视频。实物排线使用**上接触面**。核对脚号时先认连接器的 1 脚标记，再用通断档确认，尤其注意排线翻面后的方向。
 
+## 车机投屏实验
+
+[接线、运行命令和验证范围](docs/projection.md) 包括 AutoKit 兼容接收盒的 CarPlay / Android Auto 主机端、旧版 CarLife v1 局域网客户端，以及无盒回放测试。当前已交叉编译，手机和接收盒尚未实测。开机仍显示三色条。
+
 ## LVDS 引脚对照
 
 每路有四对数据和一对时钟。下表中每个单元格都按 **正端 / 负端** 排列。J3 为底板上的核心板焊盘，U15 为底板屏座，屏端采用实测可用排线的反序映射。PCB 丝印和网络名保留了部分 DSI 别名，功能列给出 Linux 实际选择的 LVDS 信号。
@@ -59,8 +63,7 @@ U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，�
 在 Linux 上检出本分支，使用仓库原有覆盖脚本应用到一份原厂衍生的 `T113-tina5v1.2-sdk` 工作副本。SDK 需要有 `.repo` 和 `build.sh`。覆盖脚本会替换同路径文件，并校验文件哈希和符号链接。
 
 ```sh
-git clone -b feature/m238hvn03-dual-lvds-r6 https://github.com/dshanpi/mCore-T113i_TinaSDK5.git
-cd mCore-T113i_TinaSDK5
+# 在含投屏改动的仓库根目录执行。若使用 R6 原版，请先按 docs/projection.md 应用补丁。
 ./scripts/apply_overlay.sh /path/to/T113-tina5v1.2-sdk
 cd /path/to/T113-tina5v1.2-sdk
 ./build.sh autoconfig -o buildroot -i t113_i -b dshanpi_mcorew -n default -k linux-5.4

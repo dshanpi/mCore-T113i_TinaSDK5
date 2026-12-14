@@ -1,7 +1,10 @@
 6f9b90e163f41c32501d1a3c6063ef52d820e833247bb37762df54855628b905  ./brandy/brandy-2.0/u-boot-2018/arch/arm/dts/sun8iw20p1-soc-system.dts
 af8aa7f68c9049294fe736f1a072e47a3eb11e4ff5eb181af2adac8062e95af5  ./brandy/brandy-2.0/u-boot-2018/configs/sun8iw20p1_auto_t113_i_defconfig
 9b2de242ac15cb454e9187eb10dd1469c94de44e8a6327063507291bd42dda1f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c
-7a2256d69ebe957908fa9ba7dacbcbb677b52d8088592e01e4ff0283777a7470  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+fb01197fdc50884f9d3f1e54aa42ef5f6adeb85b4227bc6c8715c25ae2b58e8b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+76cf7f4bf158d675c9ff9f268417b63fd8f87f00829c4c0294c4300364176b69  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+f627d7076837cb7906a4103b5f1fd92b4698c3c2e0910db50f818d91d9eec96d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
+69b9426295fefbeeb5c640ad565ac8eba7e729f4f96e6f6bab21c57357d661e7  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
 85cbc3add0d8f2bef6e781f745e1e274ea58379dc5594e92f4e54815079206cb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev
 b2e7adce29d163e1e6a7f9e79631fda8ee4d2d75552837fe4f8386565eafe886  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
 252670625fdce1598b7a45c78db8519172c27df29296c8d78df0c751c116060f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test

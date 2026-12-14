@@ -1,7 +1,10 @@
 brandy/brandy-2.0/u-boot-2018/arch/arm/dts/sun8iw20p1-soc-system.dts	11620	664
 brandy/brandy-2.0/u-boot-2018/configs/sun8iw20p1_auto_t113_i_defconfig	1150	775
 buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c	3802	644
-buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	248	755
+buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	442	755
+buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7709	644
+buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h	5237	644
+buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13037	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev	574	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	389	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test	939	755
