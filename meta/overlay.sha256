@@ -7,7 +7,7 @@ babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded  ./buildroot/bu
 5c9eacbe9523a0c20e001dbac618aaed0dcf89110ab84b9fb1ee115ffd57d207  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
 fca4481349c212f1246e5a15d75a209e1855055e1fb5fa677de33529a167fc23  ./buildroot/buildroot-201902/board/m238hvn03-lvds/lt9611ctl.c
 9b2de242ac15cb454e9187eb10dd1469c94de44e8a6327063507291bd42dda1f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c
-14c02a276e6c4c670d6cd5c5f7b6d43e25e4f108b54cd633613f4cfe02160d4d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+f3554989b99840ac34b140a45ab55ced32f91e38e5ffaaa26f3d9690bb2e8880  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
 4f144ec37791a671da843d50f1918ea95e6558193d43a4df7f19f073cf9bb40c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
 5dc855f52b2b9ff06dbdcf92d75dced0974e91fb377cd751b9178853ecba653b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
 5cb591ab5aba56cdccfdddb31b67f8352d25df4dd1f44aa610146d2e88366189  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
@@ -15,7 +15,7 @@ fca4481349c212f1246e5a15d75a209e1855055e1fb5fa677de33529a167fc23  ./buildroot/bu
 65debe9f8361244e44183280c7dd99ec0d22f916aec283489457e23cc35db525  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S32lt9611
 b92c1b54796a6fa253432b0afeb1aaba0627861246545b9d88d8d570aa1daf54  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S47testplus-audio
 62afba4baad01b217d120a402fbdf3c44e3f08805911060772eeb8c57f3e696c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S98test-mode
-24b224ec7b6515df6e23aa91492a25bee209274c190769bbe75740480fb314fb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
+46a707e1c9f77c4d357002c11c955f18144348a109caa5bf9b00edfc069931d8  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
 961908afb2acb383d05c667fe1c9b7d1ea823138ff3a80c939ac11e071c9192f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb
 11d5bb6c25d3ba92a26eecad53498cdbb5376ecabba4c0a506fb66424440893b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
 8f2aa976e9e99ef57af377e09103b9688c1726c99b8ab2955668b70bbec0c780  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test

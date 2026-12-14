@@ -7,7 +7,7 @@ buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/alpine.png	2028214	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp	25522	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/lt9611ctl.c	5212	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c	3802	644
-buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	1726	755
+buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	2097	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7739	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h	5439	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13439	644
@@ -15,7 +15,7 @@ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25ced
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S32lt9611	369	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S47testplus-audio	775	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S98test-mode	1638	755
-buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	1265	755
+buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	1665	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb	1212	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control	510	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test	919	755

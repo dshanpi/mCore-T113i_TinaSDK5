@@ -15,9 +15,18 @@ case "$1" in
         export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0
         unset QT_QPA_FB_HIDECURSOR
         export XDG_RUNTIME_DIR="$run"
+        rm -f "$run/keys"
         nohup /usr/bin/m238-drive </dev/null >"$run/drive.log" 2>&1 &
-        echo "$!" > "$run/pid"
-        sleep 2
+        started_pid=$!
+        echo "$started_pid" > "$run/pid"
+        # First boot may still be expanding UBIFS and loading the font cache.
+        # Wait for the actual FIFO instead of reporting a live GUI as failed.
+        n=0
+        while [ "$n" -lt 20 ] && kill -0 "$started_pid" 2>/dev/null; do
+            if running && [ -p "$run/keys" ]; then break; fi
+            sleep 1
+            n=$((n+1))
+        done
         if ! running || [ ! -p "$run/keys" ]; then
             echo "Dshan Drive failed, see $run/drive.log" >&2
             exit 1

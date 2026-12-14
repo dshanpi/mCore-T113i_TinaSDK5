@@ -23,6 +23,11 @@ done
 "$HOST_DIR/bin/arm-linux-gnueabi-gcc" -O2 -s -Wall -Wextra -Werror \
     "$here/lt9611ctl.c" -o "$target/usr/bin/lt9611ctl"
 sys="$HOST_DIR/arm-buildroot-linux-gnueabi/sysroot/usr"
+# The vendor SDK ships this ABI in its toolchain sysroot but a devtmpfs-only
+# rootfs omits the runtime library. Qt input discovery/dhcpcd dlopen it.
+udev="$HOST_DIR/arm-buildroot-linux-gnueabi/sysroot/lib/libudev.so.1"
+test -r "$udev" || { echo "SDK libudev.so.1 runtime is missing" >&2; exit 1; }
+install -m 0644 "$(readlink -f "$udev")" "$target/usr/lib/libudev.so.1"
 "$HOST_DIR/bin/arm-linux-gnueabi-gcc" -Os -Wall -Werror -s "$here/wireless/discover.c" \
     -I"$sys/include/dbus-1.0" -I"$sys/lib/dbus-1.0/include" -ldbus-1 -o "$target/usr/bin/t113-discover"
 
