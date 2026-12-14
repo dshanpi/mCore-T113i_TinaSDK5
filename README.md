@@ -2,9 +2,11 @@
 
 本分支 `feature/1080p-hdmi-display` 适用于 512 MiB DRAM、**W25N02KV 256 MiB SPI NAND** 和 HDMI_LT9611_V10。R4 的根分区比 R2 大，重新烧录前备份 UDISK。请勿刷到 128 MiB 设备。旧版 AUO 双路 LVDS 工程保留在 [feature/m238-drive-r9-lvds](https://github.com/dshanpi/mCore-T113i_TinaSDK5/tree/feature/m238-drive-r9-lvds)。
 
-截至 **2026-12-14**，已验证真实 iPhone 无线 CarPlay 的发现、配对、认证、自动加入 5 GHz 热点、1080p HDMI 画面、模拟触摸，以及底板功放音乐播放。当前实板使用 R2 基础系统加增量应用；**旧 R4 镜像不含本轮 CarPlay 修复**。本仓库备份差异源码，不包含产品证书、私钥或手机配对信息。
+截至 **2026-12-14**，R2 基础系统加增量应用已验证真实 iPhone 无线 CarPlay 的发现、配对、认证、自动加入 5 GHz 热点、1080p HDMI 画面、模拟触摸，以及底板功放音乐播放。[R6-DEMO 开机演示镜像](docs/demo-r6.md) 已重刷成功，并通过首次启动、本地身份恢复后的软件重启和无线/Qt 自启检查；本轮真实手机画面与音频仍待现场验收。**旧 R4 镜像不含本轮 CarPlay 修复**。本仓库备份差异源码，不包含产品证书、私钥或手机配对信息。
 
 ## 实板验证
+
+下表记录 R2 加增量应用的历史实测，不代表 R6 已完成相同验收。R6 已重刷并验证 W25N02KV 256 MiB、1004 个正常 PEB/0 坏块、5 GHz 热点与 Qt 自动启动、默认 ADB 关闭；LT9611 读回输入 1920×1080、HPD 高和 PLL 锁定。首轮候选还验证了发现窗口重开。完整证据与未完成项见 [R6 验证记录](docs/demo-r6.md#验证记录)。
 
 | 部分 | 实测与限制 |
 |---|---|
@@ -34,7 +36,7 @@
 | 蓝牙及低频时钟 | PG6～PG9、PG16/17/18、PG11 | UART1 含流控，BT_WAKE、HOST_WAKE、RST，CLK_FANOUT1 |
 | 千兆以太网 | PE0～PE15、PE16 | GMAC0 RGMII 和管理接口，PE16 复位 |
 | 模拟音频 | LINEOUTLP/LN、LINEOUTRP/RN | 专用模拟管脚，接两路 AW8010 差分输入；功放 SHUTDOWN# 硬件上拉，无 GPIO 使能。J4/J5 的 1/2 脚为扬声器正/负端 |
-| USB | USB0 Device、USB1 Host | USB3 下载口用于 FEL 或手动开启 ADB，Host 可接键鼠 |
+| USB | USB0 Device、USB1 Host | USB3 下载口用于 FEL；R6 维护 ADB 尚有断连问题，见下文。Host 可接键鼠 |
 
 ## 构建
 
@@ -51,7 +53,7 @@ cd /path/to/T113-tina5v1.2-sdk
 ./build.sh pack
 ```
 
-目标板名为 `dshanpi_mcorew`，Buildroot 配置为 `sun8iw20p1_testplus_hdmi_defconfig`。R4 使用 380 LEB 根分区，mkfs.ubifs 上限 375。此次实测基于 SDK 增量构建和打包，尚未验证全新 SDK 全量编译。R4 镜像 SHA256 为 `2bbf830b3ea6efeb311948cc5774d5f3f457f66bf00348cb6ad954492d70373c`。R2 已烧录，R4 已打包，应用与启动脚本在 R2 上增量测试。
+目标板名为 `dshanpi_mcorew`，Buildroot 配置为 `sun8iw20p1_testplus_hdmi_defconfig`。R4/R5/R6 使用 380 LEB 根分区，mkfs.ubifs 上限 375。构建基于现有 SDK 工具链、干净 rootfs 和固定版本接收端输出，尚未验证全新 SDK 从零全量编译。R6 独立镜像的专用构建步骤、精确源码版本和校验值见 [R6 构建记录](docs/demo-r6.md#构建)。历史 R4 镜像 SHA256 为 `2bbf830b3ea6efeb311948cc5774d5f3f457f66bf00348cb6ad954492d70373c`，不能代替 R6 演示镜像。
 
 ## 调试
 
@@ -68,13 +70,13 @@ m238-control carplay
 m238-control home
 ```
 
-Qt 本地界面无触摸时使用鼠标或键盘左右键、回车、Esc；这些输入不等于已经映射到手机 CarPlay 画布。普通 overlay 的无线测试热点需手动开启，ADB 默认关闭，串口执行 `m238-adb` 可临时开启。**R5-TEST 镜像**带 `/etc/t113-test-mode` 标记，会自动开启测试热点和 ADB，详见下方专用测试固件。
+Qt 本地界面无触摸时使用鼠标或键盘左右键、回车、Esc；这些输入不等于已经映射到手机 CarPlay 画布。普通 overlay 的无线测试热点需手动开启。**R6-DEMO** 自动开启热点和 CarPlay 页面，默认关闭 ADB；串口维护可用。`m238-adb` 可尝试开启维护服务，但当前存在内核 USB suspend 后断连的问题，尚未修复验收，不应依赖它完成维护。历史 **R5-TEST** 配置会自动开启测试热点和 ADB，配置差异见下方专用固件说明。
 
 ## 无线 CarPlay 使用
 
-1. 按正常方式启动底板、HDMI 和喇叭。模拟音频由 `S47testplus-audio` 配置，Qt 由 `S99m238lvds` 启动。
-2. 普通 overlay 或当前 R2 增量系统需执行一次 `t113-hotspot start`；R5-TEST 镜像已配置开机自动执行。热点使用随机口令，只提供本地网络。手机连接通过 CarPlay 的蓝牙交接完成，无需扫码或 USB 投屏。
-3. 执行 `m238-control carplay` 打开发现页面。在 iPhone「设置 → 通用 → CarPlay 车载」选择 `T113i-Drive`，核对 HDMI 与手机显示的六位码，在板端执行 `m238-control ok` 并在手机确认。发现窗口 5 分钟，配对确认窗口 120 秒。
+1. 确认当前板已在本地独立配置设备身份，再启动底板、HDMI 和喇叭。公开镜像不含设备身份；未初始化的新板不能完成真实 CarPlay 认证。模拟音频由 `S47testplus-audio` 配置，Qt 由 `S99m238lvds` 启动。
+2. R6-DEMO 会自动准备无线接口并启动热点；普通 overlay 或历史 R2 增量系统需执行一次 `t113-hotspot start`。热点使用随机口令，只提供本地网络。手机连接通过 CarPlay 的蓝牙交接完成，无需扫码或 USB 投屏。
+3. R6-DEMO 自动进入 CarPlay 发现页面；手动进入或重新开启发现可执行 `m238-control carplay`。在 iPhone「设置 → 通用 → CarPlay 车载」选择 `T113i-Drive`，核对 HDMI 与手机显示的六位码，在板端执行 `m238-control ok` 并在手机确认。发现窗口 5 分钟，配对确认窗口 120 秒。
 4. 已配对手机通过入站连接自动交给接收端；必要时可按 [无线文档](docs/wireless.md) 主动重连。不要同时启动两个接收端。
 5. 无触摸 HDMI 的点击和滑动可通过 `/run/t113-wireless/input` 回传；实体鼠标到 CarPlay 的映射尚未完成，Qt 本地鼠标/键盘操作与之不同。
 
@@ -98,21 +100,24 @@ cat /proc/asound/card0/pcm0p/sub0/status
 sh "$app/wireless/install.sh" "$work/out" "$TARGET_DIR"
 ```
 
-`TARGET_DIR` 必须是 SDK 的暂存 rootfs；安装完成后仍需执行 SDK 的 rootfs 生成及打包步骤。此安装钩子已做隔离测试，尚未全量构建、重刷验收本次源码的完整镜像。开机音频配置已在当前运行板保存并执行，未为了备份打断播放做冷启动测试。
+`TARGET_DIR` 必须是 SDK 的暂存 rootfs；安装完成后仍需执行 SDK 的 rootfs 生成及打包步骤。R6-DEMO 使用此安装流程制作独立整机镜像，最终候选已重刷启动，本地独立恢复身份及配对数据后再次软件重启通过；真实手机画面与音频仍待验收，不沿用 R2 的结果作为结论。当前未完成独立断电冷启动验证。
 
 ## 备份与文档
 
 - [本轮版本与验证记录](meta/carplay-20261214.md)：硬件、修复、实测证据、程序哈希和未完成项。
+- [R6 开机演示镜像](docs/demo-r6.md)：启动流程、精确版本、镜像校验、当前验收状态和维护限制。
 - [无线连接、音频和排障](docs/wireless.md)：配对状态、AAC 缓冲、模拟触摸及依赖。
 - [覆盖范围](meta/scope.md)：本分支与旧 LVDS 文档的边界。
 - `meta/overlay.sha256`、`overlay-files.tsv`、`overlay-symlinks.tsv`：覆盖文件、权限和校验清单。
 
 提交前执行 `python3 scripts/audit_public.py` 审核 Git 暂存区，再执行 `git diff --cached --check`。脚本检查敏感文件名、PEM 身份块和常见令牌标记；仍需人工检查差异。`.gitignore` 同时排除身份文件、运行日志与本地备份目录。
 
-产品身份仅本地独立保管：板端 `/etc/t113-mfi` 目录 0700、文件 0600。`/etc/t113-pairing`、BlueZ 配对数据库和热点配置也不进入 Git、源码归档或公开镜像。恢复公开源码及运行程序备份后，设备身份须在本地独立恢复；不要公开导出正在运行的整机文件系统。
+产品身份仅本地独立保管：板端 `/etc/t113-mfi` 目录 0700、文件 0600。`/etc/t113-pairing`、BlueZ 配对数据库和热点配置也不进入 Git、源码归档或公开镜像。恢复公开源码及运行程序备份后，设备身份须在本地独立恢复；不要公开导出正在运行的整机文件系统。当前优先完成演示，强保护另做：此镜像不提供硬件绑定，也不保证 Linux 用户态私钥不可提取。
 
-## 专用测试固件
+## 专用演示与测试固件
 
-已制作不含产品身份的 [R5 测试镜像](docs/test-firmware-r5.md)，默认启用 HDMI 界面、功放音频、测试热点和 ADB；新增 `t113-test` 检查入口。镜像格式、组件及敏感材料排除校验通过，整机冷启动仍待重新烧录验收。
+[R6-DEMO](docs/demo-r6.md) 是当前开机 CarPlay 演示候选，默认启动 HDMI 界面、功放音频、5 GHz 热点和蓝牙发现，默认关闭 ADB。镜像不含设备身份，须在当前板本地独立恢复。已完成重刷、首次启动和恢复身份后的软件重启；真实手机画面与音频仍待现场验收。源码版本为 `9cb64b6`，后续文档更新不改变镜像来源。
+
+历史 [R5 测试镜像](docs/test-firmware-r5.md) 默认启用 HDMI 界面、功放音频、测试热点和 ADB，提供 `t113-test` 检查入口。R5 完成格式、组件及敏感材料排除校验，但未烧录验收；不要把 R6 的烧录结果记到 R5。
 
 完整交付目录、离线源码恢复、版本对应关系及烧录后验收顺序见 [系统交付与恢复](docs/delivery-r5.md)。R5 镜像源配置固定在 `5bdfbf7`，后续交付文档提交不代表镜像已经重新构建。完整包同时保留实测 R2 应用恢复备份，两套程序哈希不同，不能混作同一实测固件。
