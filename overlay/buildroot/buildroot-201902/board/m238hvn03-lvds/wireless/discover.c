@@ -65,6 +65,28 @@ static void state(const char *s){
  FILE *f=fopen(RUN "next","w");
  if(f){fprintf(f,"%s\n",s);fclose(f);rename(RUN "next",RUN "state");}
 }
+static time_t elapsed_seconds(void){
+ struct timespec now;
+ return clock_gettime(CLOCK_MONOTONIC,&now)==0?now.tv_sec:time(NULL);
+}
+static int open_discovery(void){
+ /* Toggle visibility only: profiles, paired connections and media stay alive.
+  * Switching off/on also resets BlueZ's own discoverable timeout. */
+ if(system("bluetoothctl discoverable off && bluetoothctl pairable on && bluetoothctl discoverable-timeout 300 && bluetoothctl discoverable on")){
+    system("bluetoothctl discoverable off; bluetoothctl pairable off");
+    state("discovery-failed");return 0;
+ }
+ puts("DISCOVERY_READY");fflush(stdout);state("ready");return 1;
+}
+static int take_reopen(void){
+ struct stat s;
+ if(lstat(RUN "reopen",&s))return 0;
+ /* The private directory and an owner-only regular file form a local request,
+  * never a substitute for the numeric-comparison confirmation marker. */
+ int valid=S_ISREG(s.st_mode) && s.st_uid==geteuid() && (s.st_mode&0777)==0600;
+ unlink(RUN "reopen");
+ return valid;
+}
 static void trust_confirmed_device(DBusMessage *request){
  const char *device;dbus_uint32_t pin;
  if(!dbus_message_get_args(request,NULL,'o',&device,'u',&pin,0))return;
@@ -119,24 +141,18 @@ static int accept_connection(DBusMessage *m){
 }
 int main(void){
  signal(SIGTERM,quit);signal(SIGINT,quit);umask(0077);
- mkdir(RUN,0700);unlink(RUN "ok");unlink(RUN "state");
+ mkdir(RUN,0700);unlink(RUN "ok");unlink(RUN "state");unlink(RUN "reopen");
  bus=dbus_bus_get(DBUS_BUS_SYSTEM,NULL);
  if(!bus || !agent(1) || !agent(0) ||
     !profile("/org/t113/iap",IAP,"Wireless iAP",11) ||
     !profile("/org/t113/carplay",CP,"Wireless CarPlay",12))return 1;
- if(system("bluetoothctl system-alias T113i-Drive && hciconfig hci0 sspmode 1 && bluetoothctl pairable on && bluetoothctl discoverable-timeout 300 && bluetoothctl discoverable on && hciconfig hci0 class 0x200420")){
+ if(system("bluetoothctl system-alias T113i-Drive && hciconfig hci0 sspmode 1 && hciconfig hci0 class 0x200420") || !open_discovery()){
     system("bluetoothctl discoverable off; bluetoothctl pairable off");return 1;
  }
- puts("DISCOVERY_READY");fflush(stdout);state("ready");
  DBusMessage *pending=NULL;
- time_t end=time(NULL)+300,deadline=0;
+ time_t end=elapsed_seconds()+300,deadline=0;
  int discoverable=1;
  while(!stop && dbus_connection_read_write(bus,100)){
-    if(discoverable && time(NULL)>=end && !pending){
-        system("bluetoothctl discoverable off; bluetoothctl pairable off");
-        discoverable=0;
-        if(!access(RUN "state",F_OK))state("paired-only");
-    }
     while(waitpid(-1,NULL,WNOHANG)>0){}
     DBusMessage *m;
     while((m=dbus_connection_pop_message(bus))){
@@ -145,12 +161,12 @@ int main(void){
             const char *device;dbus_uint32_t pin;
             if(dbus_message_get_args(m,NULL,'o',&device,'u',&pin,0)){
                 char code[16];snprintf(code,sizeof code,"%06u",pin);
-                pending=m;deadline=time(NULL)+120;unlink(RUN "ok");state(code);continue;
+                pending=m;deadline=elapsed_seconds()+120;unlink(RUN "ok");state(code);continue;
             }
         }
         if(dbus_message_is_method_call(m,"org.bluez.Agent1","Cancel")){
             if(pending){dbus_message_unref(pending);pending=NULL;}
-            state("ready");answer(m,1);continue;
+            state(discoverable?"ready":"paired-only");answer(m,1);continue;
         }
         if(dbus_message_is_method_call(m,"org.bluez.Profile1","NewConnection")){
             int ok=accept_connection(m);
@@ -159,15 +175,26 @@ int main(void){
         }
         answer(m,dbus_message_has_member(m,"Release")||dbus_message_has_member(m,"RequestDisconnection"));
     }
-    if(pending && (time(NULL)>=deadline || !access(RUN "ok",F_OK))){
-        int ok=time(NULL)<deadline;unlink(RUN "ok");
+    if(pending && (elapsed_seconds()>=deadline || !access(RUN "ok",F_OK))){
+        int ok=elapsed_seconds()<deadline;unlink(RUN "ok");
         if(ok)trust_confirmed_device(pending);
         answer(pending,ok);pending=NULL;
-        state(ok?"confirmed":"ready");
+        state(ok?"confirmed":discoverable?"ready":"paired-only");
+    }
+    /* Process queued numeric-comparison requests first. A pending request's
+     * timeout/answer completes before the explicit reopen marker is consumed. */
+    if(!pending && take_reopen()){
+        discoverable=open_discovery();
+        if(discoverable)end=elapsed_seconds()+300;
+    }
+    if(discoverable && elapsed_seconds()>=end && !pending){
+        system("bluetoothctl discoverable off; bluetoothctl pairable off");
+        discoverable=0;
+        if(!access(RUN "state",F_OK))state("paired-only");
     }
  }
  if(pending)answer(pending,0);
  system("bluetoothctl discoverable off; bluetoothctl pairable off");
- unlink(RUN "state");unlink(RUN "ok");
+ unlink(RUN "state");unlink(RUN "ok");unlink(RUN "reopen");
  return 0;
 }

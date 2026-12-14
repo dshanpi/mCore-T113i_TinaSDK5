@@ -1,13 +1,46 @@
 #!/bin/sh
-# Dedicated test firmware opts in with /etc/t113-test-mode.
-[ -e /etc/t113-test-mode ] || exit 0
+# Dedicated test/demo firmware opts in; the demo profile does not enable ADB.
+[ -e /etc/t113-test-mode ] || [ -e /etc/t113-demo-mode ] || exit 0
+state() { printf '%s\n' "$1" > /run/t113-demo/state; }
+wait_for() {
+    n=0
+    while [ ! -e "$1" ] && [ "$n" -lt 20 ]; do
+        sleep 1
+        n=$((n+1))
+    done
+    [ -e "$1" ]
+}
 case "$1" in
     start)
         umask 077
-        mkdir -p /run/t113-test
-        /usr/bin/m238-adb > /run/t113-test/adb.log 2>&1 || echo "Test ADB failed; see /run/t113-test/adb.log"
-        /usr/bin/t113-hotspot start > /run/t113-test/hotspot.log 2>&1 || echo "Test hotspot failed; see /run/t113-test/hotspot.log"
-        echo "TEST PLUS diagnostics: t113-test status"
+        mkdir -p /run/t113-test /run/t113-demo || exit 1
+        state starting
+        if [ -e /etc/t113-test-mode ]; then
+            /usr/bin/m238-adb > /run/t113-test/adb.log 2>&1 || echo "Test ADB failed; see /run/t113-test/adb.log"
+        fi
+        if ! wait_for /sys/class/net/wlan0; then
+            state wifi-unavailable
+            echo "Wi-Fi was not ready within the startup window" >&2
+            exit 1
+        fi
+        if ! wait_for /sys/class/bluetooth/hci0 || ! /usr/bin/t113-timeout 8 bluetoothctl power on > /run/t113-test/bluetooth.log 2>&1; then
+            state bluetooth-unavailable
+            echo "Bluetooth was not ready within the startup window" >&2
+            exit 1
+        fi
+        n=0
+        while [ "$n" -lt 3 ]; do
+            if /usr/bin/t113-timeout 15 /usr/bin/t113-hotspot start > /run/t113-test/hotspot.log 2>&1; then
+                state ready
+                echo "CarPlay wireless startup ready"
+                exit 0
+            fi
+            n=$((n+1))
+            [ "$n" -ge 3 ] || sleep 2
+        done
+        state hotspot-failed
+        echo "Hotspot startup failed; see /run/t113-test/hotspot.log" >&2
+        exit 1
         ;;
     stop) ;;
     *) echo "Usage: $0 start|stop"; exit 2 ;;

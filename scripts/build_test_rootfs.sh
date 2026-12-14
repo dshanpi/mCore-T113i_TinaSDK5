@@ -7,6 +7,8 @@ wireless=$(realpath "${3:?compiled wireless output required}")
 repo=$(cd "$(dirname "$0")/.." && pwd)
 app="$repo/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds"
 : "${HOST_DIR:?SDK host toolchain required}" "${MKFS_UBIFS:?mkfs.ubifs path required}"
+variant=${T113_TEST_VARIANT:-R5-TEST}
+case "$variant" in R5-TEST|R6-DEMO) ;; *) echo "Unsupported test profile" >&2; exit 1;; esac
 test "$(id -u)" = 0 || { echo "Run in an isolated root build context" >&2; exit 1; }
 test -f "$base/bin/busybox"
 test ! -e "$out" || { echo "Output must be a new directory" >&2; exit 1; }
@@ -39,13 +41,21 @@ with wave.open(sys.argv[1], 'wb') as out:
         samples.extend(struct.pack('<hh',tone if channel==0 else 0,tone if channel==1 else 0))
     out.writeframes(samples)
 PY
-touch "$root/etc/t113-test-mode"
+if [ "$variant" = R6-DEMO ]; then
+    # The supplied clean root must not silently retain a previous test opt-in.
+    test ! -e "$root/etc/t113-test-mode" || { echo "Demo base still enables test ADB" >&2; exit 1; }
+    touch "$root/etc/t113-demo-mode"
+    autostart='HDMI CarPlay page, analog audio route, 5 GHz AP; ADB disabled by default'
+else
+    touch "$root/etc/t113-test-mode"
+    autostart='HDMI Qt, analog audio route, 5 GHz AP, USB ADB'
+fi
 cat > "$root/etc/t113-test-release" <<EOF
-T113i TEST PLUS HDMI / Wireless CarPlay R5-TEST
+T113i TEST PLUS HDMI / Wireless CarPlay $variant
 Build date: 2026-12-14
 Source: ${T113_SOURCE_REVISION:-99c6bec + R5 diagnostic profile}
 Target: 512 MiB DRAM / W25N02KV 256 MiB SPI NAND / LT9611
-Auto-start: HDMI Qt, analog audio route, 5 GHz AP, USB ADB
+Auto-start: $autostart
 Product identity: excluded; provision separately on the local device
 EOF
 chown -R root:root "$root"
