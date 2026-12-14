@@ -67,14 +67,7 @@ adb -s T113M238 shell "chmod 755 /tmp/m238-projection && /usr/bin/m238-lvds-test
 
 ## 构建与验证
 
-压缩包带有基于 dd75e65 的 Git 补丁。若已在投屏分支，直接按仓库 README 编译即可。若从原 R6 分支开始，在 Linux 执行以下命令，再按仓库 README 应用 overlay。
-
-```sh
-git clone -b feature/m238hvn03-dual-lvds-r6 https://github.com/dshanpi/mCore-T113i_TinaSDK5.git
-cd mCore-T113i_TinaSDK5
-git switch -c feature/m238-projection-receiver dd75e65
-git am /path/to/m238-projection.patch
-```
+本分支已含 R9 代码，直接按仓库 README 编译即可。若从 R6 的 dd75e65 开始，按 [分层补丁说明](../patches/README.md) 依次使用 0002 至 0004。60 fps 试验另用可选 0005。
 
 板端源码位于 `overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/`。post-build.sh 使用 TinaSDK 的 arm-linux-gnueabi-g++、libsdk_player、libsdk_base、libasound 和 pthread。视频通过 AWStreamPlayer 同步提交 Annex B NAL，目标显示区域为 1920×1080。原始 R6 镜像不含此程序。
 

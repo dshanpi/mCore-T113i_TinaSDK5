@@ -1,0 +1,1271 @@
+diff --git a/README.md b/README.md
+index bdcc31d30a03f4b70a2eed0b12680faf9d94f8ad..4e8d620654e63a1f2dc12800ce48f7fdf395ccf3 100644
+--- a/README.md
++++ b/README.md
+@@ -2,6 +2,10 @@
+ 
+ 适用于 2026-12-07 版底板、512 MiB SPI NAND 和 AUO M238HVN03.3。屏接口为 1920×1080、双路 RGB888 LVDS。R6 实板已显示开机三色条、Qt 5 Gallery，并播放了 1080p60 H.264 视频。实物排线使用**上接触面**。核对脚号时先认连接器的 1 脚标记，再用通断档确认，尤其注意排线翻面后的方向。
+ 
++## 车机投屏实验
++
++[接线、运行命令和验证范围](docs/projection.md) 包括 AutoKit 兼容接收盒的 CarPlay / Android Auto 主机端、旧版 CarLife v1 局域网客户端，以及无盒回放测试。当前已交叉编译，手机和接收盒尚未实测。开机仍显示三色条。
++
+ ## LVDS 引脚对照
+ 
+ 每路有四对数据和一对时钟。下表中每个单元格都按 **正端 / 负端** 排列。J3 为底板上的核心板焊盘，U15 为底板屏座，屏端采用实测可用排线的反序映射。PCB 丝印和网络名保留了部分 DSI 别名，功能列给出 Linux 实际选择的 LVDS 信号。
+@@ -59,8 +63,7 @@ U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，
+ 在 Linux 上检出本分支，使用仓库原有覆盖脚本应用到一份原厂衍生的 `T113-tina5v1.2-sdk` 工作副本。SDK 需要有 `.repo` 和 `build.sh`。覆盖脚本会替换同路径文件，并校验文件哈希和符号链接。
+ 
+ ```sh
+-git clone -b feature/m238hvn03-dual-lvds-r6 https://github.com/dshanpi/mCore-T113i_TinaSDK5.git
+-cd mCore-T113i_TinaSDK5
++# 在含投屏改动的仓库根目录执行。若使用 R6 原版，请先按 docs/projection.md 应用补丁。
+ ./scripts/apply_overlay.sh /path/to/T113-tina5v1.2-sdk
+ cd /path/to/T113-tina5v1.2-sdk
+ ./build.sh autoconfig -o buildroot -i t113_i -b dshanpi_mcorew -n default -k linux-5.4
+diff --git a/docs/node-CarPlay-LICENSE.txt b/docs/node-CarPlay-LICENSE.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..9facb4175ae88517a4aea362563b614319a67003
+--- /dev/null
++++ b/docs/node-CarPlay-LICENSE.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2022 Rhys Morgan
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/docs/projection.md b/docs/projection.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4647232944c9d743b076adc3e5f44a454cb2226b
+--- /dev/null
++++ b/docs/projection.md
+@@ -0,0 +1,93 @@
++# T113-i / M238HVN03.3 投屏接收端实验版
++
++适用底板为 2026-12-07 版，显示沿用 R6 双路 LVDS。可先在 R6 上临时运行，重启即清除 /tmp 中的程序。集成构建会把程序安装到 /usr/bin，启动方式仍是手动运行。
++
++| 路径 | 已写入的功能 | 还需实测或补充 |
++| --- | --- | --- |
++| CarPlay / Android Auto | AutoKit 兼容 USB 盒主机端，初始化、心跳、接收 H.264 与 PCM、可选单指触摸 | 手机与盒子完成配对和认证，依赖盒子型号、固件与手机支持。未实现手机直连协议 |
++| CarLife v1 | T113 直接连接指定手机 IPv4，六通道协商、请求启动 H.264、媒体和导航 PCM、单指触摸 | 要求手机端支持旧版局域网服务。未验证新版 CarLife+，未实现厂商认证、语音上传或混音 |
++| ICCOA Carlink | 暂未接入 | 还需要兼容 Linux ARMv7 的协议实现及配对测试 |
++| MP4 回放 | 电脑用 FFmpeg 生成 720p30 H.264 和 48 kHz 立体声，按接收盒消息格式发给板子 | 仅用于检查板端音画，不执行手机会话 |
++
++## 在原板上临时运行
++
++1. 停止其他占用视频层的播放器。将 U16 用数据线接电脑。USB0 的 CC 引脚下拉，接电脑时作为 USB Device。USB1 Host 的数据线在 J3.83、J3.84，当前底板未布到可插接收盒的 Host 口。保持正常板端供电。
++2. 在可信调试电脑上运行 `adb devices -l`。如果没有 T113M238，可在 DEBUG1 串口的 root shell 上运行随压缩包附带的 `enable-usb-adb.sh`，也可直接粘贴脚本内容。它仅为本次启动配置 U16 ADB。调试结束后拔线或重启。
++3. 在解压目录打开 PowerShell。需要 Python 3.9+、Android platform-tools 的 adb。下面各条命令独立运行，一次选择一种模式。若序列号不同，加 `--serial 实际序列号`。
++
++### 先用视频回放，检查硬解、显示和音频
++
++电脑的 FFmpeg 需提供 libx264。把路径换成带声音的 MP4。
++
++```powershell
++python projection_bridge.py --deploy .\m238-projection --replay "D:\demo.mp4" --seconds 8
++```
++
++脚本将程序推到板上 /tmp，退出 TCON 内置测试图，启动本机环回监听，再建立临时 ADB 转发。回放支持 1 到 30 秒。日志中的 NAL 数只表示已提交给播放器的单元数，不能用于推断实际帧率或丢帧率。
++
++### 使用 CarPlay 或 Android Auto 接收盒
++
++盒子插电脑。确认它适配 AutoKit 主机协议，USB ID 为 `1314:1520` 或 `1314:1521`，且提供接口 0 的双向 bulk 端点。仅凭商品名或 VID/PID 不能保证固件兼容。普通车载有线转无线适配器可能要求主机已经具备 CarPlay。
++
++```powershell
++python -m pip install pyusb libusb-package
++python projection_bridge.py --deploy .\m238-projection --keys
++```
++
++Windows 下需要该盒子接口可由 WinUSB/libusb 访问。无需改变 T113 ADB 的驱动。按盒子说明在手机上完成蓝牙配对或使用其有线接口。程序请求 5 GHz Wi-Fi、盒子麦克风和 USB 音频，显示盒子上报的蓝牙名称与手机类型。Windows 控制台聚焦后，WASD 移动，Enter 确认，Backspace 返回，H 主页，空格控制播放。响应取决于盒子及手机。Ctrl+C 结束。重新插拔盒子后重新运行。
++
++### 试旧版 CarLife 局域网
++
++板子与手机要能在同一可信局域网互通。手机打开支持该协议的 CarLife 车机互联服务。把下方示例 IP 换成**手机的地址**。本模式下电脑只用于部署及查看日志。
++
++```powershell
++python projection_bridge.py --deploy .\m238-projection --carlife 192.168.1.50
++```
++
++依次连接 7240、8240、9240、9241、9242、9340 端口。连接拒绝时先核对手机服务和网络隔离情况。版本拒绝、需要认证或协商超时会结束本次尝试。客户端不提供新版认证材料。
++
++## 手动调试
++
++不使用自动部署时，在电脑第一窗口执行以下两条命令。第二窗口运行 `python projection_bridge.py --keys` 或带 `--replay` 的命令，省去 `--deploy`。
++
++```powershell
++adb -s T113M238 push m238-projection /tmp/m238-projection
++adb -s T113M238 shell "chmod 755 /tmp/m238-projection && /usr/bin/m238-lvds-test normal && exec /tmp/m238-projection --relay"
++```
++
++已将程序装进 rootfs 时可直接在板端执行。下方最后两行按接入方式二选一。USB 直连模式仅适用于已有可用 USB Host、VBUS 供电及数据走线的硬件。程序通过 Linux usbfs 访问接收盒。
++
++```sh
++/usr/bin/m238-lvds-test normal
++/usr/bin/m238-projection --carlife 192.168.1.50
++/usr/bin/m238-projection --usb
++```
++
++如果另接触摸屏，可在板端命令末尾加上实际的 /dev/input/eventN 节点。仅支持未旋转的单指坐标。当前裸屏不带触摸层。音频输出使用 ALSA default，一次处理一种格式，尚未验证功放、话筒或多音轨混音。请仅在台架和可信网络中测试。
++
++## 构建与验证
++
++压缩包带有基于 dd75e65 的 Git 补丁。若已在投屏分支，直接按仓库 README 编译即可。若从原 R6 分支开始，在 Linux 执行以下命令，再按仓库 README 应用 overlay。
++
++```sh
++git clone -b feature/m238hvn03-dual-lvds-r6 https://github.com/dshanpi/mCore-T113i_TinaSDK5.git
++cd mCore-T113i_TinaSDK5
++git switch -c feature/m238-projection-receiver dd75e65
++git am /path/to/m238-projection.patch
++```
++
++板端源码位于 `overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/`。post-build.sh 使用 TinaSDK 的 arm-linux-gnueabi-g++、libsdk_player、libsdk_base、libasound 和 pthread。视频通过 AWStreamPlayer 同步提交 Annex B NAL，目标显示区域为 1920×1080。原始 R6 镜像不含此程序。
++
++在 Linux 仓库根目录做本机模拟测试，需 g++、Linux UAPI 头及 Python 3。测试仅绑定环回地址。测试编译使用文件保存接收内容，跳过硬件播放器。
++
++```sh
++g++ -std=c++11 -O2 -Wall -Wextra -Werror -DPROJECTION_CAPTURE overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp -o /tmp/m238-receive-test
++python3 -B scripts/test_projection.py /tmp/m238-receive-test
++```
++
++2026-12-14 已完成 ARMv7 交叉编译、模拟手机类型 3 和 5、CarLife v1 模拟端协商与拒绝、分片及截断处理测试。另用 4 秒样片测试接收盒消息流，FFmpeg 解码前后 120 帧逐帧 MD5 一致，PCM 768000 字节一致。尚无真机端到端结果。未引入第三方设备私钥、认证证书或预编译协议库。
++
++## 协议参考
++
++- [node-CarPlay 消息定义与主机交互](https://github.com/rhysmorgan134/node-CarPlay/tree/670f19eda2a0b0047a5a538b9602b263f442433a)，MIT 授权声明保存在同目录 node-CarPlay-LICENSE.txt。
++- [CarLife 旧版消息编号、网络头和 protobuf 字段](https://github.com/qiyunjzz/carlifeLIB/tree/fdf8310bf1b6f0c4c247d848793832c016607561/carlifLib/carlifelibsourcecode/trunkbin)，本项目自行实现所用的字段编解码，未打包该项目代码或库。
+diff --git a/meta/overlay-files.tsv b/meta/overlay-files.tsv
+index 2a97d29514fc4f2304ac82231ee397c4ed5ab757..c6373d9ec616ede9dc0c1ba03af379d92010e3ca 100644
+--- a/meta/overlay-files.tsv
++++ b/meta/overlay-files.tsv
+@@ -1,7 +1,10 @@
+ brandy/brandy-2.0/u-boot-2018/arch/arm/dts/sun8iw20p1-soc-system.dts	11620	664
+ brandy/brandy-2.0/u-boot-2018/configs/sun8iw20p1_auto_t113_i_defconfig	1150	775
+ buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c	3802	644
+-buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	248	755
++buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	442	755
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7709	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h	5237	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13037	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev	574	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	389	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test	939	755
+diff --git a/meta/overlay.sha256 b/meta/overlay.sha256
+index 199ca133599b13ebad869df47e09dc12ac168623..2228bb9f7719086d5177f388d5e0178e67f206ea 100644
+--- a/meta/overlay.sha256
++++ b/meta/overlay.sha256
+@@ -1,7 +1,10 @@
+ 6f9b90e163f41c32501d1a3c6063ef52d820e833247bb37762df54855628b905  ./brandy/brandy-2.0/u-boot-2018/arch/arm/dts/sun8iw20p1-soc-system.dts
+ af8aa7f68c9049294fe736f1a072e47a3eb11e4ff5eb181af2adac8062e95af5  ./brandy/brandy-2.0/u-boot-2018/configs/sun8iw20p1_auto_t113_i_defconfig
+ 9b2de242ac15cb454e9187eb10dd1469c94de44e8a6327063507291bd42dda1f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c
+-7a2256d69ebe957908fa9ba7dacbcbb677b52d8088592e01e4ff0283777a7470  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
++fb01197fdc50884f9d3f1e54aa42ef5f6adeb85b4227bc6c8715c25ae2b58e8b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
++76cf7f4bf158d675c9ff9f268417b63fd8f87f00829c4c0294c4300364176b69  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
++f627d7076837cb7906a4103b5f1fd92b4698c3c2e0910db50f818d91d9eec96d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
++69b9426295fefbeeb5c640ad565ac8eba7e729f4f96e6f6bab21c57357d661e7  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+ 85cbc3add0d8f2bef6e781f745e1e274ea58379dc5594e92f4e54815079206cb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev
+ b2e7adce29d163e1e6a7f9e79631fda8ee4d2d75552837fe4f8386565eafe886  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
+ 252670625fdce1598b7a45c78db8519172c27df29296c8d78df0c751c116060f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+index 0131a18ea785c3704e826b5e4465ca2b8fd3fd2e..133a2f5f072edd5e872a7cb406fb6e823c75629d 100755
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+@@ -5,3 +5,6 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ target=${1:?target root filesystem required}
+ "${HOST_DIR:?}/bin/arm-linux-gnueabi-gcc" -O2 -s -Wall -Wextra -Werror \
+     "$here/m238-fb-bars.c" -o "$target/usr/bin/m238-fb-bars"
++"${HOST_DIR}/bin/arm-linux-gnueabi-g++" -std=c++11 -O2 -s -Wall -Wextra -Werror \
++    "$here/projection.cpp" -o "$target/usr/bin/m238-projection" \
++    -lsdk_player -lsdk_base -lasound -pthread
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8eae38d2bf4907c9542477305e206012199a18ac
+--- /dev/null
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+@@ -0,0 +1,192 @@
++#pragma once
++
++// Legacy six-socket CarLife protocol. See docs/projection.md for wire references.
++// This client connects only to a user-specified IPv4 address.
++namespace carlife_v1 {
++static void varint(Bytes &out, unsigned n)
++{
++    while (n >= 128) {
++        out.push_back((n & 127) | 128);
++        n >>= 7;
++    }
++    out.push_back(n);
++}
++
++static Bytes numbers(std::initializer_list<unsigned> fields)
++{
++    Bytes out;
++    unsigned tag = 8;
++    for (unsigned value : fields) {
++        varint(out, tag);
++        varint(out, value);
++        tag += 8;
++    }
++    return out;
++}
++
++static void stringField(Bytes &out, unsigned field, const std::string &s)
++{
++    varint(out, field * 8 + 2);
++    varint(out, s.size());
++    out.insert(out.end(), s.begin(), s.end());
++}
++
++// The negotiated integers are nonnegative protobuf int32 fields.
++static unsigned readInt(const Bytes &data, size_t &offset)
++{
++    unsigned value = 0;
++    for (unsigned shift = 0; offset < data.size() && shift <= 28; shift += 7) {
++        unsigned c = data[offset++];
++        if (shift == 28 && c > 7) break;
++        value |= (c & 127) << shift;
++        if (c < 128) return value;
++    }
++    throw std::runtime_error("Invalid CarLife integer");
++}
++
++static unsigned field(const Bytes &data, unsigned number)
++{
++    size_t i = 0;
++    while (i < data.size()) {
++        unsigned key = readInt(data, i);
++        if (!key || (key & 7) != 0) throw std::runtime_error("Unexpected CarLife field");
++        unsigned value = readInt(data, i);
++        if ((key >> 3) == number) return value;
++    }
++    throw std::runtime_error("Missing CarLife field");
++}
++
++static void sendMessage(int fd, unsigned type, const Bytes &payload = {})
++{
++    if (payload.size() > 65535) throw std::runtime_error("Oversized CarLife command");
++    uint32_t header[] = {htonl(uint32_t(payload.size()) << 16), htonl(type)};
++    Bytes bytes(8);
++    memcpy(bytes.data(), header, 8);
++    bytes.insert(bytes.end(), payload.begin(), payload.end());
++    size_t off = 0;
++    while (off < bytes.size()) {
++        int n = checked(send(fd, bytes.data() + off, bytes.size() - off, MSG_NOSIGNAL), "CarLife send");
++        if (!n) throw std::runtime_error("CarLife write closed");
++        off += n;
++    }
++}
++
++static bool receive(int fd, void *dst, size_t size, bool header)
++{
++    size_t pos = 0;
++    while (pos < size) {
++        int n = checked(recv(fd, static_cast<unsigned char *>(dst) + pos, size - pos, 0), "CarLife recv");
++        if (!n) {
++            if (!pos && header) return false;
++            throw std::runtime_error("Truncated CarLife message");
++        }
++        pos += n;
++    }
++    return true;
++}
++
++static unsigned pcmFormat(const Bytes &data)
++{
++    unsigned hz = field(data, 1), channels = field(data, 2), bits = field(data, 3);
++    if (bits != 16 && bits != 2) return 0; // bit count or Android PCM_16BIT
++    if (channels == 2 || channels == 12) {
++        if (hz == 44100) return 1;
++        if (hz == 48000) return 4;
++        if (hz == 16000) return 7;
++    } else if (channels == 1 || channels == 4) {
++        if (hz == 8000) return 3;
++        if (hz == 16000) return 5;
++        if (hz == 24000) return 6;
++    }
++    return 0;
++}
++
++static void run(const char *ip, Touch &touch, Output &output)
++{
++    sockaddr_in addr{};
++    addr.sin_family = AF_INET;
++    if (inet_pton(AF_INET, ip, &addr.sin_addr) != 1)
++        throw std::runtime_error("Expected phone IPv4 address");
++    const uint16_t ports[] = {7240, 8240, 9240, 9241, 9242, 9340};
++    Handle channel[6];
++    pollfd fds[6]{};
++    for (unsigned i = 0; i < 6; ++i) {
++        addr.sin_port = htons(ports[i]);
++        int fd = channel[i].fd = checked(socket(AF_INET, SOCK_STREAM, 0), "CarLife socket");
++        timeval limit{3, 0};
++        checked(setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &limit, sizeof(limit)), "send timeout");
++        checked(setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &limit, sizeof(limit)), "receive timeout");
++        fprintf(stderr, "CarLife connecting to %s:%u\n", ip, ports[i]);
++        checked(connect(fd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)), "CarLife connect");
++        fds[i].fd = fd;
++        fds[i].events = POLLIN;
++    }
++    int cmd = fds[0].fd;
++    unsigned width = 1280, height = 720, audio[] = {0, 0, 0, 0};
++    enum { Version, Encoder, Streaming } state = Version;
++    auto deadline = Clock::now() + seconds(15);
++    sendMessage(cmd, 0x18001, numbers({1, 0}));
++    Bytes data;
++    while (!stopping) {
++        if (state != Streaming && Clock::now() > deadline)
++            throw std::runtime_error("CarLife v1 negotiation timed out");
++        if (state == Streaming) {
++            touch.process([&](unsigned action, unsigned x, unsigned y) {
++                unsigned type = action == 14 ? 0x68002 : action == 15 ? 0x68004 : 0x68003;
++                sendMessage(fds[5].fd, type, numbers({x * (width - 1) / 10000, y * (height - 1) / 10000}));
++            });
++        }
++        if (!checked(poll(fds, 6, 20), "CarLife poll")) continue;
++        for (unsigned i = 0; i < 6; ++i) {
++            if (!fds[i].revents) continue;
++            bool shortHeader = i == 0 || i == 5;
++            uint32_t header[3]{};
++            if (!receive(fds[i].fd, header, shortHeader ? 8 : 12, true)) {
++                fprintf(stderr, "CarLife port %u closed\n", ports[i]);
++                if (state != Streaming) throw std::runtime_error("CarLife negotiation interrupted");
++                output.reset();
++                return;
++            }
++            unsigned length = ntohl(header[0]) >> (shortHeader ? 16 : 0);
++            unsigned type = ntohl(header[shortHeader ? 1 : 2]);
++            if (length > maxPayload) throw std::runtime_error("Oversized CarLife message");
++            data.resize(length);
++            receive(fds[i].fd, data.data(), length, false);
++            if (!i) {
++                if (type == 0x10049 || type == 0x1004b)
++                    throw std::runtime_error("CarLife authentication requires vendor integration");
++                if (type == 0x10002 && state == Version) {
++                    if (field(data, 1) != 1) throw std::runtime_error("CarLife v1 version rejected");
++                    Bytes info;
++                    stringField(info, 1, "Linux");
++                    stringField(info, 2, "T113-i");
++                    stringField(info, 14, "M238HVN03");
++                    sendMessage(cmd, 0x18003, info);
++                    sendMessage(cmd, 0x18007, numbers({width, height, 30}));
++                    state = Encoder;
++                } else if (type == 0x10008 && state == Encoder) {
++                    width = field(data, 1);
++                    height = field(data, 2);
++                    if (!width || !height || width > 1920 || height > 1080)
++                        throw std::runtime_error("Unsupported CarLife resolution");
++                    sendMessage(cmd, 0x18009);
++                    state = Streaming;
++                    fprintf(stderr, "CarLife v1 encoder started: %ux%u\n", width, height);
++                }
++            } else if (state == Streaming) {
++                if (i == 1 && type == 0x20001) output.video(data.data(), length);
++                if (i == 2 || i == 3) {
++                    if (type == (i == 2 ? 0x30001u : 0x40001u)) {
++                        audio[i] = pcmFormat(data);
++                        if (!audio[i]) fprintf(stderr, "Unsupported PCM on %u\n", ports[i]);
++                    } else if (type == (i == 2 ? 0x30002u : 0x40002u)) {
++                        audio[i] = 0;
++                    } else if (type == (i == 2 ? 0x30006u : 0x40003u) && audio[i] && length) {
++                        output.audio(audio[i], data.data(), length);
++                    }
++                }
++            }
++        }
++    }
++}
++} // namespace carlife_v1
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b5a8962860ab21d28d05c7b06f79fdb4d82f585
+--- /dev/null
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
+@@ -0,0 +1,169 @@
++#pragma once
++
++#include <cstdint>
++#include <cstdio>
++#include <stdexcept>
++#include <vector>
++
++#ifndef PROJECTION_CAPTURE
++#include <alsa/asoundlib.h>
++#include <sdk_player/AWStreamPlayer.h>
++#endif
++
++// Some adapters split a large Annex B NAL across multiple USB messages.
++class Output {
++    std::vector<unsigned char> pending;
++    unsigned zeros = 0;
++    unsigned count = 0;
++    unsigned rate = 0, channels = 0;
++
++#ifdef PROJECTION_CAPTURE
++    FILE *h264 = nullptr, *pcm = nullptr;
++#else
++    awstreamplayer::AWStreamPlayer *decoder = nullptr;
++    snd_pcm_t *pcm = nullptr;
++#endif
++
++    void submit()
++    {
++        if (pending.size() < 5) return;
++#ifdef PROJECTION_CAPTURE
++        if (!h264) h264 = fopen("received.h264", "ab");
++        if (!h264 || fwrite(pending.data(), 1, pending.size(), h264) != pending.size())
++            throw std::runtime_error("H.264 capture failed");
++#else
++        if (!decoder) {
++            awstreamplayer::PlayerParam params{};
++            params.dispW = 1920;
++            params.dispH = 1080;
++            params.zorder = 20;
++            params.codecType = awstreamplayer::CODEC_H264;
++            decoder = awstreamplayer::AWStreamPlayer::create(&params);
++            if (!decoder) throw std::runtime_error("Failed to create AWStreamPlayer");
++        }
++        // This BSP's synchronous entry point has no reliable return value.
++        decoder->decodeFrameDrectly(pending.data(), pending.size());
++#endif
++        if (++count == 1 || count % 300 == 0)
++            fprintf(stderr, "H.264 NAL units submitted: %u\n", count);
++    }
++
++    void closeVideo()
++    {
++#ifdef PROJECTION_CAPTURE
++        if (h264) fclose(h264);
++        h264 = nullptr;
++#else
++        if (decoder) {
++            // In the synchronous path the BSP destructor skips hidePicture_DE.
++            decoder->resetPPS();
++            awstreamplayer::AWStreamPlayer::destroy(decoder);
++            decoder = nullptr;
++        }
++#endif
++    }
++
++    void closeAudio()
++    {
++        if (!pcm) return;
++#ifdef PROJECTION_CAPTURE
++        fclose(pcm);
++#else
++        snd_pcm_drop(pcm);
++        snd_pcm_close(pcm);
++#endif
++        pcm = nullptr;
++    }
++
++public:
++    ~Output()
++    {
++        closeAudio();
++        closeVideo();
++    }
++
++    void reset()
++    {
++        if (!pending.empty()) submit();
++        pending.clear();
++        zeros = count = 0;
++        closeAudio();
++        closeVideo();
++    }
++
++    void video(const unsigned char *src, size_t size)
++    {
++        for (size_t i = 0; i < size; ++i) {
++            unsigned char c = src[i];
++            if (!c) {
++                if (++zeros > 2 * 1024 * 1024) throw std::runtime_error("Invalid zero run");
++                continue;
++            }
++            if (c == 1 && zeros >= 2) {
++                submit();
++                pending.assign({0, 0, 0, 1});
++            } else if (!pending.empty()) {
++                if (pending.size() + zeros + 1 > 2 * 1024 * 1024)
++                    throw std::runtime_error("Oversized H.264 NAL");
++                pending.insert(pending.end(), zeros, 0);
++                pending.push_back(c);
++            }
++            zeros = 0;
++        }
++    }
++
++    void audio(unsigned format, const unsigned char *data, size_t size)
++    {
++        // One-byte messages are control events. Four-byte messages set volume ramps.
++        if (size == 1) {
++            if (*data == 2) closeAudio();
++            return;
++        }
++        static const unsigned rates[] = {0, 44100, 44100, 8000, 48000, 16000, 24000, 16000};
++        static const unsigned widths[] = {0, 2, 2, 1, 2, 1, 1, 2};
++        if (size == 4 || !format || format >= 8 || size % (2 * widths[format])) return;
++        if (rate != rates[format] || channels != widths[format]) {
++            closeAudio();
++            rate = rates[format];
++            channels = widths[format];
++        }
++#ifdef PROJECTION_CAPTURE
++        if (!pcm) pcm = fopen("received.pcm", "ab");
++        if (!pcm || fwrite(data, 1, size, pcm) != size)
++            throw std::runtime_error("PCM capture failed");
++#else
++        if (!pcm) {
++            int err = snd_pcm_open(&pcm, "default", SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK);
++            if (err < 0) {
++                pcm = nullptr;
++                fprintf(stderr, "ALSA open: %s\n", snd_strerror(err));
++                return;
++            }
++            err = snd_pcm_set_params(pcm, SND_PCM_FORMAT_S16_LE, SND_PCM_ACCESS_RW_INTERLEAVED,
++                                     channels, rate, 1, 80000);
++            if (err < 0) {
++                fprintf(stderr, "ALSA format: %s\n", snd_strerror(err));
++                closeAudio();
++                return;
++            }
++        }
++        const unsigned stride = 2 * channels;
++        unsigned retries = 0;
++        while (size) {
++            snd_pcm_sframes_t n = snd_pcm_writei(pcm, data, size / stride);
++            if (n <= 0 && ++retries > 3) return;
++            if (n == -EAGAIN || n == 0) {
++                if (snd_pcm_wait(pcm, 15) <= 0) return;
++            } else if (n < 0) {
++                if (n != -EPIPE || snd_pcm_prepare(pcm) < 0) {
++                    closeAudio();
++                    return;
++                }
++            } else {
++                data += n * stride;
++                size -= n * stride;
++            }
++        }
++#endif
++    }
++};
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..af4f7eb2b08126936529d94de96c03eaa93c9c7b
+--- /dev/null
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+@@ -0,0 +1,361 @@
++// Linux host for Carlinkit AutoKit-compatible projection adapters.
++// Wire format reference: node-CarPlay (see docs/projection.md).
++#include <algorithm>
++#include <arpa/inet.h>
++#include <cerrno>
++#include <chrono>
++#include <csignal>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <ctime>
++#include <fcntl.h>
++#include <fstream>
++#include <glob.h>
++#include <linux/input.h>
++#include <linux/usbdevice_fs.h>
++#include <netinet/in.h>
++#include <poll.h>
++#include <stdexcept>
++#include <string>
++#include <sys/ioctl.h>
++#include <sys/socket.h>
++#include <unistd.h>
++#include <vector>
++
++#include "projection-output.h"
++
++using Bytes = std::vector<unsigned char>;
++using Clock = std::chrono::steady_clock;
++using namespace std::chrono;
++static volatile sig_atomic_t stopping;
++static const uint32_t magic = 0x55aa55aa;
++static const uint32_t maxPayload = 2 * 1024 * 1024;
++
++static uint32_t get32(const unsigned char *p)
++{
++    return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24;
++}
++
++static void append32(Bytes &buf, uint32_t value)
++{
++    for (unsigned shift = 0; shift < 32; shift += 8)
++        buf.push_back(static_cast<unsigned char>(value >> shift));
++}
++
++static Bytes words(std::initializer_list<uint32_t> values)
++{
++    Bytes result;
++    for (uint32_t v : values)
++        append32(result, v);
++    return result;
++}
++
++static int checked(int rc, const char *what)
++{
++    if (rc < 0)
++        throw std::runtime_error(std::string(what) + ": " + strerror(errno));
++    return rc;
++}
++
++struct Handle {
++    int fd = -1;
++    Handle() = default;
++    Handle(const Handle &) = delete;
++    ~Handle() { if (fd >= 0) close(fd); }
++};
++
++static unsigned attribute(const std::string &dir, const char *file, int base)
++{
++    std::ifstream in(dir + "/" + file);
++    std::string value;
++    if (!(in >> value))
++        throw std::runtime_error("Missing USB attribute " + dir + "/" + file);
++    return std::stoul(value, nullptr, base);
++}
++
++static std::vector<std::string> matching(const std::string &path)
++{
++    glob_t paths{};
++    std::vector<std::string> result;
++    if (glob(path.c_str(), 0, nullptr, &paths) == 0)
++        result.assign(paths.gl_pathv, paths.gl_pathv + paths.gl_pathc);
++    globfree(&paths);
++    return result;
++}
++
++class Link {
++    Handle device;
++    unsigned epIn = 0, epOut = 0;
++
++    int bulk(unsigned ep, void *data, unsigned size, unsigned timeout)
++    {
++        usbdevfs_bulktransfer transfer{};
++        transfer.ep = ep;
++        transfer.len = size;
++        transfer.data = data;
++        transfer.timeout = timeout;
++        return ioctl(device.fd, USBDEVFS_BULK, &transfer);
++    }
++
++public:
++    bool closed = false;
++    void openUsb()
++    {
++        for (const auto &iface : matching("/sys/bus/usb/devices/*:1.0")) {
++            const auto dev = iface.substr(0, iface.rfind(':'));
++            if (attribute(dev, "idVendor", 16) != 0x1314)
++                continue;
++            unsigned product = attribute(dev, "idProduct", 16);
++            if (product != 0x1520 && product != 0x1521)
++                continue;
++            for (const auto &ep : matching(iface + "/ep_*")) {
++                if ((attribute(ep, "bmAttributes", 16) & 3) != 2)
++                    continue;
++                unsigned addr = attribute(ep, "bEndpointAddress", 16);
++                if (addr & 0x80) epIn = addr;
++                else epOut = addr;
++            }
++            if (!epIn || !epOut)
++                throw std::runtime_error("Missing USB bulk endpoint");
++            char path[64];
++            snprintf(path, sizeof(path), "/dev/bus/usb/%03u/%03u",
++                     attribute(dev, "busnum", 10), attribute(dev, "devnum", 10));
++            device.fd = checked(open(path, O_RDWR | O_CLOEXEC), path);
++            int index = 0;
++            checked(ioctl(device.fd, USBDEVFS_CLAIMINTERFACE, &index), "claim interface 0");
++            return;
++        }
++        throw std::runtime_error("No compatible USB adapter (1314:1520/1521)");
++    }
++
++    void acceptRelay()
++    {
++        Handle server;
++        server.fd = checked(socket(AF_INET, SOCK_STREAM, 0), "socket");
++        int yes = 1;
++        checked(setsockopt(server.fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)), "reuseaddr");
++        sockaddr_in addr{};
++        addr.sin_family = AF_INET;
++        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
++        addr.sin_port = htons(5288);
++        checked(bind(server.fd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)), "bind");
++        checked(listen(server.fd, 1), "listen");
++        fprintf(stderr, "Waiting for ADB relay on 127.0.0.1:5288\n");
++        device.fd = checked(accept(server.fd, nullptr, nullptr), "accept");
++        timeval timeout{2, 0};
++        checked(setsockopt(device.fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)), "timeout");
++    }
++
++    void sendPacket(uint32_t type, const Bytes &payload = {})
++    {
++        Bytes frame = words({magic, uint32_t(payload.size()), type, ~type});
++        frame.insert(frame.end(), payload.begin(), payload.end());
++        if (epOut) {
++            int n = checked(bulk(epOut, frame.data(), frame.size(), 1000), "USB write");
++            if (unsigned(n) != frame.size())
++                throw std::runtime_error("Short USB write");
++        } else {
++            size_t sent = 0;
++            while (sent < frame.size()) {
++                int n = checked(send(device.fd, frame.data() + sent, frame.size() - sent,
++                                     MSG_NOSIGNAL), "relay write");
++                if (!n) throw std::runtime_error("Relay closed");
++                sent += n;
++            }
++        }
++    }
++
++    // Only a timeout before a new header is idle. Never discard a partial record.
++    bool receive(unsigned char *dst, size_t size, bool header)
++    {
++        size_t pos = 0;
++        while (pos < size) {
++            bool idle = header && !pos;
++            int n;
++            if (epIn) {
++                n = bulk(epIn, dst + pos, size - pos, idle ? 25 : 1500);
++                if (n < 0 && idle && errno == ETIMEDOUT) return false;
++            } else {
++                pollfd p{device.fd, POLLIN, 0};
++                if (checked(poll(&p, 1, idle ? 25 : 1500), "poll") == 0) {
++                    if (idle) return false;
++                    throw std::runtime_error("Incomplete relay record");
++                }
++                n = recv(device.fd, dst + pos, size - pos, 0);
++            }
++            checked(n, "read adapter");
++            if (!n && !epIn && idle) {
++                closed = true;
++                return false;
++            }
++            if (!n) throw std::runtime_error("Incomplete adapter record");
++            pos += n;
++        }
++        return true;
++    }
++};
++
++static void configure(Link &link)
++{
++    const std::string dpiFile = "/tmp/screen_dpi";
++    Bytes dpi = words({uint32_t(dpiFile.size() + 1)});
++    dpi.insert(dpi.end(), dpiFile.begin(), dpiFile.end());
++    dpi.push_back(0);
++    append32(dpi, 4);
++    append32(dpi, 160);
++    link.sendPacket(0x99, dpi);
++    link.sendPacket(1, words({1280, 720, 30, 5, 49152, 2, 2}));
++    std::string settings = "{\"mediaDelay\":300,\"androidAutoSizeW\":1280,"
++                           "\"androidAutoSizeH\":720,\"syncTime\":" +
++                           std::to_string(time(nullptr)) + "}";
++    link.sendPacket(0x19, Bytes(settings.begin(), settings.end()));
++    for (auto command : {1000u, 25u, 15u, 23u}) // Wi-Fi, 5 GHz, box mic, PCM over USB
++        link.sendPacket(8, words({command}));
++}
++
++class Touch {
++    Handle input;
++    input_absinfo x{}, y{};
++    bool down = false, sent = false, changed = false;
++    bool multitouch = false;
++    static uint32_t scaled(const input_absinfo &axis)
++    {
++        int v = std::max(axis.minimum, std::min(axis.value, axis.maximum));
++        return (int64_t(v) - axis.minimum) * 10000 / (int64_t(axis.maximum) - axis.minimum);
++    }
++public:
++    void openDevice(const char *path)
++    {
++        input.fd = checked(open(path, O_NONBLOCK | O_RDONLY | O_CLOEXEC), path);
++        multitouch = ioctl(input.fd, EVIOCGABS(ABS_MT_POSITION_X), &x) == 0 && x.maximum > x.minimum;
++        if (!multitouch)
++            checked(ioctl(input.fd, EVIOCGABS(ABS_X), &x), "touch X");
++        checked(ioctl(input.fd, EVIOCGABS(multitouch ? ABS_MT_POSITION_Y : ABS_Y), &y), "touch Y");
++        if (x.maximum <= x.minimum || y.maximum <= y.minimum)
++            throw std::runtime_error("Invalid touchscreen range");
++    }
++    template<typename SendTouch>
++    void process(SendTouch sendTouch)
++    {
++        if (input.fd < 0) return;
++        input_event event{};
++        for (int i = 0; i < 64; ++i) {
++            ssize_t n = read(input.fd, &event, sizeof(event));
++            if (n < 0 && errno == EAGAIN) break;
++            if (n != sizeof(event)) throw std::runtime_error("Touch device disconnected");
++            if (event.type == EV_ABS) {
++                if (event.code == (multitouch ? ABS_MT_POSITION_X : ABS_X)) {
++                    x.value = event.value;
++                    changed = true;
++                } else if (event.code == (multitouch ? ABS_MT_POSITION_Y : ABS_Y)) {
++                    y.value = event.value;
++                    changed = true;
++                } else if (event.code == ABS_MT_TRACKING_ID) {
++                    down = event.value >= 0;
++                }
++            } else if (event.type == EV_KEY && event.code == BTN_TOUCH) {
++                down = event.value;
++            } else if (event.type == EV_SYN && event.code == SYN_REPORT) {
++                if (sent != down || (changed && down)) {
++                    uint32_t action = !down ? 16 : (sent ? 15 : 14);
++                    sendTouch(action, scaled(x), scaled(y));
++                    sent = down;
++                }
++                changed = false;
++            }
++        }
++    }
++};
++
++#include "projection-carlife.h"
++
++static void run(Link &link, Touch &touch, Output &output)
++{
++    configure(link);
++    auto connectAt = Clock::now() + seconds(1);
++    auto heartbeat = Clock::now() + seconds(2);
++    auto keyframe = Clock::time_point::max();
++    unsigned char header[16];
++    Bytes data;
++    while (!stopping) {
++        auto now = Clock::now();
++        if (now >= connectAt) {
++            link.sendPacket(8, words({1002}));
++            connectAt = Clock::time_point::max();
++        }
++        if (now >= heartbeat) {
++            link.sendPacket(0xaa);
++            heartbeat = now + seconds(2);
++        }
++        if (now >= keyframe) {
++            link.sendPacket(8, words({12}));
++            keyframe = now + seconds(5);
++        }
++        touch.process([&](unsigned action, unsigned x, unsigned y) {
++            link.sendPacket(5, words({action, x, y, 0}));
++        });
++        if (!link.receive(header, sizeof(header), true)) {
++            if (link.closed) {
++                output.reset();
++                return;
++            }
++            continue;
++        }
++        uint32_t length = get32(header + 4), type = get32(header + 8);
++        if (get32(header) != magic || get32(header + 12) != ~type || length > maxPayload)
++            throw std::runtime_error("Invalid adapter header");
++        data.resize(length);
++        link.receive(data.data(), length, false);
++        if (type == 2 && length >= 4) {
++            unsigned phone = get32(data.data());
++            fprintf(stderr, "Phone mode %u (%s)\n", phone,
++                    phone == 3 ? "CarPlay" : phone == 5 ? "Android Auto" : "other");
++            keyframe = phone == 3 ? now : Clock::time_point::max();
++        } else if (type == 4) {
++            keyframe = Clock::time_point::max();
++            output.reset();
++            fprintf(stderr, "Phone disconnected\n");
++        } else if (type == 6 && length > 20) {
++            output.video(data.data() + 20, length - 20);
++        } else if (type == 7 && length > 12) {
++            output.audio(get32(data.data()), data.data() + 12, length - 12);
++        } else if (type == 0x0d && length) {
++            fprintf(stderr, "Bluetooth name: %.*s\n", int(std::min(length, 64u)), data.data());
++        }
++    }
++}
++
++int main(int argc, char **argv)
++{
++    bool carlife = argc > 1 && !strcmp(argv[1], "--carlife");
++    int first = carlife ? 3 : 2;
++    if (argc < first || argc > first + 1 ||
++        (!carlife && strcmp(argv[1], "--relay") && strcmp(argv[1], "--usb"))) {
++        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [/dev/input/eventN]\n", argv[0]);
++        return 2;
++    }
++    struct sigaction action{};
++    action.sa_handler = [](int){ stopping = 1; };
++    sigaction(SIGINT, &action, nullptr);
++    sigaction(SIGTERM, &action, nullptr);
++    try {
++        Link link;
++        Touch touch;
++        Output output;
++        if (argc > first) touch.openDevice(argv[first]);
++        if (carlife) {
++            carlife_v1::run(argv[2], touch, output);
++            return 0;
++        }
++        if (!strcmp(argv[1], "--usb")) link.openUsb();
++        else link.acceptRelay();
++        run(link, touch, output);
++    } catch (const std::exception &e) {
++        if (!stopping) {
++            fprintf(stderr, "%s\n", e.what());
++            return 1;
++        }
++    }
++    return 0;
++}
+diff --git a/scripts/projection_bridge.py b/scripts/projection_bridge.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8011986fe214e3ea582cedb6ee09cb576dc1450
+--- /dev/null
++++ b/scripts/projection_bridge.py
+@@ -0,0 +1,210 @@
++"""Relay an AutoKit-compatible USB accessory to a board over adb forward."""
++import argparse
++import contextlib
++import ipaddress
++import os
++import select
++import socket
++import struct
++import subprocess
++import threading
++import time
++
++MAGIC = 0x55AA55AA
++HEADER = struct.Struct("<IIII")
++MAX_PAYLOAD = 2 * 1024 * 1024
++
++
++def parse_header(header):
++    if len(header) != HEADER.size:
++        raise ValueError("Short message header")
++    magic, length, kind, inverse = HEADER.unpack(header)
++    if magic != MAGIC or inverse != kind ^ 0xFFFFFFFF or length > MAX_PAYLOAD:
++        raise ValueError("Invalid message header")
++    return length, kind
++
++
++def packet(kind, payload=b""):
++    return HEADER.pack(MAGIC, len(payload), kind, kind ^ 0xFFFFFFFF) + payload
++
++
++def read_exact(conn, count):
++    data = bytearray()
++    while len(data) < count:
++        block = conn.recv(count - len(data))
++        if not block:
++            raise ConnectionError("Receiver closed the connection")
++        data.extend(block)
++    return bytes(data)
++
++
++def read_command(conn):
++    header = read_exact(conn, HEADER.size)
++    length, _ = parse_header(header)
++    return header + read_exact(conn, length)
++
++
++@contextlib.contextmanager
++def adapter():
++    import usb.core
++    import usb.util
++    try:
++        import libusb_package
++        backend = libusb_package.get_libusb1_backend()
++    except ImportError:
++        backend = None
++    devices = usb.core.find(find_all=True, idVendor=0x1314, backend=backend)
++    matches = [dev for dev in devices if dev.idProduct in (0x1520, 0x1521)]
++    if len(matches) != 1:
++        raise RuntimeError(f"Expected one AutoKit USB adapter, found {len(matches)}")
++    dev = matches[0]
++    try:
++        interface = dev.get_active_configuration()[(0, 0)]
++        endpoints = {usb.util.endpoint_direction(ep.bEndpointAddress): ep for ep in interface
++                     if usb.util.endpoint_type(ep.bmAttributes) == usb.util.ENDPOINT_TYPE_BULK}
++        usb.util.claim_interface(dev, 0)
++        yield endpoints[usb.util.ENDPOINT_IN], endpoints[usb.util.ENDPOINT_OUT]
++    finally:
++        usb.util.dispose_resources(dev)
++
++
++def relay(conn, endpoints, keys=False):
++    import usb.core
++    if keys:
++        import msvcrt
++        print("WASD: navigate, Enter: select, Backspace: back, H: home, Space: play/pause")
++        mapping = {"a": (100,), "d": (101,), "w": (113,), "s": (114,),
++                   "\r": (104, 105), "\b": (106,), "h": (200,), " ": (203,)}
++    src, dst = endpoints
++    while True:
++        if keys and msvcrt.kbhit():
++            key = msvcrt.getwch().lower()
++            if key in ("\0", "\xe0"):
++                msvcrt.getwch()
++            for code in mapping.get(key, ()):
++                command = packet(8, struct.pack("<I", code))
++                if dst.write(command, timeout=1000) != len(command):
++                    raise IOError("Short USB key write")
++        while select.select([conn], [], [], 0)[0]:
++            command = read_command(conn)
++            if dst.write(command, timeout=1000) != len(command):
++                raise IOError("Short USB command write")
++        try:
++            header = bytes(src.read(HEADER.size, timeout=30))
++        except usb.core.USBTimeoutError:
++            continue
++        length, _ = parse_header(header)
++        data = bytearray(header)
++        while length:
++            part = src.read(length, timeout=1500)
++            if not part:
++                raise ConnectionError("USB adapter disconnected mid-message")
++            data.extend(part)
++            length -= len(part)
++        conn.sendall(data)
++
++
++def replay(conn, path, seconds):
++    # Limit the smoke test to a short, low-latency 720p Annex B sample.
++    cmd = ["ffmpeg", "-v", "error", "-i", path, "-t", str(seconds), "-an",
++           "-vf", "scale=1280:720,fps=30", "-c:v", "libx264", "-preset", "veryfast",
++           "-tune", "zerolatency", "-pix_fmt", "yuv420p", "-x264-params",
++           "aud=1:slices=1:threads=1:keyint=30", "-f", "h264", "-"]
++    video = subprocess.check_output(cmd)
++    audio = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-t",
++                                     str(seconds), "-vn", "-ar", "48000", "-ac", "2",
++                                     "-f", "s16le", "-"])
++    marker = b"\x00\x00\x00\x01\x09"
++    frames = video.split(marker)
++    if frames[0] or len(frames) < 2:
++        raise ValueError("Expected an Annex B stream with access unit delimiters")
++    start = time.monotonic()
++    for index, frame in enumerate(frames[1:]):
++        while select.select([conn], [], [], 0)[0]:
++            read_command(conn)
++        time.sleep(max(0, start + index / 30 - time.monotonic()))
++        frame = marker + frame
++        for offset in range(0, len(frame), 48000):
++            chunk = frame[offset:offset + 48000]
++            meta = struct.pack("<5I", 1280, 720, 0, len(chunk), 0)
++            conn.sendall(packet(6, meta + chunk))
++        pcm = audio[index * 6400:(index + 1) * 6400]
++        if pcm:
++            conn.sendall(packet(7, struct.pack("<IfI", 4, 1.0, 1) + pcm))
++    conn.sendall(packet(4))
++    print(f"Sent {len(frames) - 1} test frames, {min(len(audio), (len(frames)-1)*6400)} PCM bytes")
++
++
++@contextlib.contextmanager
++def deploy(adb, binary, phone):
++    target = "/tmp/m238-projection"
++    subprocess.run(adb + ["push", binary, target], check=True)
++    mode = "--carlife " + str(phone) if phone else "--relay"
++    cmd = f"chmod 755 {target} && /usr/bin/m238-lvds-test normal && exec {target} {mode}"
++    proc = subprocess.Popen(adb + ["shell", cmd], stdout=subprocess.PIPE,
++                            stderr=subprocess.STDOUT, text=True, errors="replace")
++    ready = threading.Event()
++    def display():
++        for line in proc.stdout:
++            print(line.rstrip(), flush=True)
++            if "Waiting for ADB relay" in line:
++                ready.set()
++        ready.set()
++    log = threading.Thread(target=display, daemon=True)
++    log.start()
++    try:
++        if phone:
++            while proc.poll() is None:
++                time.sleep(0.25)
++            if proc.returncode:
++                raise RuntimeError("CarLife receiver exited with an error")
++        elif not ready.wait(10) or proc.poll() is not None or not log.is_alive():
++            raise RuntimeError("Receiver failed to start")
++        yield
++    finally:
++        try:
++            proc.wait(timeout=2)
++        except subprocess.TimeoutExpired:
++            proc.terminate()
++            proc.wait(timeout=3)
++        log.join(timeout=1)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--serial", default="T113M238", help="ADB device serial")
++    mode = parser.add_mutually_exclusive_group()
++    mode.add_argument("--replay", metavar="MP4", help="Replay a local video with audio")
++    mode.add_argument("--carlife", type=ipaddress.IPv4Address, help="Legacy CarLife phone IP seen from board")
++    parser.add_argument("--deploy", metavar="ARM_BINARY", help="Install to /tmp and launch over ADB")
++    parser.add_argument("--keys", action="store_true", help="Windows terminal controls for USB adapter")
++    parser.add_argument("--seconds", type=int, choices=range(1, 31), default=8, metavar="1..30")
++    args = parser.parse_args()
++    if args.carlife and not args.deploy:
++        parser.error("--carlife requires --deploy")
++    if args.keys and (args.replay or args.carlife or os.name != "nt"):
++        parser.error("--keys requires a USB adapter and Windows")
++    device = ["adb", "-s", args.serial]
++    adb = device + ["forward"]
++    with contextlib.ExitStack() as stack:
++        endpoints = None if args.replay or args.carlife else stack.enter_context(adapter())
++        if args.deploy:
++            stack.enter_context(deploy(device, args.deploy, args.carlife))
++        if args.carlife:
++            return
++        port = int(subprocess.check_output(adb + ["tcp:0", "tcp:5288"], text=True).strip())
++        stack.callback(subprocess.run, adb + ["--remove", f"tcp:{port}"], check=False)
++        conn = stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=5))
++        if args.replay:
++            replay(conn, args.replay, args.seconds)
++        else:
++            relay(conn, endpoints, args.keys)
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except KeyboardInterrupt:
++        pass
++    except (OSError, ValueError, RuntimeError, ImportError, subprocess.CalledProcessError) as exc:
++        raise SystemExit(str(exc)) from exc
+diff --git a/scripts/test_projection.py b/scripts/test_projection.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0715db51487d1b6a735ca7cd4bb40b05a71709b4
+--- /dev/null
++++ b/scripts/test_projection.py
+@@ -0,0 +1,115 @@
++"""Linux host test. Compile projection.cpp with -DPROJECTION_CAPTURE before running."""
++import contextlib
++import pathlib
++import socket
++import struct
++import subprocess
++import sys
++import tempfile
++
++import projection_bridge as bridge
++
++
++VIDEO = b"\0\0\0\1\x67\x42\x80\0\0\0\1\x65\x13\x77"
++PCM = bytes(range(256)) * 8
++
++
++@contextlib.contextmanager
++def receiver(*args):
++    exe = pathlib.Path(sys.argv[1]).resolve()
++    with tempfile.TemporaryDirectory() as folder:
++        child = subprocess.Popen([str(exe), *args], cwd=folder, stderr=subprocess.PIPE)
++        try:
++            yield child, pathlib.Path(folder)
++        finally:
++            if child.poll() is None:
++                child.kill()
++            child.wait()
++            child.stderr.close()
++
++
++def check_result(child, folder, failure=None):
++    rc = child.wait(timeout=5)
++    logs = child.stderr.read()
++    if failure:
++        assert rc == 1 and failure in logs, (rc, logs)
++    else:
++        assert rc == 0, (rc, logs)
++        assert (folder / "received.h264").read_bytes() == VIDEO
++        assert (folder / "received.pcm").read_bytes() == PCM
++
++
++def test_adapter(phone=3, failure=None):
++    with receiver("--relay") as (child, folder):
++        assert b"Waiting" in child.stderr.readline()
++        with socket.create_connection(("127.0.0.1", 5288), 3) as conn:
++            messages = [bridge.read_command(conn) for _ in range(7)]
++            assert [bridge.parse_header(p[:16])[1] for p in messages] == [153, 1, 25, 8, 8, 8, 8]
++            assert struct.unpack("<7I", messages[1][16:])[:3] == (1280, 720, 30)
++            if failure:
++                conn.sendall(bridge.packet(6, VIDEO)[:-1])
++            else:
++                conn.sendall(bridge.packet(2, struct.pack("<I", phone)))
++                if phone == 3:
++                    assert bridge.read_command(conn) == bridge.packet(8, struct.pack("<I", 12))
++                for chunk in (VIDEO[:9], VIDEO[9:]):
++                    conn.sendall(bridge.packet(6, bytes(20) + chunk))
++                conn.sendall(bridge.packet(7, struct.pack("<IfI", 4, 1.0, 1) + PCM))
++                conn.sendall(bridge.packet(4))
++            conn.shutdown(socket.SHUT_WR)
++            check_result(child, folder, failure)
++
++
++def command(kind, payload=b""):
++    return struct.pack(">HHI", len(payload), 0, kind) + payload
++
++
++def stream(kind, payload):
++    return struct.pack(">III", len(payload), 0, kind) + payload
++
++
++def read_control(sock):
++    length, _, kind = struct.unpack(">HHI", bridge.read_exact(sock, 8))
++    return kind, bridge.read_exact(sock, length)
++
++
++def test_carlife(failure=None):
++    with contextlib.ExitStack() as stack:
++        servers = []
++        for port in (7240, 8240, 9240, 9241, 9242, 9340):
++            listener = stack.enter_context(socket.socket())
++            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++            listener.bind(("127.0.0.1", port))
++            listener.listen(1)
++            listener.settimeout(4)
++            servers.append(listener)
++        with receiver("--carlife", "127.0.0.1") as (child, folder):
++            sockets = [stack.enter_context(s.accept()[0]) for s in servers]
++            for sock in sockets:
++                sock.settimeout(4)
++            cmd, video, media, tts, _, _ = sockets
++            assert read_control(cmd) == (0x18001, b"\x08\x01\x10\x00")
++            if failure:
++                cmd.sendall(command(0x10002, b"\x08\x00"))
++            else:
++                cmd.sendall(command(0x10002, b"\x08\x01"))
++                assert read_control(cmd)[0] == 0x18003
++                params = bytes.fromhex("08 80 0a 10 d0 05 18 1e")
++                assert read_control(cmd) == (0x18007, params)
++                cmd.sendall(command(0x10008, params))
++                assert read_control(cmd) == (0x18009, b"")
++                audio_params = bytes.fromhex("08 80 f7 02 10 02 18 10")
++                media.sendall(stream(0x30001, audio_params) + stream(0x30006, PCM))
++                video.sendall(stream(0x20001, VIDEO[:9]) + stream(0x20001, VIDEO[9:]))
++                # Later EOF on the same stream guarantees all previous records were read.
++                media.shutdown(socket.SHUT_WR)
++            check_result(child, folder, failure)
++
++
++if __name__ == "__main__":
++    test_adapter(3)
++    test_adapter(5)
++    test_adapter(failure=b"Incomplete adapter record")
++    test_carlife()
++    test_carlife(failure=b"version rejected")
++    print("PASS: adapter phone types 3/5, split Annex B, PCM, truncation, CarLife v1 handshake and rejection")

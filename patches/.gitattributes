@@ -1,0 +1,5 @@
+# Preserve Git's LF patch stream, including single-space context lines.
+*.patch -text whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
+series text eol=lf
+trees.tsv text eol=lf
+SHA256SUMS text eol=lf

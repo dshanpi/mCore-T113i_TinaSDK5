@@ -1,5 +1,14 @@
 # mCore-T113i · M238HVN03.3 双路 LVDS
 
+当前分支 `feature/m238-drive-r9-lvds` 保留旧底板的 R9 源码和 SDK 覆盖清单。换板前请先阅读 [LT9611 HDMI 迁移说明](docs/lt9611-handoff.md)。新板的 LT9611 驱动和引脚尚未适配。
+
+| 使用目的 | 入口 |
+| --- | --- |
+| 直接编译当前 LVDS 版本 | 下方「应用 overlay 与编译」，无需重复打补丁 |
+| 查看从 Qt5 基线到 R6、R8、R9 的变化 | [四段补丁及应用顺序](patches/README.md) |
+| 单独测试 1080p60 | [可选补丁 0005](patches/optional/0005-projection-1080p60.patch)，默认不启用 |
+| 检查补丁能否复现对应 Git 树 | 在仓库根目录运行 `./scripts/verify_patches.sh` |
+
 适用于 2026-12-07 版底板、512 MiB SPI NAND 和 AUO M238HVN03.3。屏接口为 1920×1080、双路 RGB888 LVDS。R6 实板已显示开机三色条、Qt 5 Gallery，并播放了 1080p60 H.264 视频。实物排线使用**上接触面**。核对脚号时先认连接器的 1 脚标记，再用通断档确认，尤其注意排线翻面后的方向。
 
 ## Dshan Drive R9
@@ -65,7 +74,8 @@ U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，�
 在 Linux 上检出本分支，使用仓库原有覆盖脚本应用到一份原厂衍生的 `T113-tina5v1.2-sdk` 工作副本。SDK 需要有 `.repo` 和 `build.sh`。覆盖脚本会替换同路径文件，并校验文件哈希和符号链接。
 
 ```sh
-# 在含投屏改动的仓库根目录执行。若使用 R6 原版，请先按 docs/projection.md 应用补丁。
+git clone --branch feature/m238-drive-r9-lvds https://github.com/dshanpi/mCore-T113i_TinaSDK5.git
+cd mCore-T113i_TinaSDK5
 ./scripts/apply_overlay.sh /path/to/T113-tina5v1.2-sdk
 cd /path/to/T113-tina5v1.2-sdk
 ./build.sh autoconfig -o buildroot -i t113_i -b dshanpi_mcorew -n default -k linux-5.4

@@ -1,0 +1,283 @@
+diff --git a/meta/overlay-files.tsv b/meta/overlay-files.tsv
+index 635c9c650c40ea69511fde5ecca0443161e2bb4b..59df7c18378eb4753533e510b47c96a9e482de0e 100644
+--- a/meta/overlay-files.tsv
++++ b/meta/overlay-files.tsv
+@@ -7,9 +7,9 @@ buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/alpine.png	2028214	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp	18206	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c	3802	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	935	755
+-buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7739	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7769	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h	5237	644
+-buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13439	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13774	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev	574	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	1091	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb	1211	755
+diff --git a/meta/overlay.sha256 b/meta/overlay.sha256
+index 449092db5619a3fcde658a9a4e5e6c97a30cbb39..2159452a5896cae9976f928060959e8c8faa65fd 100644
+--- a/meta/overlay.sha256
++++ b/meta/overlay.sha256
+@@ -7,9 +7,9 @@ babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded  ./buildroot/bu
+ 45fd64fd5c91c9f46159f9d559ea0cf5fd98bd8513dc0ea2109c65daac7235a9  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
+ 9b2de242ac15cb454e9187eb10dd1469c94de44e8a6327063507291bd42dda1f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c
+ ffba3ff629abc4a9bc59d9a5ba24eb5c58911e2dff2559c06ac20d05ae14d6f3  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+-4f144ec37791a671da843d50f1918ea95e6558193d43a4df7f19f073cf9bb40c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
++23f8ced504001ba57745b7efabab5e374a20cb3f4cdcf1249951e624a3938b45  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+ f627d7076837cb7906a4103b5f1fd92b4698c3c2e0910db50f818d91d9eec96d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
+-5cb591ab5aba56cdccfdddb31b67f8352d25df4dd1f44aa610146d2e88366189  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
++b5a415b79bff43edd06629e055b80c62eda65dd26c3136f2f4e4261b54f36f61  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+ 85cbc3add0d8f2bef6e781f745e1e274ea58379dc5594e92f4e54815079206cb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev
+ b4cdb315dfd19a941117291ad50cf8e62ddacac3fffac1035c423288adf51f00  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
+ 281b954860c2af9f5df2985deee668ffd4d9ce28dc95028ee2f7ebab38386fde  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+index 972814df074fe4bad3056b5bb6af64f1ae6f032e..18c5f871c1536d5978a4e84ba7e487c377b39ca0 100644
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+@@ -162,7 +162,7 @@ static void run(const char *ip, Touch &touch, Output &output, VideoMode mode)
+                     stringField(info, 2, "T113-i");
+                     stringField(info, 14, "M238HVN03");
+                     sendMessage(cmd, 0x18003, info);
+-                    sendMessage(cmd, 0x18007, numbers({width, height, 30}));
++                    sendMessage(cmd, 0x18007, numbers({width, height, mode.fps}));
+                     state = Encoder;
+                 } else if (type == 0x10008 && state == Encoder) {
+                     width = field(data, 1);
+@@ -171,7 +171,7 @@ static void run(const char *ip, Touch &touch, Output &output, VideoMode mode)
+                         throw std::runtime_error("Unsupported CarLife resolution");
+                     sendMessage(cmd, 0x18009);
+                     state = Streaming;
+-                    fprintf(stderr, "CarLife v1 encoder started: %ux%u\n", width, height);
++                    fprintf(stderr, "CarLife v1 encoder reply: %ux%u at %u fps\n", width, height, field(data, 3));
+                 }
+             } else if (state == Streaming) {
+                 if (i == 1 && type == 0x20001) output.video(data.data(), length);
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+index 2e3c06b2dc9592c5482b4a5b896d63c2ef5e157c..1bdec48f116f49bb196934fbadc684efb2d79dab 100644
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+@@ -197,7 +197,7 @@ public:
+ };
+ 
+ struct VideoMode {
+-    unsigned width, height;
++    unsigned width, height, fps;
+ };
+ 
+ static void configure(Link &link, VideoMode mode)
+@@ -209,7 +209,7 @@ static void configure(Link &link, VideoMode mode)
+     append32(dpi, 4);
+     append32(dpi, 160);
+     link.sendPacket(0x99, dpi);
+-    link.sendPacket(1, words({mode.width, mode.height, 30, 5, 49152, 2, 2}));
++    link.sendPacket(1, words({mode.width, mode.height, mode.fps, 5, 49152, 2, 2}));
+     std::string settings = "{\"mediaDelay\":300,\"androidAutoSizeW\":" +
+                            std::to_string(mode.width) + ",\"androidAutoSizeH\":" +
+                            std::to_string(mode.height) + ",\"syncTime\":" +
+@@ -312,7 +312,10 @@ static void run(Link &link, Touch &touch, Output &output, VideoMode mode)
+             throw std::runtime_error("Invalid adapter header");
+         data.resize(length);
+         link.receive(data.data(), length, false);
+-        if (type == 2 && length >= 4) {
++        if (type == 1 && length >= 12) {
++            fprintf(stderr, "Adapter Open reply: %ux%u at %u fps\n",
++                    get32(data.data()), get32(data.data()+4), get32(data.data()+8));
++        } else if (type == 2 && length >= 4) {
+             unsigned phone = get32(data.data());
+             fprintf(stderr, "Phone mode %u (%s)\n", phone,
+                     phone == 3 ? "CarPlay" : phone == 5 ? "Android Auto" : "other");
+@@ -335,15 +338,18 @@ int main(int argc, char **argv)
+ {
+     bool carlife = argc > 1 && !strcmp(argv[1], "--carlife");
+     int first = carlife ? 3 : 2;
+-    VideoMode mode{1920, 1080};
++    VideoMode mode{1920, 1080, 30};
+     if (argc > first && !strcmp(argv[first], "--720p")) {
+-        mode = {1280, 720};
++        mode = {1280, 720, 30};
++        ++first;
++    } else if (argc > first && !strcmp(argv[first], "--60fps")) {
++        mode.fps = 60;
+         ++first;
+     }
+     if (argc < first || argc > first + 1 ||
+         (argc > first && argv[first][0] == '-') ||
+         (!carlife && strcmp(argv[1], "--relay") && strcmp(argv[1], "--usb"))) {
+-        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [--720p] [/dev/input/eventN]\n", argv[0]);
++        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [--720p|--60fps] [/dev/input/eventN]\n", argv[0]);
+         return 2;
+     }
+     struct sigaction action{};
+diff --git a/scripts/projection_bridge.py b/scripts/projection_bridge.py
+index e6659b796607bfe1719cd7bf3f1d9d7bfc616023..c25edbceb9dac3cf457d5417c157038c1e5c7bf9 100644
+--- a/scripts/projection_bridge.py
++++ b/scripts/projection_bridge.py
+@@ -111,23 +111,24 @@ def replay_size(conn, override=None):
+     if parse_header(dpi[:16])[1] != 0x99 or parse_header(opened[:16]) != (28, 1):
+         raise ValueError("Expected receiver DPI and Open messages")
+     width, height, fps = struct.unpack_from("<III", opened, HEADER.size)
+-    if (width, height) not in SIZES.values() or fps != 30:
++    if (width, height) not in SIZES.values() or fps not in (30, 60):
+         raise ValueError(f"Unsupported receiver mode: {width}x{height} at {fps} fps")
+     return SIZES[override] if override else (width, height)
+ 
+ 
+-def replay(conn, path, seconds, size=SIZES["1080p"]):
++def replay(conn, path, seconds, size=SIZES["1080p"], fps=30, offset_seconds=0):
+     width, height = size
+-    print(f"Replay: H.264 {width}x{height} at 30 fps, stereo 48 kHz", flush=True)
+-    vf = (f"fps=30,scale={width}:{height}:force_original_aspect_ratio=decrease,"
++    pcm_step = 48000 * 4 // fps
++    print(f"Replay: H.264 {width}x{height} at {fps} fps, stereo 48 kHz", flush=True)
++    vf = (f"fps={fps},scale={width}:{height}:force_original_aspect_ratio=decrease,"
+           f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1")
+-    cmd = ["ffmpeg", "-v", "error", "-i", path, "-t", str(seconds), "-an",
++    source = ["ffmpeg", "-v", "error", "-ss", str(offset_seconds), "-i", path, "-t", str(seconds)]
++    cmd = source + ["-an",
+            "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
+            "-tune", "zerolatency", "-pix_fmt", "yuv420p", "-x264-params",
+-           "aud=1:slices=1:threads=1:keyint=30", "-f", "h264", "-"]
++           f"aud=1:slices=1:threads=1:keyint={fps}", "-f", "h264", "-"]
+     video = subprocess.check_output(cmd)
+-    audio = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-t",
+-                                     str(seconds), "-vn", "-ar", "48000", "-ac", "2",
++    audio = subprocess.check_output(source + ["-vn", "-ar", "48000", "-ac", "2",
+                                      "-f", "s16le", "-"])
+     marker = b"\x00\x00\x00\x01\x09"
+     frames = video.split(marker)
+@@ -137,26 +138,30 @@ def replay(conn, path, seconds, size=SIZES["1080p"]):
+     for index, frame in enumerate(frames[1:]):
+         while select.select([conn], [], [], 0)[0]:
+             read_command(conn)
+-        time.sleep(max(0, start + index / 30 - time.monotonic()))
++        time.sleep(max(0, start + index / fps - time.monotonic()))
+         frame = marker + frame
+         for offset in range(0, len(frame), 48000):
+             chunk = frame[offset:offset + 48000]
+             meta = struct.pack("<5I", width, height, 0, len(chunk), 0)
+             conn.sendall(packet(6, meta + chunk))
+-        pcm = audio[index * 6400:(index + 1) * 6400]
++        pcm = audio[index * pcm_step:(index + 1) * pcm_step]
+         if pcm:
+             conn.sendall(packet(7, struct.pack("<IfI", 4, 1.0, 1) + pcm))
++    elapsed = time.monotonic() - start
++    print(f"Sent {len(frames)-1} frames, {(len(frames)-2)/max(elapsed,0.001):.2f} fps, "
++          f"{min(len(audio), (len(frames)-1)*pcm_step)} PCM bytes")
+     conn.sendall(packet(4))
+-    print(f"Sent {len(frames) - 1} test frames, {min(len(audio), (len(frames)-1)*6400)} PCM bytes")
+ 
+ 
+ @contextlib.contextmanager
+-def deploy(adb, binary, phone, resolution):
+-    target = "/tmp/m238-projection"
++def deploy(adb, binary, phone, resolution, fps):
++    target = "/tmp/m238-projection-trial"
+     subprocess.run(adb + ["push", binary, target], check=True)
+     mode = "--carlife " + str(phone) if phone else "--relay"
+     if resolution == "720p":
+         mode += " --720p"
++    elif fps == 60:
++        mode += " --60fps"
+     cmd = f"chmod 755 {target} && /usr/bin/m238-lvds-test normal && exec {target} {mode}"
+     proc = subprocess.Popen(adb + ["shell", cmd], stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, errors="replace")
+@@ -194,11 +199,19 @@ def main():
+     mode.add_argument("--replay", metavar="MP4", help="Replay a local video with audio")
+     mode.add_argument("--carlife", type=ipaddress.IPv4Address, help="Legacy CarLife phone IP seen from board")
+     parser.add_argument("--deploy", metavar="ARM_BINARY", help="Install to /tmp and launch over ADB")
++    parser.add_argument("--fps", type=int, choices=(30,60), default=30)
++    parser.add_argument("--start", type=int, default=0, help="Replay start in whole seconds")
+     parser.add_argument("--resolution", choices=SIZES,
+                         help="Override replay or deployed receiver size (default: follow receiver)")
+     parser.add_argument("--keys", action="store_true", help="Windows terminal controls for USB adapter")
+     parser.add_argument("--seconds", type=int, choices=range(1, 31), default=8, metavar="1..30")
+     args = parser.parse_args()
++    if args.start < 0 or (args.start and not args.replay):
++        parser.error("--start requires --replay and a nonnegative offset")
++    if args.fps == 60:
++        if not (args.replay or args.deploy) or args.resolution == "720p":
++            parser.error("60 fps requires --replay or --deploy at 1080p")
++        args.resolution = "1080p"
+     if args.carlife and not args.deploy:
+         parser.error("--carlife requires --deploy")
+     if args.resolution and not (args.deploy or args.replay):
+@@ -210,14 +223,14 @@ def main():
+     with contextlib.ExitStack() as stack:
+         endpoints = None if args.replay or args.carlife else stack.enter_context(adapter())
+         if args.deploy:
+-            stack.enter_context(deploy(device, args.deploy, args.carlife, args.resolution))
++            stack.enter_context(deploy(device, args.deploy, args.carlife, args.resolution, args.fps))
+         if args.carlife:
+             return
+         port = int(subprocess.check_output(adb + ["tcp:0", "tcp:5288"], text=True).strip())
+         stack.callback(subprocess.run, adb + ["--remove", f"tcp:{port}"], check=False)
+         conn = stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=5))
+         if args.replay:
+-            replay(conn, args.replay, args.seconds, replay_size(conn, args.resolution))
++            replay(conn, args.replay, args.seconds, replay_size(conn, args.resolution), args.fps, args.start)
+         else:
+             relay(conn, endpoints, args.keys)
+ 
+diff --git a/scripts/test_projection.py b/scripts/test_projection.py
+index 85ffd8dc156fa9364d8d9dd4712b40e1e2a9714f..8ce699ad0e09ae6ed89222b13dd871212b9444c8 100644
+--- a/scripts/test_projection.py
++++ b/scripts/test_projection.py
+@@ -40,14 +40,14 @@ def check_result(child, folder, failure=None):
+         assert (folder / "received.pcm").read_bytes() == PCM
+ 
+ 
+-def test_adapter(phone=3, failure=None, low=False):
+-    with receiver("--relay", *(["--720p"] if low else [])) as (child, folder):
++def test_adapter(phone=3, failure=None, low=False, fast=False):
++    with receiver("--relay", *(["--720p"] if low else ["--60fps"] if fast else [])) as (child, folder):
+         assert b"Waiting" in child.stderr.readline()
+         with socket.create_connection(("127.0.0.1", 5288), 3) as conn:
+             messages = [bridge.read_command(conn) for _ in range(7)]
+             assert [bridge.parse_header(p[:16])[1] for p in messages] == [153, 1, 25, 8, 8, 8, 8]
+             size = (1280, 720) if low else (1920, 1080)
+-            assert struct.unpack("<7I", messages[1][16:])[:3] == (*size, 30)
++            assert struct.unpack("<7I", messages[1][16:])[:3] == (*size, 60 if fast else 30)
+             settings = json.loads(messages[2][16:])
+             assert (settings["androidAutoSizeW"], settings["androidAutoSizeH"]) == size
+             tx, rx = socket.socketpair()
+@@ -82,7 +82,7 @@ def read_control(sock):
+     return kind, bridge.read_exact(sock, length)
+ 
+ 
+-def test_carlife(failure=None, low=False):
++def test_carlife(failure=None, low=False, fast=False):
+     with contextlib.ExitStack() as stack:
+         servers = []
+         for port in (7240, 8240, 9240, 9241, 9242, 9340):
+@@ -92,7 +92,7 @@ def test_carlife(failure=None, low=False):
+             listener.listen(1)
+             listener.settimeout(4)
+             servers.append(listener)
+-        with receiver("--carlife", "127.0.0.1", *(["--720p"] if low else [])) as (child, folder):
++        with receiver("--carlife", "127.0.0.1", *(["--720p"] if low else ["--60fps"] if fast else [])) as (child, folder):
+             sockets = [stack.enter_context(s.accept()[0]) for s in servers]
+             for sock in sockets:
+                 sock.settimeout(4)
+@@ -104,6 +104,8 @@ def test_carlife(failure=None, low=False):
+                 cmd.sendall(command(0x10002, b"\x08\x01"))
+                 assert read_control(cmd)[0] == 0x18003
+                 params = bytes.fromhex("08 80 0a 10 d0 05 18 1e" if low else "08 80 0f 10 b8 08 18 1e")
++                if fast:
++                    params = params[:-1] + bytes([60])
+                 assert read_control(cmd) == (0x18007, params)
+                 cmd.sendall(command(0x10008, params))
+                 assert read_control(cmd) == (0x18009, b"")
+@@ -118,9 +120,12 @@ def test_carlife(failure=None, low=False):
+ if __name__ == "__main__":
+     test_adapter(3)
+     test_adapter(5)
++    test_adapter(3, fast=True)
++    test_adapter(5, fast=True)
+     test_adapter(5, low=True)
+     test_adapter(failure=b"Incomplete adapter record")
+     test_carlife()
++    test_carlife(fast=True)
+     test_carlife(low=True)
+     test_carlife(failure=b"version rejected")
+-    print("PASS: 1080p30/720p30, adapter types 3/5, Android Auto size, split Annex B, PCM, truncation, CarLife v1")
++    print("PASS: 1080p60/1080p30/720p30, adapter types 3/5, Android Auto size, split Annex B, PCM, truncation, CarLife v1")

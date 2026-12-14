@@ -1,0 +1,634 @@
+diff --git a/README.md b/README.md
+index 672167153d67c1e3761fdf18e4d84bd013754ead..f3a28a874ddeb6028167e8cba2f29d6d2eeb5b40 100644
+--- a/README.md
++++ b/README.md
+@@ -2,9 +2,11 @@
+ 
+ 适用于 2026-12-07 版底板、512 MiB SPI NAND 和 AUO M238HVN03.3。屏接口为 1920×1080、双路 RGB888 LVDS。R6 实板已显示开机三色条、Qt 5 Gallery，并播放了 1080p60 H.264 视频。实物排线使用**上接触面**。核对脚号时先认连接器的 1 脚标记，再用通断档确认，尤其注意排线翻面后的方向。
+ 
+-## Dshan Drive R8
++## Dshan Drive R9
+ 
+-[R8 烧录和车机界面](docs/drive.md) 介绍开机自启、无触摸操作和视频测试。R8 使用全屏 Qt 首页，支持 AutoKit 兼容接收盒主机端和旧版 CarLife v1 局域网客户端。ICCOA 尚未接入。已完成 QEMU ARM 离屏渲染，尚待实板和手机测试。另见 [R6 临时部署](docs/projection.md) 和 [车机背景](docs/drive-wallpaper.md)。
++投屏默认请求 1080p30，可在「系统信息」中切换至 720p30。两档均已通过 ARM 模拟接收及 FFmpeg 逐帧比对。
++
++[R9 烧录和车机界面](docs/drive.md) 介绍开机自启、无触摸操作和视频测试。R9 使用全屏 Qt 首页，支持 AutoKit 兼容接收盒主机端和旧版 CarLife v1 局域网客户端。ICCOA 尚未接入。已完成 QEMU ARM 离屏渲染，尚待实板和手机测试。另见 [R6 临时部署](docs/projection.md) 和 [车机背景](docs/drive-wallpaper.md)。
+ 
+ ## LVDS 引脚对照
+ 
+@@ -56,7 +58,7 @@
+ | 垂直时序 | 有效 1080，总长 1160，`vspw=5`，`vbp=40`（含同步宽度），前肩 40 |
+ | 标称刷新率 | 146 MHz ÷ 2100 ÷ 1160 ≈ 59.93 Hz |
+ 
+-U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，启用 TCON 后等待 500 ms，再执行背光使能。R8 启动脚本在 fb0 启动车机界面。LCD 最终亮度以 DTS 末尾的覆盖值为准。
++U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，启用 TCON 后等待 500 ms，再执行背光使能。R9 启动脚本在 fb0 启动车机界面。LCD 最终亮度以 DTS 末尾的覆盖值为准。
+ 
+ ## 应用 overlay 与编译
+ 
+diff --git a/docs/drive.md b/docs/drive.md
+index 34155e1bf53f0b6254415ecc7cbf2ecdd2f9ec01..cde4e7777ecbe0a10965793360c83fa43d3419a3 100644
+--- a/docs/drive.md
++++ b/docs/drive.md
+@@ -1,10 +1,26 @@
+-# Dshan Drive R8 使用说明
++# Dshan Drive R9 使用说明
+ 
+-适配 2026-12-07 底板、T113-i 核心板、512 MiB SPI NAND、M238HVN03.3 双路 LVDS 和实测的外置背光板。镜像用全志 Dragon 从已点亮的 R6 重新封装，启动包、内核、设备树和分区表均沿用 R6。只替换 UBIFS 和对应校验项，设备树里的 firmware-id 仍显示 R6。请以界面右上角的「系统信息」和 /usr/bin/m238-drive 判断 R8 版本。
++适配 2026-12-07 底板、T113-i 核心板、512 MiB SPI NAND、M238HVN03.3 双路 LVDS 和实测的外置背光板。镜像用全志 Dragon 从已点亮的 R6 重新封装，启动包、内核、设备树和分区表均沿用 R6。只替换 UBIFS 和对应校验项，设备树里的 firmware-id 仍显示 R6。请以界面右上角的「系统信息」和 /usr/bin/m238-drive 判断 R9 版本。
++
++## 1080p30 与 720p30
++
++默认向 AutoKit 接收盒和 CarLife v1 手机请求 1920×1080、30 fps，LVDS 面板保持原来的 1920×1080、约 60 Hz。首页标注的是请求档位，手机或接收盒仍可能返回较低的分辨率。
++
++在开始连接前打开右上角「系统信息」，选择 1080p30 或 720p30，返回首页后重新连接。键盘左右键可选择。无触摸时先执行 `m238-control home`，再执行 `m238-control 1080p` 或 `m238-control 720p`。切换仅在当前界面进程内生效，重启恢复 1080p30。直接运行板端接收程序时，默认使用 1080p30，可在模式参数后附加 `--720p`，例如 `m238-projection --relay --720p`。
++
++本地回放使用随包新版脚本，默认读取板端请求。已经刷过 R8 时也可以不重刷，按下方步骤开启 ADB、进入「等待电脑转发」，用新版脚本明确指定回放尺寸。
++
++```powershell
++python projection_bridge.py --replay "D:\demo.mp4" --resolution 1080p --seconds 4
++```
++
++该选项只覆盖本地回放或临时部署的接收端，不能改变旧版内置程序向真实盒子发送的请求。需要默认 1080p 和屏内切换功能时请用 R9 镜像。
++
++验证使用 1080p60 原片分别转成两档 30 fps H.264，经过 QEMU 上的 ARM 接收程序测试版拆包后，用 FFmpeg 对发送和接收的码流解码。每档 4 秒、120 帧的 MD5 逐帧一致，PCM 各 768000 字节完全相同。裸 H.264 的 ffprobe r_frame_rate 显示 60/1，逐行固定帧率的 SPS 参数为 time_scale=60、num_units_in_tick=1，帧率为 60 ÷ 2 ÷ 1 = 30 fps。实际发送节奏约为 30 fps。此测试不覆盖 T113 硬解、LVDS 实际呈现或手机链路。
+ 
+ ## 烧录和启动
+ 
+-使用原来成功烧录 R6 的全志 USB FEL 烧录工具，载入 T113i-M238-Drive-R8-NAND512.img。它是整机镜像，写入前先备份需保留的 NAND 数据。只选择这块板，确认供电稳定后再开始。U16 接电脑，按住 K1，短按并松开 K2，再松开 K1 进入 FEL。烧录完成后从板载 NAND 启动。这里没有使用 TF 卡裸写格式。
++使用原来成功烧录 R6 的全志 USB FEL 烧录工具，载入 T113i-M238-Drive-R9-NAND512.img。它是整机镜像，写入前先备份需保留的 NAND 数据。只选择这块板，确认供电稳定后再开始。U16 接电脑，按住 K1，短按并松开 K2，再松开 K1 进入 FEL。烧录完成后从板载 NAND 启动。这里没有使用 TF 卡裸写格式。
+ 
+ 系统通过 S99m238lvds 自动启动全屏 Qt 5.11.3 车机主页。主界面显示北京时间，若系统年份早于 2026 年则显示等待校时。接收盒状态和网络信息以板端检测结果为准，PC 上的接收盒不会被板端当成本地设备。附带的预览采用固定示例时间和 IP，使用 ARM 程序在 QEMU 加载 R6 系统库离屏生成。尚未完成这版镜像的实体板启动、触摸和手机端到端验证。
+ 
+@@ -27,7 +43,7 @@ m238-control back
+ 现版底板 U16 是 USB Device。将兼容 AutoKit 的接收盒接到电脑，使用原板 U16 + ADB 转发。实际支持的协议取决于盒子固件。普通原车有线转无线盒不一定适用。此方案不含手机直连 CarPlay 或 Android Auto 协议栈。
+ 
+ 1. 板端执行 `m238-adb`。在界面选择 CarPlay 或 Android Auto 并按「等待电脑转发」。无触摸时依次执行 `m238-control carplay` 或 `m238-control auto`，然后 `m238-control ok`。
+-2. PC 安装 Python、ADB，在随包 projection_bridge.py 所在目录运行以下命令。R8 已内置接收端，因此无需 --deploy。
++2. PC 安装 Python、ADB，在随包 projection_bridge.py 所在目录运行以下命令。R9 已内置接收端，因此无需 --deploy。
+ 
+ ```powershell
+ python -m pip install pyusb libusb-package
+@@ -67,4 +83,4 @@ m238-fb-bars --rgb
+ 
+ 源码相对仓库路径为 `overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp`。板级 post-build.sh 编译程序、安装背景及字体，rootfs-overlay 提供启动脚本及命令。Qt 依赖 Core、Gui、Widgets、Network 和 linuxfb 插件。使用 Noto Sans SC 的字形子集，授权文本在固件 /usr/share/m238-drive/OFL.txt。背景由内置 imagegen 生成，完整提示词在 docs/drive-wallpaper.md。
+ 
+-本次发布文件 SHA-256 为 `518135c0e3abbc8656e86f2371f7c6bd12ecc5c2a4353ac13e4c2fbe8c3ff0b2`。成品共 36 个 Phoenix 条目，UBIFS 为 219 个逻辑擦除块，保留原有 210 组硬链接。接收端装载测试中 H.264 插件注册成功，原有多媒体库报告部分非目标插件缺失，包括 WMV3。尚未实测硬件解码和扬声器。
++本次发布文件 SHA-256 为 `79446b93d2515d78d9abfddf53685c986a9ffad87ada80c5c6b679b9f4c0a115`。成品共 36 个 Phoenix 条目，UBIFS 为 219 个逻辑擦除块，保留原有 210 组硬链接。接收端装载测试中 H.264 插件注册成功，原有多媒体库报告部分非目标插件缺失，包括 WMV3。尚未实测硬件解码和扬声器。
+diff --git a/docs/projection.md b/docs/projection.md
+index acd24de0f0376b048c8d45bdab1fb0f509260e67..d045292e9d5eb63422d0f7c652886e89729c11a0 100644
+--- a/docs/projection.md
++++ b/docs/projection.md
+@@ -1,13 +1,13 @@
+ # T113-i / M238HVN03.3 投屏接收端实验版
+ 
+-本文针对旧 R6 上的临时部署，重启即清除 /tmp 中的程序。R8 自启车机界面，使用 [R8 操作说明](drive.md)，无需再次部署。
++本文针对旧 R6 上的临时部署，重启即清除 /tmp 中的程序。R9 自启车机界面，使用 [R9 操作说明](drive.md)，无需再次部署。
+ 
+ | 路径 | 已写入的功能 | 还需实测或补充 |
+ | --- | --- | --- |
+ | CarPlay / Android Auto | AutoKit 兼容 USB 盒主机端，初始化、心跳、接收 H.264 与 PCM、可选单指触摸 | 手机与盒子完成配对和认证，依赖盒子型号、固件与手机支持。未实现手机直连协议 |
+ | CarLife v1 | T113 直接连接指定手机 IPv4，六通道协商、请求启动 H.264、媒体和导航 PCM、单指触摸 | 要求手机端支持旧版局域网服务。未验证新版 CarLife+，未实现厂商认证、语音上传或混音 |
+ | ICCOA Carlink | 暂未接入 | 还需要兼容 Linux ARMv7 的协议实现及配对测试 |
+-| MP4 回放 | 电脑用 FFmpeg 生成 720p30 H.264 和 48 kHz 立体声，按接收盒消息格式发给板子 | 仅用于检查板端音画，不执行手机会话 |
++| MP4 回放 | 电脑用 FFmpeg 生成 1080p30 或 720p30 H.264 和 48 kHz 立体声，按接收盒消息格式发给板子 | 仅用于检查板端音画，不执行手机会话 |
+ 
+ ## 在原板上临时运行
+ 
+diff --git a/meta/overlay-files.tsv b/meta/overlay-files.tsv
+index 43d0c57f126f1f16aed11b2b0076806862df9868..635c9c650c40ea69511fde5ecca0443161e2bb4b 100644
+--- a/meta/overlay-files.tsv
++++ b/meta/overlay-files.tsv
+@@ -1,19 +1,19 @@
+ brandy/brandy-2.0/u-boot-2018/arch/arm/dts/sun8iw20p1-soc-system.dts	11620	664
+ brandy/brandy-2.0/u-boot-2018/configs/sun8iw20p1_auto_t113_i_defconfig	1150	775
+ buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/Clock.ttf	5664	644
+-buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/DriveSC.ttf	47784	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/DriveSC.ttf	49500	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/OFL.txt	4387	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/alpine.png	2028214	644
+-buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp	17383	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp	18206	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c	3802	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh	935	755
+-buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7709	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h	7739	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h	5237	644
+-buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13037	644
++buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13439	644
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev	574	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	1091	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb	1211	755
+-buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control	488	755
++buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control	510	755
+ buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test	939	755
+ buildroot/buildroot-201902/configs/sun8iw20p1_m238hvn03_nand_defconfig	3032	644
+ buildroot/buildroot-201902/configs/sun8iw20p1_t113_i_512m_qt5_defconfig	3058	775
+diff --git a/meta/overlay.sha256 b/meta/overlay.sha256
+index 6c65351f59833242b264bbab8d23e15a8a7bac52..449092db5619a3fcde658a9a4e5e6c97a30cbb39 100644
+--- a/meta/overlay.sha256
++++ b/meta/overlay.sha256
+@@ -1,19 +1,19 @@
+ 6f9b90e163f41c32501d1a3c6063ef52d820e833247bb37762df54855628b905  ./brandy/brandy-2.0/u-boot-2018/arch/arm/dts/sun8iw20p1-soc-system.dts
+ af8aa7f68c9049294fe736f1a072e47a3eb11e4ff5eb181af2adac8062e95af5  ./brandy/brandy-2.0/u-boot-2018/configs/sun8iw20p1_auto_t113_i_defconfig
+ fbcc6199ceb4ef612e34fb03f0cc833a99bb904049a09a0af9619f556d0f2114  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/Clock.ttf
+-67799e0cba59a7c234aca1fd32ad0e8714ca6aa5ff5861345deec9d6faa87f87  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/DriveSC.ttf
++5c400cda969011a1aed4576a39a48e7f7609ba45b1053998aaa10a5fc2755d0c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/DriveSC.ttf
+ babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/OFL.txt
+ 76c19f60710e492f826c6c33372a93540d04495a5cabb5eeec48d2f39fc1e75f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/alpine.png
+-3eb5d9e37664218f6714204dc8a246299d94ccbb4a2bccf70ac86ef24cd07117  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
++45fd64fd5c91c9f46159f9d559ea0cf5fd98bd8513dc0ea2109c65daac7235a9  ./buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
+ 9b2de242ac15cb454e9187eb10dd1469c94de44e8a6327063507291bd42dda1f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/m238-fb-bars.c
+ ffba3ff629abc4a9bc59d9a5ba24eb5c58911e2dff2559c06ac20d05ae14d6f3  ./buildroot/buildroot-201902/board/m238hvn03-lvds/post-build.sh
+-76cf7f4bf158d675c9ff9f268417b63fd8f87f00829c4c0294c4300364176b69  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
++4f144ec37791a671da843d50f1918ea95e6558193d43a4df7f19f073cf9bb40c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+ f627d7076837cb7906a4103b5f1fd92b4698c3c2e0910db50f818d91d9eec96d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection-output.h
+-69b9426295fefbeeb5c640ad565ac8eba7e729f4f96e6f6bab21c57357d661e7  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
++5cb591ab5aba56cdccfdddb31b67f8352d25df4dd1f44aa610146d2e88366189  ./buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+ 85cbc3add0d8f2bef6e781f745e1e274ea58379dc5594e92f4e54815079206cb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev
+-5ea7c23860d8efba5981c639d3afb9136d6918f9ce49a033991142b1efeee48b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
++b4cdb315dfd19a941117291ad50cf8e62ddacac3fffac1035c423288adf51f00  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
+ 281b954860c2af9f5df2985deee668ffd4d9ce28dc95028ee2f7ebab38386fde  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb
+-27b31aee62bedeb92dc0b315c3d83bc7d0d80afb7cab082d76e46d9a396419b9  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
++11d5bb6c25d3ba92a26eecad53498cdbb5376ecabba4c0a506fb66424440893b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
+ 252670625fdce1598b7a45c78db8519172c27df29296c8d78df0c751c116060f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test
+ 62e11fd4f48278629c4c077b728cfd75c0aa841cb6e36935d9a09f39f72a5aa5  ./buildroot/buildroot-201902/configs/sun8iw20p1_m238hvn03_nand_defconfig
+ 6be98d6a96efb0c6353f308a3e350c7689fdebda2cdc6225b48897413d885c3e  ./buildroot/buildroot-201902/configs/sun8iw20p1_t113_i_512m_qt5_defconfig
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/DriveSC.ttf b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/DriveSC.ttf
+index 99408aa02b7ebc6102286f1dea442932183e432e..22712ca73cc8637426a4be8bdd781d1628e53c6c 100644
+GIT binary patch
+delta 3367
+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
+VK@DlWpoK|f(FHv;lPwo={tZ~nYQ_Kn
+
+delta 1699
+zcmZuxYfw{16h3<|B!r+z0Fw|2Nh%2-PeBObWe6lusZd2LRw_h9!4e4s5KA?pl^LL|
+zl$}-{K0wj}B~l>mNJpV)9skrmw2HOmQC~x?cIvdyvF-HI4Q*%YO!v;+v)^~l`OeOs
+zdw1dx-7`lu32pW(0C3ItTvqn*wvQGAywd?7IBCq@q)VHN-3V}23xIT4*^$wkGIJi1
+zbqk5l&)%52v3g%|1HkaB1p615O_mhdLo<MT4}hE7E|b+lcrJkb60sh;O7`u{<H?kS
+zY658bzNpZ&L*+cN8Ek<3NkCi?Vc2id4@d!06atIP71cK&<^zJC0MPv<r3EH@#-ah>
+zI0$#gY^t`vJh=STBwoJ9WG)>4mAxO}IKduamQriQd>urS4cJ}&Dx%M-6cFv<4wrrv
+z(bv|+9||J`*&(_Eh|rX0vLgKWXdW+V4ruy&!ob8pV7JT8=tIM?7O9mp3z3h(3FNfM
+zaOFKcXj<Ytj;0YBz}0jb{+JdcDZWk@;6yinyw$A)f9jTmx$at=<!<w)ACu%Ka1dBf
+z4F}*X+{E9pWQ*h*qBgAC(372&eJJ}1_GE=Ee(~pRNAn;rJMTz->Glk~mL19|D7j(I
+zC|_N^1s`Mw;10F|Utr0o|5fl}|Bu4T|K$1E=5NpU&DVdKH&igRbtq@>o55Ry<AXN_
+zD+U?{`0snXkNSV<AL(D;uj^NxxpGG3n053yx*c7PMn|b5tM8Y-gx+_1?Y;HAxxJfu
+z4Lv>GwcR=PtM+Dlo!x3LvuB+?d7A2M?$mbjI#ee!PP~2M=<(V1m)Z;4erg+O`>3tA
+z&DPv@s7>D5-g>09ruF4kbL*OxOD*-s9=^2}-@-fID0(BOv7zxmLsb3Uy32KrBc+E&
+zYiDYwYbR?<4(_(~+up6YS6#JNSH)B+D#ewYN_NF;#dyVaYqxcE`E*%9S#p_Y8D*Kb
+z{AxK@TEE*`{B_ZeqBXnp=;pr-#4{eh;k%skwoKjuUOTUccaireU%*e}H}F3d_zHFl
+zzV+sNulK&-v&`qbufg}?lKdr8LP}^6J`rsfof6#_uMr;;-|^G=eJPPkjFKA3@Y1BE
+zHA@+Pv;UYhUfLCq63{6Nlr_n&$qVHz@(INj#ndx_&zxEovh0gMQDCD|rYu)t<vp7!
+zL)9D<8niE%6Py{`6e0^L4*6vH=H+vt;!s`aXJH$|?uBc@Uk@LT$cgwca#!SJRMm=A
+zD{e)1#dNQfuI!ABjGc+gjO$km)a~(}@eP_JO;>_CVJdNV;!ILwvS0F<l$TO|T-BhB
+z)?P?0*LmsArNyMxr3=%|={@Op^isW|RDV%_-yk%^8`c|425flGaMQTdm|!e74jZqn
+zj#ypcyv*GiphGYKv9yL7b^Yaq2n8XeMo5GZ4a^)ft3h05E&*{7SHsL9ZmbIu4sjD)
+zP{YhJb57ZE2irLqJ?d^_fpor){)Bb|8hk(wfe;I+0I7;43T2F1#G+X22r4Kp&RfkE
+zdJ9F1DYi;Q1u36)r_gG5bpS15N6_dIvNEruO?+Omc>m~r))EodI#eb6QIylXhbs|!
+zSX*-a87+E_89<SIeqyd~9yYPWeqL#No=;rFe5H@tvF%xLrfAIz1vG5g;wG46&P}I#
+z1xPvS&r!%&!YSsb&l5QQ(nb176f}_QinzjzJ<9a*mv}_Ib@9RB@wm8GY<r`$QPqbJ
+zI`_n<dOLB(a(AcuhG3!dv*KKVbN?$I0;k}pudg$x>pF)v!Cfcg@L9~6fC)&1DVTCf
+z&gsztWG%p=^9n>yz!ZLMMB%d??vl^e6WoEzc##zX6CN88`P>HAJ?2TC-~Zva;~z$@
+z#!i!CHNsl>Zo#f2H7J57$-I_`Q?PD9!$@Y=eda-47Tmy(NBxxd;66bV$#b!Pdnuw%
+zkxI80Jg%)reC&pzV2G+gwdgDyfnpdW?`Aj*!LSShAcj~4C`nVJNps^!dv`(!&L3OB
+b%_rUhf>j{F9b+2&?N|W*V@!^v7gqfR`hqEW
+
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
+index 6c3f55c630e5fb774f7d1779e137828e79c0712a..bb930b2cd52ab5632feef273e81ae1bb201ca254 100644
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/cockpit/drive.cpp
+@@ -105,7 +105,7 @@ class Drive : public QWidget {
+     QPixmap scene;
+     QProcess player;
+     QTimer refresh;
+-    bool preview=false, usb=false, streaming=false;
++    bool preview=false, usb=false, streaming=false, fullHD=true;
+     int focus=-1, page=-1;
+     QString ip, phone, status, previousMinute;
+     QByteArray input, logBuf;
+@@ -142,7 +142,8 @@ class Drive : public QWidget {
+         label(p,{90,670,300,78},"手机互联",44,Qt::white,Qt::AlignLeft,true);
+         p.setBrush(usb?mint:QColor("#9eb2c9")); p.setPen(Qt::NoPen);
+         p.drawEllipse(QPointF(330,714),6,6);
+-        label(p,{352,684,500,58},usb?"检测到接收盒":"等待连接",26,pale);
++        const QString state=usb?"检测到接收盒":"等待连接";
++        label(p,{352,684,580,58},state+(fullHD?"   ·   1080p30":"   ·   720p30"),26,pale);
+         for (int i=0;i<4;i++) {
+             QRect r=card(i);
+             QLinearGradient g(r.topLeft(),r.bottomRight());
+@@ -178,7 +179,16 @@ class Drive : public QWidget {
+             }
+         } else {
+             QStringList lines;
+-            if(page==4) lines<<"Dshan Drive   /   T113-i     ·     R8"<<"1920 × 1080     ·     双路 LVDS     ·     Qt 5"<<("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
++            if(page==4) {
++                lines<<"Dshan Drive   /   T113-i     ·     R9" << ("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
++                label(p,{565,522,300,66},"投屏分辨率",28,pale);
++                for(int k=0;k<2;++k){
++                    QRect area(925+k*220,522,210,66);
++                    bool chosen=fullHD==(k==0);
++                    box(p,area,18,QColor("#243750"),chosen?mint:Qt::transparent,2);
++                    label(p,area,k?"720p30":"1080p30",25,chosen?mint:pale,Qt::AlignCenter);
++                }
++            }
+             else if(page==3) lines<<"当前固件尚未接入 ICCOA Carlink。"<<"可通过 CarLife v1 尝试局域网连接。";
+             else lines<< (usb?"已检测到 USB 接收盒。":"将兼容的 AutoKit 接收盒接到电脑。")
+                       << (usb?"请按接收盒说明连接手机。":"用 U16 连接电脑，开启 ADB 后运行转发脚本。")
+@@ -230,6 +240,7 @@ class Drive : public QWidget {
+             }
+             args<<"--carlife"<<phone;
+         } else args<<(usb?"--usb":"--relay");
++        if(!fullHD) args<<"--720p";
+         status="正在连接";logBuf.clear();
+         const QString device=qEnvironmentVariable("M238_TOUCH");
+         if(device.startsWith("/dev/input/event")) args<<device;
+@@ -244,9 +255,11 @@ class Drive : public QWidget {
+     }
+     void command(QString s) {
+         if(s=="home"||s=="back") openPage(-1);
++        else if((s=="720p"||s=="1080p")&&!active()){fullHD=s=="1080p";update();}
+         else if(s=="ok") activate();
+         else if(s=="left"||s=="right"){
+             if(page<0) focus=focus<0?0:(focus+(s=="left"?4:1))%5;
++            else if(page==4) fullHD=s=="left";
+             update();
+         }else if(s.startsWith("ip ") && page==2 && !active()){
+             phone=s.mid(3,15);status.clear();update();
+@@ -268,6 +281,7 @@ protected:
+             if(QRect(1650,27,219,110).contains(pt)) openPage(4);
+             for(int i=0;i<4;i++) if(card(i).contains(pt))openPage(i);
+         }else if(!QRect(484,237,952,606).contains(pt)||QRect(1300,250,120,110).contains(pt))openPage(-1);
++        else if(page==4 && QRect(925,522,430,66).contains(pt)) command(pt.x()<1140?"1080p":"720p");
+         else if(actionRect(page).contains(pt)) activate();
+         else if(page==2) for(int i=0;i<12;i++) if(keyRect(i).contains(pt))
+             digit(i==9?".":i==10?"0":i==11?"del":QString::number(i+1));
+@@ -341,7 +355,9 @@ public:
+         command("ip 300.1.2.3");command("ok");
+         if(status!="请检查 IP 地址"||active())return false;
+         command("iccoa");if(!snap("iccoa"))return false;
+-        command("info");return snap("info");
++        command("info");command("right");
++        if(fullHD)return false;
++        command("1080p");return fullHD && snap("info");
+     }
+ };
+ 
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+index 8eae38d2bf4907c9542477305e206012199a18ac..972814df074fe4bad3056b5bb6af64f1ae6f032e 100644
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection-carlife.h
+@@ -101,7 +101,7 @@ static unsigned pcmFormat(const Bytes &data)
+     return 0;
+ }
+ 
+-static void run(const char *ip, Touch &touch, Output &output)
++static void run(const char *ip, Touch &touch, Output &output, VideoMode mode)
+ {
+     sockaddr_in addr{};
+     addr.sin_family = AF_INET;
+@@ -122,7 +122,7 @@ static void run(const char *ip, Touch &touch, Output &output)
+         fds[i].events = POLLIN;
+     }
+     int cmd = fds[0].fd;
+-    unsigned width = 1280, height = 720, audio[] = {0, 0, 0, 0};
++    unsigned width = mode.width, height = mode.height, audio[] = {0, 0, 0, 0};
+     enum { Version, Encoder, Streaming } state = Version;
+     auto deadline = Clock::now() + seconds(15);
+     sendMessage(cmd, 0x18001, numbers({1, 0}));
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+index af4f7eb2b08126936529d94de96c03eaa93c9c7b..2e3c06b2dc9592c5482b4a5b896d63c2ef5e157c 100644
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp
+@@ -196,7 +196,11 @@ public:
+     }
+ };
+ 
+-static void configure(Link &link)
++struct VideoMode {
++    unsigned width, height;
++};
++
++static void configure(Link &link, VideoMode mode)
+ {
+     const std::string dpiFile = "/tmp/screen_dpi";
+     Bytes dpi = words({uint32_t(dpiFile.size() + 1)});
+@@ -205,9 +209,10 @@ static void configure(Link &link)
+     append32(dpi, 4);
+     append32(dpi, 160);
+     link.sendPacket(0x99, dpi);
+-    link.sendPacket(1, words({1280, 720, 30, 5, 49152, 2, 2}));
+-    std::string settings = "{\"mediaDelay\":300,\"androidAutoSizeW\":1280,"
+-                           "\"androidAutoSizeH\":720,\"syncTime\":" +
++    link.sendPacket(1, words({mode.width, mode.height, 30, 5, 49152, 2, 2}));
++    std::string settings = "{\"mediaDelay\":300,\"androidAutoSizeW\":" +
++                           std::to_string(mode.width) + ",\"androidAutoSizeH\":" +
++                           std::to_string(mode.height) + ",\"syncTime\":" +
+                            std::to_string(time(nullptr)) + "}";
+     link.sendPacket(0x19, Bytes(settings.begin(), settings.end()));
+     for (auto command : {1000u, 25u, 15u, 23u}) // Wi-Fi, 5 GHz, box mic, PCM over USB
+@@ -270,9 +275,9 @@ public:
+ 
+ #include "projection-carlife.h"
+ 
+-static void run(Link &link, Touch &touch, Output &output)
++static void run(Link &link, Touch &touch, Output &output, VideoMode mode)
+ {
+-    configure(link);
++    configure(link, mode);
+     auto connectAt = Clock::now() + seconds(1);
+     auto heartbeat = Clock::now() + seconds(2);
+     auto keyframe = Clock::time_point::max();
+@@ -330,9 +335,15 @@ int main(int argc, char **argv)
+ {
+     bool carlife = argc > 1 && !strcmp(argv[1], "--carlife");
+     int first = carlife ? 3 : 2;
++    VideoMode mode{1920, 1080};
++    if (argc > first && !strcmp(argv[first], "--720p")) {
++        mode = {1280, 720};
++        ++first;
++    }
+     if (argc < first || argc > first + 1 ||
++        (argc > first && argv[first][0] == '-') ||
+         (!carlife && strcmp(argv[1], "--relay") && strcmp(argv[1], "--usb"))) {
+-        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [/dev/input/eventN]\n", argv[0]);
++        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [--720p] [/dev/input/eventN]\n", argv[0]);
+         return 2;
+     }
+     struct sigaction action{};
+@@ -345,12 +356,12 @@ int main(int argc, char **argv)
+         Output output;
+         if (argc > first) touch.openDevice(argv[first]);
+         if (carlife) {
+-            carlife_v1::run(argv[2], touch, output);
++            carlife_v1::run(argv[2], touch, output, mode);
+             return 0;
+         }
+         if (!strcmp(argv[1], "--usb")) link.openUsb();
+         else link.acceptRelay();
+-        run(link, touch, output);
++        run(link, touch, output, mode);
+     } catch (const std::exception &e) {
+         if (!stopping) {
+             fprintf(stderr, "%s\n", e.what());
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
+index 8661c14e3811d8f05fc5d2b9ccedc4f9cc5f397f..37f3d93e5dfad84bbe5e3c70988a89f8b6c18768 100755
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
+@@ -16,7 +16,7 @@ case "$1" in
+         export XDG_RUNTIME_DIR="$run"
+         /usr/bin/m238-drive </dev/null >"$run/drive.log" 2>&1 &
+         echo "$!" > "$run/pid"
+-        echo "Dshan Drive R8 starting on fb0" ;;
++        echo "Dshan Drive R9 starting on fb0" ;;
+     stop)
+         if running; then
+             kill "$pid"
+diff --git a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
+index 587182803ce59dca6db2777a4fb99a0762ec1b5d..c78ee2c3b0193ebdf49c634c14dcdfb8d8bdfd2e 100755
+--- a/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
++++ b/overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
+@@ -2,9 +2,9 @@
+ set -eu
+ run=/run/m238-drive
+ case "$1" in
+-    home|back|carplay|auto|carlife|iccoa|info|left|right|ok|del) line=$1 ;;
++    home|back|carplay|auto|carlife|iccoa|info|left|right|ok|del|1080p|720p) line=$1 ;;
+     ip) line="ip $2" ;;
+-    *) echo "Usage: m238-control home|back|carplay|auto|carlife|iccoa|info|left|right|ok|ip PHONE_IPV4"; exit 2 ;;
++    *) echo "Usage: m238-control home|back|carplay|auto|carlife|iccoa|info|1080p|720p|left|right|ok|ip PHONE_IPV4"; exit 2 ;;
+ esac
+ [ -p "$run/keys" ] && [ "$(readlink "/proc/$(cat "$run/pid")/exe")" = /usr/bin/m238-drive ] || {
+     echo "Dshan Drive is not ready. See /run/m238-drive/drive.log" >&2
+diff --git a/scripts/projection_bridge.py b/scripts/projection_bridge.py
+index f8011986fe214e3ea582cedb6ee09cb576dc1450..e6659b796607bfe1719cd7bf3f1d9d7bfc616023 100644
+--- a/scripts/projection_bridge.py
++++ b/scripts/projection_bridge.py
+@@ -13,6 +13,7 @@ import time
+ MAGIC = 0x55AA55AA
+ HEADER = struct.Struct("<IIII")
+ MAX_PAYLOAD = 2 * 1024 * 1024
++SIZES = {"1080p": (1920, 1080), "720p": (1280, 720)}
+ 
+ 
+ def parse_header(header):
+@@ -104,10 +105,24 @@ def relay(conn, endpoints, keys=False):
+         conn.sendall(data)
+ 
+ 
+-def replay(conn, path, seconds):
+-    # Limit the smoke test to a short, low-latency 720p Annex B sample.
++def replay_size(conn, override=None):
++    # The receiver sends a DPI file and then a 7-word Open message.
++    dpi, opened = read_command(conn), read_command(conn)
++    if parse_header(dpi[:16])[1] != 0x99 or parse_header(opened[:16]) != (28, 1):
++        raise ValueError("Expected receiver DPI and Open messages")
++    width, height, fps = struct.unpack_from("<III", opened, HEADER.size)
++    if (width, height) not in SIZES.values() or fps != 30:
++        raise ValueError(f"Unsupported receiver mode: {width}x{height} at {fps} fps")
++    return SIZES[override] if override else (width, height)
++
++
++def replay(conn, path, seconds, size=SIZES["1080p"]):
++    width, height = size
++    print(f"Replay: H.264 {width}x{height} at 30 fps, stereo 48 kHz", flush=True)
++    vf = (f"fps=30,scale={width}:{height}:force_original_aspect_ratio=decrease,"
++          f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1")
+     cmd = ["ffmpeg", "-v", "error", "-i", path, "-t", str(seconds), "-an",
+-           "-vf", "scale=1280:720,fps=30", "-c:v", "libx264", "-preset", "veryfast",
++           "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
+            "-tune", "zerolatency", "-pix_fmt", "yuv420p", "-x264-params",
+            "aud=1:slices=1:threads=1:keyint=30", "-f", "h264", "-"]
+     video = subprocess.check_output(cmd)
+@@ -126,7 +141,7 @@ def replay(conn, path, seconds):
+         frame = marker + frame
+         for offset in range(0, len(frame), 48000):
+             chunk = frame[offset:offset + 48000]
+-            meta = struct.pack("<5I", 1280, 720, 0, len(chunk), 0)
++            meta = struct.pack("<5I", width, height, 0, len(chunk), 0)
+             conn.sendall(packet(6, meta + chunk))
+         pcm = audio[index * 6400:(index + 1) * 6400]
+         if pcm:
+@@ -136,10 +151,12 @@ def replay(conn, path, seconds):
+ 
+ 
+ @contextlib.contextmanager
+-def deploy(adb, binary, phone):
++def deploy(adb, binary, phone, resolution):
+     target = "/tmp/m238-projection"
+     subprocess.run(adb + ["push", binary, target], check=True)
+     mode = "--carlife " + str(phone) if phone else "--relay"
++    if resolution == "720p":
++        mode += " --720p"
+     cmd = f"chmod 755 {target} && /usr/bin/m238-lvds-test normal && exec {target} {mode}"
+     proc = subprocess.Popen(adb + ["shell", cmd], stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, errors="replace")
+@@ -177,11 +194,15 @@ def main():
+     mode.add_argument("--replay", metavar="MP4", help="Replay a local video with audio")
+     mode.add_argument("--carlife", type=ipaddress.IPv4Address, help="Legacy CarLife phone IP seen from board")
+     parser.add_argument("--deploy", metavar="ARM_BINARY", help="Install to /tmp and launch over ADB")
++    parser.add_argument("--resolution", choices=SIZES,
++                        help="Override replay or deployed receiver size (default: follow receiver)")
+     parser.add_argument("--keys", action="store_true", help="Windows terminal controls for USB adapter")
+     parser.add_argument("--seconds", type=int, choices=range(1, 31), default=8, metavar="1..30")
+     args = parser.parse_args()
+     if args.carlife and not args.deploy:
+         parser.error("--carlife requires --deploy")
++    if args.resolution and not (args.deploy or args.replay):
++        parser.error("Set USB adapter size on the board before connecting or use --deploy")
+     if args.keys and (args.replay or args.carlife or os.name != "nt"):
+         parser.error("--keys requires a USB adapter and Windows")
+     device = ["adb", "-s", args.serial]
+@@ -189,14 +210,14 @@ def main():
+     with contextlib.ExitStack() as stack:
+         endpoints = None if args.replay or args.carlife else stack.enter_context(adapter())
+         if args.deploy:
+-            stack.enter_context(deploy(device, args.deploy, args.carlife))
++            stack.enter_context(deploy(device, args.deploy, args.carlife, args.resolution))
+         if args.carlife:
+             return
+         port = int(subprocess.check_output(adb + ["tcp:0", "tcp:5288"], text=True).strip())
+         stack.callback(subprocess.run, adb + ["--remove", f"tcp:{port}"], check=False)
+         conn = stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=5))
+         if args.replay:
+-            replay(conn, args.replay, args.seconds)
++            replay(conn, args.replay, args.seconds, replay_size(conn, args.resolution))
+         else:
+             relay(conn, endpoints, args.keys)
+ 
+diff --git a/scripts/test_projection.py b/scripts/test_projection.py
+index 0715db51487d1b6a735ca7cd4bb40b05a71709b4..85ffd8dc156fa9364d8d9dd4712b40e1e2a9714f 100644
+--- a/scripts/test_projection.py
++++ b/scripts/test_projection.py
+@@ -1,5 +1,6 @@
+ """Linux host test. Compile projection.cpp with -DPROJECTION_CAPTURE before running."""
+ import contextlib
++import json
+ import pathlib
+ import socket
+ import struct
+@@ -39,13 +40,21 @@ def check_result(child, folder, failure=None):
+         assert (folder / "received.pcm").read_bytes() == PCM
+ 
+ 
+-def test_adapter(phone=3, failure=None):
+-    with receiver("--relay") as (child, folder):
++def test_adapter(phone=3, failure=None, low=False):
++    with receiver("--relay", *(["--720p"] if low else [])) as (child, folder):
+         assert b"Waiting" in child.stderr.readline()
+         with socket.create_connection(("127.0.0.1", 5288), 3) as conn:
+             messages = [bridge.read_command(conn) for _ in range(7)]
+             assert [bridge.parse_header(p[:16])[1] for p in messages] == [153, 1, 25, 8, 8, 8, 8]
+-            assert struct.unpack("<7I", messages[1][16:])[:3] == (1280, 720, 30)
++            size = (1280, 720) if low else (1920, 1080)
++            assert struct.unpack("<7I", messages[1][16:])[:3] == (*size, 30)
++            settings = json.loads(messages[2][16:])
++            assert (settings["androidAutoSizeW"], settings["androidAutoSizeH"]) == size
++            tx, rx = socket.socketpair()
++            with tx, rx:
++                tx.sendall(b"".join(messages[:2]) * 2)
++                assert bridge.replay_size(rx) == size
++                assert bridge.replay_size(rx, "1080p") == (1920, 1080)
+             if failure:
+                 conn.sendall(bridge.packet(6, VIDEO)[:-1])
+             else:
+@@ -73,7 +82,7 @@ def read_control(sock):
+     return kind, bridge.read_exact(sock, length)
+ 
+ 
+-def test_carlife(failure=None):
++def test_carlife(failure=None, low=False):
+     with contextlib.ExitStack() as stack:
+         servers = []
+         for port in (7240, 8240, 9240, 9241, 9242, 9340):
+@@ -83,7 +92,7 @@ def test_carlife(failure=None):
+             listener.listen(1)
+             listener.settimeout(4)
+             servers.append(listener)
+-        with receiver("--carlife", "127.0.0.1") as (child, folder):
++        with receiver("--carlife", "127.0.0.1", *(["--720p"] if low else [])) as (child, folder):
+             sockets = [stack.enter_context(s.accept()[0]) for s in servers]
+             for sock in sockets:
+                 sock.settimeout(4)
+@@ -94,14 +103,14 @@ def test_carlife(failure=None):
+             else:
+                 cmd.sendall(command(0x10002, b"\x08\x01"))
+                 assert read_control(cmd)[0] == 0x18003
+-                params = bytes.fromhex("08 80 0a 10 d0 05 18 1e")
++                params = bytes.fromhex("08 80 0a 10 d0 05 18 1e" if low else "08 80 0f 10 b8 08 18 1e")
+                 assert read_control(cmd) == (0x18007, params)
+                 cmd.sendall(command(0x10008, params))
+                 assert read_control(cmd) == (0x18009, b"")
+                 audio_params = bytes.fromhex("08 80 f7 02 10 02 18 10")
+-                media.sendall(stream(0x30001, audio_params) + stream(0x30006, PCM))
+                 video.sendall(stream(0x20001, VIDEO[:9]) + stream(0x20001, VIDEO[9:]))
+-                # Later EOF on the same stream guarantees all previous records were read.
++                # Queue video first. The receiver polls video before media on each pass.
++                media.sendall(stream(0x30001, audio_params) + stream(0x30006, PCM))
+                 media.shutdown(socket.SHUT_WR)
+             check_result(child, folder, failure)
+ 
+@@ -109,7 +118,9 @@ def test_carlife(failure=None):
+ if __name__ == "__main__":
+     test_adapter(3)
+     test_adapter(5)
++    test_adapter(5, low=True)
+     test_adapter(failure=b"Incomplete adapter record")
+     test_carlife()
++    test_carlife(low=True)
+     test_carlife(failure=b"version rejected")
+-    print("PASS: adapter phone types 3/5, split Annex B, PCM, truncation, CarLife v1 handshake and rejection")
++    print("PASS: 1080p30/720p30, adapter types 3/5, Android Auto size, split Annex B, PCM, truncation, CarLife v1")
