@@ -2,9 +2,9 @@
 
 适用于 2026-12-07 版底板、512 MiB SPI NAND 和 AUO M238HVN03.3。屏接口为 1920×1080、双路 RGB888 LVDS。R6 实板已显示开机三色条、Qt 5 Gallery，并播放了 1080p60 H.264 视频。实物排线使用**上接触面**。核对脚号时先认连接器的 1 脚标记，再用通断档确认，尤其注意排线翻面后的方向。
 
-## 车机投屏实验
+## Dshan Drive R8
 
-[接线、运行命令和验证范围](docs/projection.md) 包括 AutoKit 兼容接收盒的 CarPlay / Android Auto 主机端、旧版 CarLife v1 局域网客户端，以及无盒回放测试。当前已交叉编译，手机和接收盒尚未实测。开机仍显示三色条。
+[R8 烧录和车机界面](docs/drive.md) 介绍开机自启、无触摸操作和视频测试。R8 使用全屏 Qt 首页，支持 AutoKit 兼容接收盒主机端和旧版 CarLife v1 局域网客户端。ICCOA 尚未接入。已完成 QEMU ARM 离屏渲染，尚待实板和手机测试。另见 [R6 临时部署](docs/projection.md) 和 [车机背景](docs/drive-wallpaper.md)。
 
 ## LVDS 引脚对照
 
@@ -56,7 +56,7 @@
 | 垂直时序 | 有效 1080，总长 1160，`vspw=5`，`vbp=40`（含同步宽度），前肩 40 |
 | 标称刷新率 | 146 MHz ÷ 2100 ÷ 1160 ≈ 59.93 Hz |
 
-U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，启用 TCON 后等待 500 ms，再执行背光使能。启动脚本向 fb0 写红、绿、蓝三条竖色带。LCD 最终亮度以 DTS 末尾的覆盖值为准。
+U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，启用 TCON 后等待 500 ms，再执行背光使能。R8 启动脚本在 fb0 启动车机界面。LCD 最终亮度以 DTS 末尾的覆盖值为准。
 
 ## 应用 overlay 与编译
 
@@ -84,6 +84,7 @@ cat /sys/kernel/debug/pinctrl/pio/pinmux-pins
 cat /sys/kernel/debug/gpio
 cat /sys/kernel/debug/pwm
 cat /sys/class/disp/disp/attr/sys
+/etc/init.d/S99m238lvds stop
 m238-lvds-test normal
 QT_QPA_PLATFORM=linuxfb QT_QUICK_BACKEND=software qt5-quickcontrols2-gallery
 ```
@@ -93,4 +94,4 @@ QT_QPA_PLATFORM=linuxfb QT_QUICK_BACKEND=software qt5-quickcontrols2-gallery
 - [板级设备树](overlay/device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/board.dts)
 - [启动串口配置](overlay/device/config/chips/t113_i/configs/dshanpi_mcorew/sys_config.fex)
 - [Linux 面板驱动](overlay/kernel/linux-5.4/drivers/video/fbdev/sunxi/disp2/disp/lcd/m238hvn03.c)
-- [开机三色条脚本](overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds)
+- [车机启动脚本](overlay/buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds)

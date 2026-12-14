@@ -1,12 +1,34 @@
 #!/bin/sh
-# Show the M238HVN03.3 framebuffer through the normal display pipeline.
+# Run the Qt launcher on the tested R6 display path.
+run=/run/m238-drive
+running() {
+    [ -f "$run/pid" ] || return 1
+    pid=$(cat "$run/pid")
+    [ "$(readlink "/proc/$pid/exe")" = /usr/bin/m238-drive ]
+}
 case "$1" in
     start)
         [ -e /etc/m238-no-autotest ] && exit 0
-        /usr/bin/m238-fb-bars --rgb || exit 1
-        /usr/bin/m238-lvds-test normal || exit 1
-        echo "RGB test: red | green | blue" ;;
-    stop) /usr/bin/m238-lvds-test normal ;;
-    restart) "$0" stop; "$0" start ;;
+        running && exit 0
+        mkdir -p "$run" && chmod 0700 "$run" || exit 1
+        /usr/bin/m238-lvds-test normal || echo "Check LCD colorbar sysfs"
+        export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0 QT_QPA_FB_HIDECURSOR=1
+        export XDG_RUNTIME_DIR="$run"
+        /usr/bin/m238-drive </dev/null >"$run/drive.log" 2>&1 &
+        echo "$!" > "$run/pid"
+        echo "Dshan Drive R8 starting on fb0" ;;
+    stop)
+        if running; then
+            kill "$pid"
+            n=0
+            while running && [ "$n" -lt 5 ]; do
+                sleep 1
+                n=$((n+1))
+            done
+            running && exit 1
+        fi
+        rm -f "$run/pid" "$run/keys" ;;
+    restart) "$0" stop && exec "$0" start; exit 1 ;;
+    *) echo "Usage: $0 start|stop|restart"; exit 2 ;;
 esac
 exit 0

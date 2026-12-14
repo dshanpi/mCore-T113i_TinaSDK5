@@ -1,0 +1,35 @@
+#!/bin/sh
+# Run as root from the target UART console with U16 connected to the host.
+set -eu
+base=/sys/kernel/config/usb_gadget
+[ -d "$base" ] || mount -t configfs none /sys/kernel/config
+udc=4100000.udc-controller
+g=$base/video_adb
+if [ -d "$g" ] && [ "$(cat "$g/UDC")" = "$udc" ] && pidof adbd >/dev/null; then
+    echo "ADB is already enabled"
+    exit 0
+fi
+for bound in "$base"/*/UDC; do
+    [ -e "$bound" ] || continue
+    [ -z "$(cat "$bound")" ] || { echo "USB controller already in use" >&2; exit 1; }
+done
+mkdir -p "$g"
+cd "$g"
+echo 0x18d1 >idVendor
+echo 0xd001 >idProduct
+mkdir -p strings/0x409 configs/c.1/strings/0x409 functions/ffs.adb
+echo T113M238 >strings/0x409/serialnumber
+echo Allwinner >strings/0x409/manufacturer
+echo T113 >strings/0x409/product
+echo adb >configs/c.1/strings/0x409/configuration
+[ -L configs/c.1/adb ] || ln -s functions/ffs.adb configs/c.1/adb
+mkdir -p /dev/usb-ffs/adb
+[ -e /dev/usb-ffs/adb/ep0 ] || mount -t functionfs adb /dev/usb-ffs/adb
+pidof adbd >/dev/null || adbd </dev/null >/tmp/adbd.log 2>&1 &
+i=0
+while [ ! -e /dev/usb-ffs/adb/ep1 ]; do
+    [ "$i" -lt 10 ] || { echo "adbd endpoints unavailable" >&2; exit 1; }
+    sleep 1
+    i=$((i+1))
+done
+echo "$udc" >UDC

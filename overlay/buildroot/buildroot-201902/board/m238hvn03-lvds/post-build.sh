@@ -2,9 +2,18 @@
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-target=${1:?target root filesystem required}
+target=$(CDPATH= cd -- "${1:?target root filesystem required}" && pwd)
 "${HOST_DIR:?}/bin/arm-linux-gnueabi-gcc" -O2 -s -Wall -Wextra -Werror \
     "$here/m238-fb-bars.c" -o "$target/usr/bin/m238-fb-bars"
 "${HOST_DIR}/bin/arm-linux-gnueabi-g++" -std=c++11 -O2 -s -Wall -Wextra -Werror \
     "$here/projection.cpp" -o "$target/usr/bin/m238-projection" \
     -lsdk_player -lsdk_base -lasound -pthread
+qt="$HOST_DIR/arm-buildroot-linux-gnueabi/sysroot/usr/include/qt5"
+cd "$here/cockpit"
+"$HOST_DIR/bin/arm-linux-gnueabi-g++" -std=c++14 -fPIC -O2 -s -Wall -Wextra -Werror \
+    -isystem "$qt" drive.cpp -o "$target/usr/bin/m238-drive" \
+    -lQt5Widgets -lQt5Network -lQt5Gui -lQt5Core -pthread
+install -d "$target/usr/share/m238-drive"
+for f in alpine.png DriveSC.ttf Clock.ttf OFL.txt; do
+    install -m 0644 "$here/cockpit/$f" "$target/usr/share/m238-drive/$f"
+done
