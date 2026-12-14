@@ -2,9 +2,11 @@
 
 适用于 2026-12-07 版底板、512 MiB SPI NAND 和 AUO M238HVN03.3。屏接口为 1920×1080、双路 RGB888 LVDS。R6 实板已显示开机三色条、Qt 5 Gallery，并播放了 1080p60 H.264 视频。实物排线使用**上接触面**。核对脚号时先认连接器的 1 脚标记，再用通断档确认，尤其注意排线翻面后的方向。
 
-## Dshan Drive R8
+## Dshan Drive R9
 
-[R8 烧录和车机界面](docs/drive.md) 介绍开机自启、无触摸操作和视频测试。R8 使用全屏 Qt 首页，支持 AutoKit 兼容接收盒主机端和旧版 CarLife v1 局域网客户端。ICCOA 尚未接入。已完成 QEMU ARM 离屏渲染，尚待实板和手机测试。另见 [R6 临时部署](docs/projection.md) 和 [车机背景](docs/drive-wallpaper.md)。
+投屏默认请求 1080p30，可在「系统信息」中切换至 720p30。两档均已通过 ARM 模拟接收及 FFmpeg 逐帧比对。
+
+[R9 烧录和车机界面](docs/drive.md) 介绍开机自启、无触摸操作和视频测试。R9 使用全屏 Qt 首页，支持 AutoKit 兼容接收盒主机端和旧版 CarLife v1 局域网客户端。ICCOA 尚未接入。已完成 QEMU ARM 离屏渲染，尚待实板和手机测试。另见 [R6 临时部署](docs/projection.md) 和 [车机背景](docs/drive-wallpaper.md)。
 
 ## LVDS 引脚对照
 
@@ -56,7 +58,7 @@
 | 垂直时序 | 有效 1080，总长 1160，`vspw=5`，`vbp=40`（含同步宽度），前肩 40 |
 | 标称刷新率 | 146 MHz ÷ 2100 ÷ 1160 ≈ 59.93 Hz |
 
-U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，启用 TCON 后等待 500 ms，再执行背光使能。R8 启动脚本在 fb0 启动车机界面。LCD 最终亮度以 DTS 末尾的覆盖值为准。
+U-Boot 关闭 DISP，Linux 面板驱动启用供电和引脚后等待 10 ms，启用 TCON 后等待 500 ms，再执行背光使能。R9 启动脚本在 fb0 启动车机界面。LCD 最终亮度以 DTS 末尾的覆盖值为准。
 
 ## 应用 overlay 与编译
 

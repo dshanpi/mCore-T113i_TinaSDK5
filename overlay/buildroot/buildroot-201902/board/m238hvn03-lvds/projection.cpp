@@ -196,7 +196,11 @@ public:
     }
 };
 
-static void configure(Link &link)
+struct VideoMode {
+    unsigned width, height;
+};
+
+static void configure(Link &link, VideoMode mode)
 {
     const std::string dpiFile = "/tmp/screen_dpi";
     Bytes dpi = words({uint32_t(dpiFile.size() + 1)});
@@ -205,9 +209,10 @@ static void configure(Link &link)
     append32(dpi, 4);
     append32(dpi, 160);
     link.sendPacket(0x99, dpi);
-    link.sendPacket(1, words({1280, 720, 30, 5, 49152, 2, 2}));
-    std::string settings = "{\"mediaDelay\":300,\"androidAutoSizeW\":1280,"
-                           "\"androidAutoSizeH\":720,\"syncTime\":" +
+    link.sendPacket(1, words({mode.width, mode.height, 30, 5, 49152, 2, 2}));
+    std::string settings = "{\"mediaDelay\":300,\"androidAutoSizeW\":" +
+                           std::to_string(mode.width) + ",\"androidAutoSizeH\":" +
+                           std::to_string(mode.height) + ",\"syncTime\":" +
                            std::to_string(time(nullptr)) + "}";
     link.sendPacket(0x19, Bytes(settings.begin(), settings.end()));
     for (auto command : {1000u, 25u, 15u, 23u}) // Wi-Fi, 5 GHz, box mic, PCM over USB
@@ -270,9 +275,9 @@ public:
 
 #include "projection-carlife.h"
 
-static void run(Link &link, Touch &touch, Output &output)
+static void run(Link &link, Touch &touch, Output &output, VideoMode mode)
 {
-    configure(link);
+    configure(link, mode);
     auto connectAt = Clock::now() + seconds(1);
     auto heartbeat = Clock::now() + seconds(2);
     auto keyframe = Clock::time_point::max();
@@ -330,9 +335,15 @@ int main(int argc, char **argv)
 {
     bool carlife = argc > 1 && !strcmp(argv[1], "--carlife");
     int first = carlife ? 3 : 2;
+    VideoMode mode{1920, 1080};
+    if (argc > first && !strcmp(argv[first], "--720p")) {
+        mode = {1280, 720};
+        ++first;
+    }
     if (argc < first || argc > first + 1 ||
+        (argc > first && argv[first][0] == '-') ||
         (!carlife && strcmp(argv[1], "--relay") && strcmp(argv[1], "--usb"))) {
-        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [/dev/input/eventN]\n", argv[0]);
+        fprintf(stderr, "Usage: %s (--relay | --usb | --carlife PHONE_IPV4) [--720p] [/dev/input/eventN]\n", argv[0]);
         return 2;
     }
     struct sigaction action{};
@@ -345,12 +356,12 @@ int main(int argc, char **argv)
         Output output;
         if (argc > first) touch.openDevice(argv[first]);
         if (carlife) {
-            carlife_v1::run(argv[2], touch, output);
+            carlife_v1::run(argv[2], touch, output, mode);
             return 0;
         }
         if (!strcmp(argv[1], "--usb")) link.openUsb();
         else link.acceptRelay();
-        run(link, touch, output);
+        run(link, touch, output, mode);
     } catch (const std::exception &e) {
         if (!stopping) {
             fprintf(stderr, "%s\n", e.what());

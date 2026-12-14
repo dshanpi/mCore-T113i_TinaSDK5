@@ -13,6 +13,7 @@ import time
 MAGIC = 0x55AA55AA
 HEADER = struct.Struct("<IIII")
 MAX_PAYLOAD = 2 * 1024 * 1024
+SIZES = {"1080p": (1920, 1080), "720p": (1280, 720)}
 
 
 def parse_header(header):
@@ -104,10 +105,24 @@ def relay(conn, endpoints, keys=False):
         conn.sendall(data)
 
 
-def replay(conn, path, seconds):
-    # Limit the smoke test to a short, low-latency 720p Annex B sample.
+def replay_size(conn, override=None):
+    # The receiver sends a DPI file and then a 7-word Open message.
+    dpi, opened = read_command(conn), read_command(conn)
+    if parse_header(dpi[:16])[1] != 0x99 or parse_header(opened[:16]) != (28, 1):
+        raise ValueError("Expected receiver DPI and Open messages")
+    width, height, fps = struct.unpack_from("<III", opened, HEADER.size)
+    if (width, height) not in SIZES.values() or fps != 30:
+        raise ValueError(f"Unsupported receiver mode: {width}x{height} at {fps} fps")
+    return SIZES[override] if override else (width, height)
+
+
+def replay(conn, path, seconds, size=SIZES["1080p"]):
+    width, height = size
+    print(f"Replay: H.264 {width}x{height} at 30 fps, stereo 48 kHz", flush=True)
+    vf = (f"fps=30,scale={width}:{height}:force_original_aspect_ratio=decrease,"
+          f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1")
     cmd = ["ffmpeg", "-v", "error", "-i", path, "-t", str(seconds), "-an",
-           "-vf", "scale=1280:720,fps=30", "-c:v", "libx264", "-preset", "veryfast",
+           "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
            "-tune", "zerolatency", "-pix_fmt", "yuv420p", "-x264-params",
            "aud=1:slices=1:threads=1:keyint=30", "-f", "h264", "-"]
     video = subprocess.check_output(cmd)
@@ -126,7 +141,7 @@ def replay(conn, path, seconds):
         frame = marker + frame
         for offset in range(0, len(frame), 48000):
             chunk = frame[offset:offset + 48000]
-            meta = struct.pack("<5I", 1280, 720, 0, len(chunk), 0)
+            meta = struct.pack("<5I", width, height, 0, len(chunk), 0)
             conn.sendall(packet(6, meta + chunk))
         pcm = audio[index * 6400:(index + 1) * 6400]
         if pcm:
@@ -136,10 +151,12 @@ def replay(conn, path, seconds):
 
 
 @contextlib.contextmanager
-def deploy(adb, binary, phone):
+def deploy(adb, binary, phone, resolution):
     target = "/tmp/m238-projection"
     subprocess.run(adb + ["push", binary, target], check=True)
     mode = "--carlife " + str(phone) if phone else "--relay"
+    if resolution == "720p":
+        mode += " --720p"
     cmd = f"chmod 755 {target} && /usr/bin/m238-lvds-test normal && exec {target} {mode}"
     proc = subprocess.Popen(adb + ["shell", cmd], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, errors="replace")
@@ -177,11 +194,15 @@ def main():
     mode.add_argument("--replay", metavar="MP4", help="Replay a local video with audio")
     mode.add_argument("--carlife", type=ipaddress.IPv4Address, help="Legacy CarLife phone IP seen from board")
     parser.add_argument("--deploy", metavar="ARM_BINARY", help="Install to /tmp and launch over ADB")
+    parser.add_argument("--resolution", choices=SIZES,
+                        help="Override replay or deployed receiver size (default: follow receiver)")
     parser.add_argument("--keys", action="store_true", help="Windows terminal controls for USB adapter")
     parser.add_argument("--seconds", type=int, choices=range(1, 31), default=8, metavar="1..30")
     args = parser.parse_args()
     if args.carlife and not args.deploy:
         parser.error("--carlife requires --deploy")
+    if args.resolution and not (args.deploy or args.replay):
+        parser.error("Set USB adapter size on the board before connecting or use --deploy")
     if args.keys and (args.replay or args.carlife or os.name != "nt"):
         parser.error("--keys requires a USB adapter and Windows")
     device = ["adb", "-s", args.serial]
@@ -189,14 +210,14 @@ def main():
     with contextlib.ExitStack() as stack:
         endpoints = None if args.replay or args.carlife else stack.enter_context(adapter())
         if args.deploy:
-            stack.enter_context(deploy(device, args.deploy, args.carlife))
+            stack.enter_context(deploy(device, args.deploy, args.carlife, args.resolution))
         if args.carlife:
             return
         port = int(subprocess.check_output(adb + ["tcp:0", "tcp:5288"], text=True).strip())
         stack.callback(subprocess.run, adb + ["--remove", f"tcp:{port}"], check=False)
         conn = stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=5))
         if args.replay:
-            replay(conn, args.replay, args.seconds)
+            replay(conn, args.replay, args.seconds, replay_size(conn, args.resolution))
         else:
             relay(conn, endpoints, args.keys)
 

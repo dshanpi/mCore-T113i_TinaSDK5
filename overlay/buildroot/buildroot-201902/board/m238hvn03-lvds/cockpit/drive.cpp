@@ -105,7 +105,7 @@ class Drive : public QWidget {
     QPixmap scene;
     QProcess player;
     QTimer refresh;
-    bool preview=false, usb=false, streaming=false;
+    bool preview=false, usb=false, streaming=false, fullHD=true;
     int focus=-1, page=-1;
     QString ip, phone, status, previousMinute;
     QByteArray input, logBuf;
@@ -142,7 +142,8 @@ class Drive : public QWidget {
         label(p,{90,670,300,78},"手机互联",44,Qt::white,Qt::AlignLeft,true);
         p.setBrush(usb?mint:QColor("#9eb2c9")); p.setPen(Qt::NoPen);
         p.drawEllipse(QPointF(330,714),6,6);
-        label(p,{352,684,500,58},usb?"检测到接收盒":"等待连接",26,pale);
+        const QString state=usb?"检测到接收盒":"等待连接";
+        label(p,{352,684,580,58},state+(fullHD?"   ·   1080p30":"   ·   720p30"),26,pale);
         for (int i=0;i<4;i++) {
             QRect r=card(i);
             QLinearGradient g(r.topLeft(),r.bottomRight());
@@ -178,7 +179,16 @@ class Drive : public QWidget {
             }
         } else {
             QStringList lines;
-            if(page==4) lines<<"Dshan Drive   /   T113-i     ·     R8"<<"1920 × 1080     ·     双路 LVDS     ·     Qt 5"<<("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
+            if(page==4) {
+                lines<<"Dshan Drive   /   T113-i     ·     R9" << ("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
+                label(p,{565,522,300,66},"投屏分辨率",28,pale);
+                for(int k=0;k<2;++k){
+                    QRect area(925+k*220,522,210,66);
+                    bool chosen=fullHD==(k==0);
+                    box(p,area,18,QColor("#243750"),chosen?mint:Qt::transparent,2);
+                    label(p,area,k?"720p30":"1080p30",25,chosen?mint:pale,Qt::AlignCenter);
+                }
+            }
             else if(page==3) lines<<"当前固件尚未接入 ICCOA Carlink。"<<"可通过 CarLife v1 尝试局域网连接。";
             else lines<< (usb?"已检测到 USB 接收盒。":"将兼容的 AutoKit 接收盒接到电脑。")
                       << (usb?"请按接收盒说明连接手机。":"用 U16 连接电脑，开启 ADB 后运行转发脚本。")
@@ -230,6 +240,7 @@ class Drive : public QWidget {
             }
             args<<"--carlife"<<phone;
         } else args<<(usb?"--usb":"--relay");
+        if(!fullHD) args<<"--720p";
         status="正在连接";logBuf.clear();
         const QString device=qEnvironmentVariable("M238_TOUCH");
         if(device.startsWith("/dev/input/event")) args<<device;
@@ -244,9 +255,11 @@ class Drive : public QWidget {
     }
     void command(QString s) {
         if(s=="home"||s=="back") openPage(-1);
+        else if((s=="720p"||s=="1080p")&&!active()){fullHD=s=="1080p";update();}
         else if(s=="ok") activate();
         else if(s=="left"||s=="right"){
             if(page<0) focus=focus<0?0:(focus+(s=="left"?4:1))%5;
+            else if(page==4) fullHD=s=="left";
             update();
         }else if(s.startsWith("ip ") && page==2 && !active()){
             phone=s.mid(3,15);status.clear();update();
@@ -268,6 +281,7 @@ protected:
             if(QRect(1650,27,219,110).contains(pt)) openPage(4);
             for(int i=0;i<4;i++) if(card(i).contains(pt))openPage(i);
         }else if(!QRect(484,237,952,606).contains(pt)||QRect(1300,250,120,110).contains(pt))openPage(-1);
+        else if(page==4 && QRect(925,522,430,66).contains(pt)) command(pt.x()<1140?"1080p":"720p");
         else if(actionRect(page).contains(pt)) activate();
         else if(page==2) for(int i=0;i<12;i++) if(keyRect(i).contains(pt))
             digit(i==9?".":i==10?"0":i==11?"del":QString::number(i+1));
@@ -341,7 +355,9 @@ public:
         command("ip 300.1.2.3");command("ok");
         if(status!="请检查 IP 地址"||active())return false;
         command("iccoa");if(!snap("iccoa"))return false;
-        command("info");return snap("info");
+        command("info");command("right");
+        if(fullHD)return false;
+        command("1080p");return fullHD && snap("info");
     }
 };
 

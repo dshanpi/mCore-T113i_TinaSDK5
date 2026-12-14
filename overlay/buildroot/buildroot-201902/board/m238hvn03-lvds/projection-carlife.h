@@ -101,7 +101,7 @@ static unsigned pcmFormat(const Bytes &data)
     return 0;
 }
 
-static void run(const char *ip, Touch &touch, Output &output)
+static void run(const char *ip, Touch &touch, Output &output, VideoMode mode)
 {
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
@@ -122,7 +122,7 @@ static void run(const char *ip, Touch &touch, Output &output)
         fds[i].events = POLLIN;
     }
     int cmd = fds[0].fd;
-    unsigned width = 1280, height = 720, audio[] = {0, 0, 0, 0};
+    unsigned width = mode.width, height = mode.height, audio[] = {0, 0, 0, 0};
     enum { Version, Encoder, Streaming } state = Version;
     auto deadline = Clock::now() + seconds(15);
     sendMessage(cmd, 0x18001, numbers({1, 0}));

@@ -2,9 +2,9 @@
 set -eu
 run=/run/m238-drive
 case "$1" in
-    home|back|carplay|auto|carlife|iccoa|info|left|right|ok|del) line=$1 ;;
+    home|back|carplay|auto|carlife|iccoa|info|left|right|ok|del|1080p|720p) line=$1 ;;
     ip) line="ip $2" ;;
-    *) echo "Usage: m238-control home|back|carplay|auto|carlife|iccoa|info|left|right|ok|ip PHONE_IPV4"; exit 2 ;;
+    *) echo "Usage: m238-control home|back|carplay|auto|carlife|iccoa|info|1080p|720p|left|right|ok|ip PHONE_IPV4"; exit 2 ;;
 esac
 [ -p "$run/keys" ] && [ "$(readlink "/proc/$(cat "$run/pid")/exe")" = /usr/bin/m238-drive ] || {
     echo "Dshan Drive is not ready. See /run/m238-drive/drive.log" >&2
