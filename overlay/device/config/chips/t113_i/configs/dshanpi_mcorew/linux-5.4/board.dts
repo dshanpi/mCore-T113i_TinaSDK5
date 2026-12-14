@@ -242,7 +242,7 @@
 		status = "okay";
 	};
 
-	/* PD22 is backlight-only on this hardware; no PWM CPU regulator. */
+	/* USB1 VBUS is wired directly through F1. PB12 belongs to WLAN. */
 
 	reg_usb1_vbus: usb1-vbus {
 		compatible = "regulator-fixed";
@@ -250,8 +250,7 @@
 		regulator-min-microvolt = <5000000>;
 		regulator-max-microvolt = <5000000>;
 		regulator-enable-ramp-delay = <1000>;
-		gpio = <&pio PB 12 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
+		regulator-always-on;
 	};
 
 	awlink0: awlink@0x0 {
@@ -669,7 +668,7 @@
 	};
 
 	spi1_pins_a: spi1@0 {
-		pins = "PD11", "PD12"; /*clk mosi*/
+		pins = "PD11", "PD12", "PD13"; /* CLK, MOSI, MISO */
 		function = "spi1";
 		drive-strength = <10>;
 	};
@@ -682,7 +681,7 @@
 	};
 
 	spi1_pins_c: spi1@2 {
-		allwinner,pins = "PD10", "PD11", "PD12", "PD13","PD14", "PD15";
+		allwinner,pins = "PD10", "PD11", "PD12", "PD13";
 		allwinner,function = "gpio_in";
 		allwinner,muxsel = <0>;
 		drive-strength = <10>;
@@ -742,21 +741,18 @@
 		function = "gpio_in";
 	};
 	dsi4lane_pins_a: dsi4lane@0 {
-        allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-        allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-        allwinner,function = "dsi4lane";
-        allwinner,muxsel = <4>;
-        allwinner,drive = <3>;
-        allwinner,pull = <0>;
+		pins = "PD0", "PD1", "PD2", "PD3", "PD4",
+		       "PD5", "PD6", "PD7", "PD8", "PD9";
+		function = "dsi";
+		drive-strength = <30>;
+		bias-disable;
 	};
 
 	dsi4lane_pins_b: dsi4lane@1 {
-        allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-        allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-        allwinner,function = "dsi4lane_suspend";
-        allwinner,muxsel = <7>;
-        allwinner,drive = <1>;
-        allwinner,pull = <0>;
+		pins = "PD0", "PD1", "PD2", "PD3", "PD4",
+		       "PD5", "PD6", "PD7", "PD8", "PD9";
+		function = "io_disabled";
+		bias-disable;
 	};
 
 	csi0_pins_a: csi0@0 {
@@ -831,7 +827,7 @@
 	bus-width = <4>;
 	cd-gpios = <&pio PF 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 	/*non-removable;*/
-	broken-cd;
+	/* PF6 card detect, active low */
 	/*cd-inverted*/
 	/*data3-detect;*/
 	/*card-pwr-gpios = <&pio PH 14 1 1 2 0xffffffff>;*/
@@ -896,21 +892,13 @@
 };
 
 &twi2 {
+	/* J9.26/27 PD20/21. lt9611ctl owns I2C from user space. */
 	clock-frequency = <100000>;
 	pinctrl-0 = <&twi2_pins_a>;
 	pinctrl-1 = <&twi2_pins_b>;
 	pinctrl-names = "default", "sleep";
 	twi_drv_used = <0>;
-	dmas = <&dma 45>, <&dma 45>;
-	dma-names = "tx", "rx";
-	status = "disabled";
-
-	lt8912b@48 {
-		compatible = "lt,lt8912b";
-		reg = <0x48>;
-		status = "disabled";
-	};
-
+	status = "okay";
 };
 
 &twi3 {
@@ -943,7 +931,7 @@
 };
 
 &spi0 {
-	clock-frequency = <100000000>;
+	clock-frequency = <24000000>;
 	pinctrl-0 = <&spi0_pins_a &spi0_pins_b>;
 	pinctrl-1 = <&spi0_pins_c>;
 	pinctrl-names = "default", "sleep";
@@ -955,10 +943,10 @@
 
 	spi-nand@0 {
 		compatible = "spi-nand";
-		spi-max-frequency=<0x5F5E100>;
+		spi-max-frequency=<24000000>;
 		reg = <0x0>;
-		spi-rx-bus-width=<0x04>;
-		spi-tx-bus-width=<0x04>;
+		spi-rx-bus-width=<0x01>;
+		spi-tx-bus-width=<0x01>;
 		status="okay";
 	};
 
@@ -975,40 +963,24 @@
 };
 
 &spi1 {
-	clock-frequency = <100000000>;
 	pinctrl-0 = <&spi1_pins_a &spi1_pins_b>;
 	pinctrl-1 = <&spi1_pins_c>;
 	pinctrl-names = "default", "sleep";
 	spi_slave_mode = <0>;
 	spi1_cs_number = <1>;
-        spi1_cs_bitmap = <1>;
+	spi1_cs_bitmap = <1>;
+	clock-frequency = <100000000>;
 	status = "okay";
 
 	spi_board1@0 {
 		device_type = "spi_board1";
 		compatible = "rohm,dh2228fv";
-		spi-max-frequency = <0x5f5e100>;
-		reg = <0x0>;
-		spi-rx-bus-width = <0x4>;
-		spi-tx-bus-width = <0x4>;
-		status = "disabled";
+		reg = <0>;
+		spi-max-frequency = <10000000>;
+		spi-rx-bus-width = <1>;
+		spi-tx-bus-width = <1>;
+		status = "okay";
 	};
-
-	st7789v@0 {
-		status = "disabled";
-                compatible = "sitronix,st7789v";
-                reg = <0>;
-                spi-max-frequency = <10000000>;
-                rotate = <0>;
-                bgr;
-                fps = <60>;
-                buswidth = <8>;
-                reset = <&pio PD 15 GPIO_ACTIVE_LOW>;
-                dc = <&pio PD 14 GPIO_ACTIVE_LOW>;
-                // latch = <&pio PD 16 GPIO_ACTIVE_HIGH>; /* new hardware */
-                latch = <&pio PB 11 GPIO_ACTIVE_HIGH>; /* current hardware */
-                debug = <1>;
-        };
 };
 
 &ledc {
@@ -1040,7 +1012,7 @@
 };
 
 &csi0 {
-	status = "okay";
+	status = "disabled";
 };
 
 &gmac0 {
@@ -1411,101 +1383,36 @@ pull up or pull down(default 0), driver level(default 1), data>
 ;For lvds1: use lvds1_pins_a  and lvds1_pins_b instead
 ;For lvds0: use lvds0_pins_a  and lvds0_pins_b instead
 ;----------------------------------------------------------------------------------*/
-#if 0
-&lcd0 {
-        lcd_used            = <1>;
-
-        lcd_driver_name     = "aml020t024a";
-        lcd_backlight       = <100>;
-        lcd_if              = <4>;
-
-        lcd_x               = <480>;
-        lcd_y               = <360>;
-        lcd_width           = <46>;
-        lcd_height          = <41>;
-        lcd_dclk_freq       = <30>;
-
-        lcd_pwm_used        = <1>;
-        lcd_pwm_ch          = <0>;
-        lcd_pwm_freq        = <1000>;
-        lcd_pwm_pol         = <0>;
-        lcd_pwm_max_limit   = <255>;
-
-        lcd_hbp             = <80>;
-        lcd_ht              = <660>;
-        lcd_hspw            = <4>;
-        lcd_vbp             = <15>;
-        lcd_vt              = <390>;
-        lcd_vspw            = <2>;
-
-        lcd_dsi_if          = <0>;
-        lcd_dsi_lane        = <2>;
-        lcd_lvds_if         = <0>;
-        lcd_lvds_colordepth = <0>;
-        lcd_lvds_mode       = <0>;
-        lcd_frm             = <0>;
-        lcd_hv_clk_phase    = <0>;
-        lcd_hv_sync_polarity= <0>;
-        lcd_io_phase        = <0x0000>;
-        lcd_gamma_en        = <0>;
-        lcd_bright_curve_en = <0>;
-        lcd_cmap_en         = <0>;
-        lcd_fsync_en        = <0>;
-        lcd_fsync_act_time  = <1000>;
-        lcd_fsync_dis_time  = <1000>;
-        lcd_fsync_pol       = <0>;
-
-        deu_mode            = <0>;
-        lcdgamma4iep        = <22>;
-        smart_color         = <90>;
-
-	lcd_gpio_0 =  <&pio PB 7 GPIO_ACTIVE_HIGH>;
-        pinctrl-0 = <&dsi4lane_pins_a>;
-        pinctrl-1 = <&dsi4lane_pins_b>;
-};
-#endif
-
+/* TEST PLUS J9 -> HDMI_LT9611_V10 J2. CEA VIC 16.
+ * Tina includes sync in hbp/vbp. H 88/44/148, V 4/5/36.
+ * dclk in whole MHz. Check actual DSI PLL and VSYNC on the target.
+ */
 &lcd0 {
 	status = "okay";
 	lcd_used = <1>;
-	lcd_driver_name = "m238hvn03";
-	lcd_if = <3>;
+	lcd_driver_name = "testplus_lt9611";
+	lcd_if = <4>;
 	lcd_x = <1920>;
 	lcd_y = <1080>;
-	lcd_width = <527>;
-	lcd_height = <296>;
-	/* Full-pixel clock/totals. Each odd/even link runs at half this clock. */
-	lcd_dclk_freq = <146>;
-	lcd_ht = <2100>;
-	lcd_hbp = <120>;
-	lcd_hspw = <40>;
-	lcd_vt = <1160>;
-	lcd_vbp = <40>;
+	lcd_dclk_freq = <148>;
+	lcd_ht = <2200>;
+	lcd_hbp = <192>;
+	lcd_hspw = <44>;
+	lcd_vt = <1125>;
+	lcd_vbp = <41>;
 	lcd_vspw = <5>;
-	/* M238HVN03.3: dual-link RGB888, NS/VESA mapping, DE timing. */
-	lcd_lvds_if = <1>;
-	lcd_lvds_colordepth = <0>;
-	lcd_lvds_mode = <0>;
+	lcd_dsi_if = <0>;
+	lcd_dsi_lane = <4>;
+	lcd_dsi_format = <0>;
+	lcd_dsi_eotp = <0>;
+	lcd_dsi_te = <0>;
 	lcd_frm = <0>;
-	lcd_io_phase = <0>;
-	lcd_gamma_en = <0>;
-	lcd_bright_curve_en = <0>;
-	lcd_cmap_en = <0>;
-	/* User confirmed PD22 is wired only to the OB3350 backlight.
-	 * No CPU supply or DVFS consumer may request this PWM channel.
-	 */
-	lcd_pwm_used = <1>;
-	lcd_pwm_ch = <7>;
-	lcd_pwm_freq = <1000>;
-	lcd_pwm_pol = <0>;
-	lcd_pwm_max_limit = <255>;
-	lcd_backlight = <128>;
-	deu_mode = <1>;
-	lcdgamma4iep = <22>;
-	smart_color = <90>;
+	lcd_pwm_used = <0>;
+	lcd_backlight = <0>;
+	lcd_gpio_0 = <&pio PE 17 GPIO_ACTIVE_HIGH>;
 	pinctrl-names = "active", "sleep";
-	pinctrl-0 = <&m238_lvds0_active &m238_lvds1_active>;
-	pinctrl-1 = <&m238_lvds_sleep>;
+	pinctrl-0 = <&dsi4lane_pins_a>;
+	pinctrl-1 = <&dsi4lane_pins_b>;
 };
 
 /*
@@ -1815,29 +1722,19 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 };
 
 &pwm0 {
-        pinctrl-names = "active", "sleep";
-        pinctrl-0 = <&pwm0_pin_a>;
-        pinctrl-1 = <&pwm0_pin_b>;
-        status = "okay";
+	status = "disabled";
 };
 
 &pwm2 {
-	pinctrl-names = "active", "sleep";
-	pinctrl-0 = <&pwm2_pin_a>;
-	pinctrl-1 = <&pwm2_pin_b>;
 	status = "disabled";
 };
 
 &pwm3 {
-	/* The temporary PD19 backlight jumper is no longer used. */
 	status = "disabled";
 };
 
 &pwm7 {
-	pinctrl-names = "active", "sleep";
-	pinctrl-0 = <&pwm7_pin_a>;
-	pinctrl-1 = <&pwm7_pin_b>;
-	status = "okay";
+	status = "disabled";
 };
 
 &gpadc {
@@ -1866,10 +1763,7 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 };
 
 &rtp {
-	allwinner,tp-sensitive-adjust = <0xf>;
-	allwinner,filter-type = <0x1>;
-	allwinner,ts-attached;
-	status = "okay";
+	status = "disabled";
 };
 
 &cpu_thermal_zone {
@@ -1882,68 +1776,22 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 	};
 };
 
-/* AUO M238HVN03.3 dual-link LVDS owns every PD0..PD19 display pin. */
-&pio {
-	m238_lvds0_active: m238-lvds0-active {
-		pins = "PD0", "PD1", "PD2", "PD3", "PD4",
-		       "PD5", "PD6", "PD7", "PD8", "PD9";
-		function = "lvds0";
-		drive-strength = <10>;
-		bias-disable;
-	};
-	m238_lvds1_active: m238-lvds1-active {
-		pins = "PD10", "PD11", "PD12", "PD13", "PD14",
-		       "PD15", "PD16", "PD17", "PD18", "PD19";
-		function = "lvds1";
-		drive-strength = <10>;
-		bias-disable;
-	};
-	m238_lvds_sleep: m238-lvds-sleep {
-		pins = "PD0", "PD1", "PD2", "PD3", "PD4",
-		       "PD5", "PD6", "PD7", "PD8", "PD9",
-		       "PD10", "PD11", "PD12", "PD13", "PD14",
-		       "PD15", "PD16", "PD17", "PD18", "PD19";
-		function = "io_disabled";
-		bias-disable;
-	};
-};
-
-&spi1 {
-	/* PD10..PD15 now carry the even-pixel LVDS link. */
-	status = "disabled";
-};
-
-
-/* SCH_V0.3_2026-12-07 carrier, M238HVN03.3 on U15, CN1 backlight.
- * J3.30/PD18 and J3.35/PD19 now route LVDS1_V3P/N to U15.8/9.
- * J3.34/PD22 drives OB3350 via R75/R58; active-high PWM7.
- * U15 numbers reverse the panel connector (board n -> panel 31-n).
- */
 / {
-    model = "DshanPI mCore T113-i / carrier 2026-12-07 / M238HVN03";
-    chosen {
-        carrier-revision = "2026-12-07";
-        firmware-id = "m238hvn03-dec09-nand-r6-phy0-sequence";
-    };
+	model = "DshanPI mCore T113-i / TEST PLUS V1.1 / LT9611";
+	chosen {
+		firmware-id = "testplus-lt9611-1080p-r4";
+	};
+	leds {
+		compatible = "gpio-leds";
+		led-2 { label = "led2"; gpios = <&pio PD 15 GPIO_ACTIVE_LOW>; };
+		led-5 { label = "led5"; gpios = <&pio PD 16 GPIO_ACTIVE_LOW>; };
+		led-6 { label = "led6"; gpios = <&pio PD 17 GPIO_ACTIVE_LOW>; };
+		led-7 { label = "led7"; gpios = <&pio PD 18 GPIO_ACTIVE_LOW>; };
+	};
 };
 
-/* The fitted flash is SPI NAND. SDC2 shares PC2..PC7 with SPI0. */
 &sdc2 { status = "disabled"; };
 &spi0 {
-    spi_board@0 { status = "disabled"; };
+	spi_board@0 { status = "disabled"; };
 };
-
-/* PE pins are reused for carrier inputs/outputs, not an RGMII PHY. */
-&gmac0 { status = "disabled"; };
-&mdio0 { status = "disabled"; };
-&gmac0_phy0 { status = "disabled"; };
-&csi0 { status = "disabled"; };
-
-/* TP_Y2 is IRM1 on this revision. No resistive touchscreen is fitted. */
-&rtp { status = "disabled"; };
 &pinctrl_test { status = "disabled"; };
-/* PWM0 is unused; only PWM7 drives the fitted LVDS backlight. */
-&pwm0 { status = "disabled"; };
-
-/* Backlight 42-57 V / 240 mA: hardware current/OVP must be corrected first. */
-&lcd0 { lcd_backlight = <0>; };

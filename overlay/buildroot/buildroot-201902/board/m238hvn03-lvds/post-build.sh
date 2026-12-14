@@ -17,3 +17,9 @@ install -d "$target/usr/share/m238-drive"
 for f in alpine.png DriveSC.ttf Clock.ttf OFL.txt; do
     install -m 0644 "$here/cockpit/$f" "$target/usr/share/m238-drive/$f"
 done
+
+"$HOST_DIR/bin/arm-linux-gnueabi-gcc" -O2 -s -Wall -Wextra -Werror \
+    "$here/lt9611ctl.c" -o "$target/usr/bin/lt9611ctl"
+sys="$HOST_DIR/arm-buildroot-linux-gnueabi/sysroot/usr"
+"$HOST_DIR/bin/arm-linux-gnueabi-gcc" -Os -Wall -Werror -s "$here/wireless/discover.c" \
+    -I"$sys/include/dbus-1.0" -I"$sys/lib/dbus-1.0/include" -ldbus-1 -o "$target/usr/bin/t113-discover"

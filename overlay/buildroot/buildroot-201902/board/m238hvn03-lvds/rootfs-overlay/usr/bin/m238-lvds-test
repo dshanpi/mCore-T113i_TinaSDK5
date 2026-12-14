@@ -1,14 +1,14 @@
 #!/bin/sh
-# TCON patterns bypass applications, allowing LVDS wiring to be tested alone.
+# TCON patterns bypass applications, allowing DSI wiring to be tested alone.
 base=/sys/class/disp/disp/attr
 case "${1:-status}" in
     status)
-        echo "M238HVN03.3: PD22/PWM7 backlight; CPU DVFS disabled"
+        echo "TEST PLUS: J9 DSI -> LT9611 HDMI"
         uname -r
         cat /proc/cmdline
         cat /sys/class/graphics/fb0/virtual_size 2>/dev/null
         cat "$base/sys" 2>/dev/null
-        dmesg | grep -Ei 'm238|lcd|lvds|disp|pinctrl|pwm' | tail -60
+        dmesg | grep -Ei 'lt9611|lcd|dsi|disp|pinctrl|pwm' | tail -60
         exit 0 ;;
     normal) pattern=0 ;;
     bars) pattern=1 ;;
@@ -22,4 +22,4 @@ esac
 [ -w "$base/colorbar" ] || { echo "Display sysfs missing: $base/colorbar" >&2; exit 1; }
 echo 0 > "$base/disp" || exit 1
 echo "$pattern" > "$base/colorbar" || exit 1
-echo "LVDS pattern: $1 (use '$0 normal' before running Qt/video)"
+echo "DSI pattern: $1 (use '$0 normal' before running Qt/video)"

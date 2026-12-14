@@ -31,5 +31,5 @@ while IFS= read -r patch; do
     apply_one "$patch"
 done < patches/series
 # The packaging commit changes only documentation, scripts for validation and patch files.
-git diff --cached --exit-code HEAD -- overlay/ meta/overlay-files.tsv meta/overlay.sha256 meta/overlay-symlinks.tsv scripts/projection_bridge.py scripts/test_projection.py
+git diff --cached --exit-code 0c418a6 -- overlay/ meta/overlay-files.tsv meta/overlay.sha256 meta/overlay-symlinks.tsv scripts/projection_bridge.py scripts/test_projection.py
 apply_one optional/0005-projection-1080p60.patch

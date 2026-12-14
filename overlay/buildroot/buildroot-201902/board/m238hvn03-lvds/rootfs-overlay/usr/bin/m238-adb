@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run as root from the target UART console with U16 connected to the host.
+# Run as root from the target UART console with USB3 connected to the host.
 set -eu
 base=/sys/kernel/config/usb_gadget
 [ -d "$base" ] || mount -t configfs none /sys/kernel/config
@@ -18,7 +18,7 @@ cd "$g"
 echo 0x18d1 >idVendor
 echo 0xd001 >idProduct
 mkdir -p strings/0x409 configs/c.1/strings/0x409 functions/ffs.adb
-echo T113M238 >strings/0x409/serialnumber
+echo T113PLUS >strings/0x409/serialnumber
 echo Allwinner >strings/0x409/manufacturer
 echo T113 >strings/0x409/product
 echo adb >configs/c.1/strings/0x409/configuration

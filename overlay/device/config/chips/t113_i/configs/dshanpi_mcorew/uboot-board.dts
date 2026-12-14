@@ -47,10 +47,7 @@
 };
 
 &pwm0 {
-        pinctrl-names = "active", "sleep";
-        pinctrl-0 = <&pwm0_pin_a>;
-        pinctrl-1 = <&pwm0_pin_b>;
-        status = "okay";
+	status = "disabled";
 };
 
 &pwm2_pin_a {
@@ -89,7 +86,7 @@
 };
 
 &pwm3 {
-	/* The panel backlight uses PB11/PWM2, not PWM3. */
+	/* No PWM backlight on LT9611. */
 	status = "disabled";
 };
 

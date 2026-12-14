@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run the Qt launcher on the tested R6 display path.
+# Run the Qt launcher on the TEST PLUS HDMI framebuffer.
 run=/run/m238-drive
 running() {
     [ -f "$run/pid" ] || return 1
@@ -12,11 +12,17 @@ case "$1" in
         running && exit 0
         mkdir -p "$run" && chmod 0700 "$run" || exit 1
         /usr/bin/m238-lvds-test normal || echo "Check LCD colorbar sysfs"
-        export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0 QT_QPA_FB_HIDECURSOR=1
+        export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0
+        unset QT_QPA_FB_HIDECURSOR
         export XDG_RUNTIME_DIR="$run"
         /usr/bin/m238-drive </dev/null >"$run/drive.log" 2>&1 &
         echo "$!" > "$run/pid"
-        echo "Dshan Drive R9 starting on fb0" ;;
+        sleep 2
+        if ! running || [ ! -p "$run/keys" ]; then
+            echo "Dshan Drive failed, see $run/drive.log" >&2
+            exit 1
+        fi
+        echo "Dshan Drive on HDMI fb0" ;;
     stop)
         if running; then
             kill "$pid"

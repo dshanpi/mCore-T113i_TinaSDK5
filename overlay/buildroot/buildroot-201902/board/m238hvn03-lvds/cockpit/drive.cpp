@@ -103,7 +103,9 @@ static const QColor pale("#c1d2e6"), mint("#88f5de");
 
 class Drive : public QWidget {
     QPixmap scene;
-    QProcess player;
+    QProcess player, discovery;
+    QString pairing;
+    bool confirming() const {return pairing.size()==6 && pairing.at(0).isDigit();}
     QTimer refresh;
     bool preview=false, usb=false, streaming=false, fullHD=true;
     int focus=-1, page=-1;
@@ -140,10 +142,10 @@ class Drive : public QWidget {
         label(p,{71,190,830,251},clock,198,Qt::white,Qt::AlignLeft,false,clockFamily);
         label(p,{98,442,760,66},date,36,QColor("#e0ebf9"));
         label(p,{90,670,300,78},"手机互联",44,Qt::white,Qt::AlignLeft,true);
-        p.setBrush(usb?mint:QColor("#9eb2c9")); p.setPen(Qt::NoPen);
+        p.setBrush(!ip.isEmpty()?mint:QColor("#9eb2c9")); p.setPen(Qt::NoPen);
         p.drawEllipse(QPointF(330,714),6,6);
-        const QString state=usb?"检测到接收盒":"等待连接";
-        label(p,{352,684,580,58},state+(fullHD?"   ·   1080p30":"   ·   720p30"),26,pale);
+        const QString state=pairing.isEmpty()?"未连接":"蓝牙配对模式";
+        label(p,{352,684,580,58},state,26,pale);
         for (int i=0;i<4;i++) {
             QRect r=card(i);
             QLinearGradient g(r.topLeft(),r.bottomRight());
@@ -157,7 +159,7 @@ class Drive : public QWidget {
             p.drawLine(x+9,y-9,x+9,y+8); p.drawLine(x+9,y-9,x-8,y-9);
             label(p,r.adjusted(29,106,-10,-48),names[i],35,Qt::white,Qt::AlignLeft,true);
             label(p,r.adjusted(31,157,-18,-15),
-                i<2?(usb?"USB 接收盒已接入":"通过接收盒连接"):i==2?"局域网连接  ·  v1":"暂未接入",24,pale);
+                i==0?"无线发现  ·  未认证":i==1?(usb?"USB 接收盒已接入":"通过接收盒连接"):i==2?"局域网连接  ·  v1":"暂未接入",24,pale);
         }
     }
     void dialog(QPainter &p) {
@@ -180,7 +182,7 @@ class Drive : public QWidget {
         } else {
             QStringList lines;
             if(page==4) {
-                lines<<"Dshan Drive   /   T113-i     ·     R9" << ("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
+                lines<<"Dshan Drive   /   T113-i     ·     HDMI" << ("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
                 label(p,{565,522,300,66},"投屏分辨率",28,pale);
                 for(int k=0;k<2;++k){
                     QRect area(925+k*220,522,210,66);
@@ -189,16 +191,30 @@ class Drive : public QWidget {
                     label(p,area,k?"720p30":"1080p30",25,chosen?mint:pale,Qt::AlignCenter);
                 }
             }
+            else if(page==0) {
+                if(confirming()) {
+                    lines<<"请核对 iPhone 上的蓝牙配对码"<<pairing<<"两个屏幕的数字相同才确认配对";
+                } else if(pairing=="confirmed" || pairing=="auth-needed") {
+                    lines<<"已确认蓝牙配对请求"<<"配件认证尚未接入"<<"尚未建立 CarPlay 会话";
+                } else if(pairing=="ready"){
+                    lines<<"iPhone   ·   设置  /  通用  /  CarPlay 车载"
+                         <<"在可用车辆中选择   T113i-Drive"
+                         <<"设备发现测试  ·  尚未完成配件认证";
+                } else {
+                    lines<<"蓝牙发现已关闭"<<"开启后 5 分钟内可配对"
+                         <<"尚未完成配件认证";
+                }
+            }
             else if(page==3) lines<<"当前固件尚未接入 ICCOA Carlink。"<<"可通过 CarLife v1 尝试局域网连接。";
             else lines<< (usb?"已检测到 USB 接收盒。":"将兼容的 AutoKit 接收盒接到电脑。")
-                      << (usb?"请按接收盒说明连接手机。":"用 U16 连接电脑，开启 ADB 后运行转发脚本。")
+                      << (usb?"请按接收盒说明连接手机。":"用 USB3 连接电脑，开启 ADB 后运行转发脚本。")
                       << (status.isEmpty()?"手机配对和协议支持取决于接收盒。":status);
             for(int j=0;j<lines.size();j++)
                 label(p,{565,402.+j*57,800,55},lines[j],28,j==2&&!status.isEmpty()?mint:pale);
         }
         QRect r=actionRect(page);
         box(p,r,27,mint);
-        label(p,r,page>=3?"返回首页":active()?"停止连接":page==2?"连接手机":usb?"连接接收盒":"等待电脑转发",32,QColor("#0a2930"),Qt::AlignCenter,true);
+        label(p,r,page==0?(confirming()?"确认配对":pairing.isEmpty()?"开启蓝牙发现":"返回首页"):page>=3?"返回首页":active()?"停止连接":page==2?"连接手机":usb?"连接接收盒":"等待电脑转发",32,QColor("#0a2930"),Qt::AlignCenter,true);
     }
     void processLog() {
         logBuf+=player.readAll();
@@ -225,10 +241,21 @@ class Drive : public QWidget {
         streaming=false;
     }
     void openPage(int n) {
-        stop(); status.clear(); focus=-1; page=n; update();
+        stop(); status.clear(); focus=-1; page=n;
+        if(page==0 && !preview && pairing.isEmpty() && discovery.state()==QProcess::NotRunning)
+            discovery.start("/usr/bin/t113-discover",QStringList{});
+        update();
     }
     void activate(){
         if(page<0){openPage(focus<0?0:focus);return;}
+        if(page==0){
+            if(confirming() && readValue("/run/t113-pair/state")==pairing) {
+                QFile marker("/run/t113-pair/ok");
+                if(marker.open(QIODevice::WriteOnly))marker.close();
+            } else if(pairing.isEmpty()) openPage(0);
+            else openPage(-1);
+            return;
+        }
         if(page>=3){openPage(-1);return;}
         if(active()){stop();status="已停止";update();return;}
         QStringList args;
@@ -339,13 +366,16 @@ public:
             if(streaming)return;
             QString minute=QDateTime::currentDateTimeUtc().toString("yyyyMMddhhmm");
             QString now=address();bool found=adapterFound();
+            QString next=readValue("/run/t113-pair/state");
+            if(next!=pairing){pairing=next;if(confirming())page=0;update();}
             if(ip!=now||found!=usb||minute!=previousMinute){
                 previousMinute=minute;ip=now;usb=found;update();
             }
         });
-        refresh.start(1000);
+        refresh.start(500);
+        openPage(0);
     }
-    ~Drive() override {stop(); if(!preview)unlink(fifo);}
+    ~Drive() override {stop(); if(discovery.state()!=QProcess::NotRunning){discovery.terminate();discovery.waitForFinished(2000);} if(!preview)unlink(fifo);}
     bool capture(const QString &out) {
         auto snap=[&](const QString &file){return grab().save(out+"/"+file+".png");};
         if(!snap("home"))return false;

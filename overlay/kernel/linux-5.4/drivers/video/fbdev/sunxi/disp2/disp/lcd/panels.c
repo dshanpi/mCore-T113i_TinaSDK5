@@ -17,6 +17,9 @@ struct __lcd_panel *panel_array[] = {
 	&default_eink,
 #endif
 	&default_panel,
+#ifdef CONFIG_LCD_SUPPORT_TESTPLUS_LT9611
+	&testplus_lt9611_panel,
+#endif
 #ifdef CONFIG_LCD_SUPPORT_M238HVN03
 	&m238hvn03_panel,
 #endif

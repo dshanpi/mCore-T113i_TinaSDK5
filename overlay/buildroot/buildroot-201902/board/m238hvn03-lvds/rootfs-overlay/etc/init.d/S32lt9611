@@ -1,0 +1,14 @@
+#!/bin/sh
+case "$1" in
+    start|restart)
+        for i in 1 2 3; do
+            if [ -c /dev/i2c-2 ] && [ -e /dev/fb0 ]; then
+                if /usr/bin/lt9611ctl init; then exit 0; fi
+            fi
+            sleep 1
+        done
+        echo "Check LT9611 input, HPD and TWI2 with lt9611ctl status" >&2
+        exit 1 ;;
+    stop) exit 0 ;;
+    *) exit 2 ;;
+esac

@@ -1,0 +1,54 @@
+#!/bin/sh
+# Explicit opt-in bench AP. No Internet routing, no default key.
+set -eu
+umask 077
+run=/run/t113-wireless
+ipaddr=192.168.53.1
+mkdir -p "$run"
+chmod 700 "$run"
+live() {
+    [ -s "$run/$1.pid" ] && [ "$(cat "/proc/$(cat "$run/$1.pid")/comm" 2>/dev/null)" = "$2" ]
+}
+stop_ap() {
+    if live dns dnsmasq; then kill "$(cat "$run/dns.pid")"; fi
+    if live ap hostapd; then kill "$(cat "$run/ap.pid")"; fi
+    if [ -f "$run/owns_addr" ]; then ip addr del "$ipaddr/24" dev wlan0 || true; fi
+    rm -f "$run/owns_addr" "$run/ap.conf" "$run/leases"
+}
+case "${1:-}" in
+    start)
+        if live ap hostapd && live dns dnsmasq; then exit 0; fi
+        command -v dnsmasq >/dev/null || exit 1
+        if iw dev wlan0 link | grep -q '^Connected'; then echo "wlan0 is connected"; exit 1; fi
+        if live ap hostapd || live dns dnsmasq; then stop_ap; sleep 1; fi
+        ip link set wlan0 up
+        key=$(hexdump -n 12 -e '12/1 "%02x"' /dev/urandom)
+        [ "${#key}" -eq 24 ] || exit 1
+        cat > "$run/ap.conf" <<EOF
+interface=wlan0
+driver=nl80211
+ctrl_interface=$run/ctrl
+ssid=T113i-Drive
+hw_mode=a
+channel=36
+ieee80211n=1
+wmm_enabled=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=$key
+EOF
+        trap stop_ap EXIT
+        hostapd -B -P "$run/ap.pid" "$run/ap.conf"
+        ip addr add "$ipaddr/24" dev wlan0
+        touch "$run/owns_addr"
+        dnsmasq --conf-file=/dev/null --port=0 --interface=wlan0 --bind-interfaces \
+          --dhcp-range=192.168.53.20,192.168.53.35,255.255.255.0,30m \
+          --dhcp-option=3 --dhcp-option=6 --pid-file="$run/dns.pid" --dhcp-leasefile="$run/leases"
+        trap - EXIT ;;
+    status)
+        hostapd_cli -p "$run/ctrl" status | grep -E '^(state|freq|num_sta\[0\])='
+        hostapd_cli -p "$run/ctrl" all_sta | grep -E 'bytes=|signal=|rate_info=' || true ;;
+    stop) stop_ap ;;
+    *) echo "Usage: t113-hotspot start|status|stop"; exit 2 ;;
+esac

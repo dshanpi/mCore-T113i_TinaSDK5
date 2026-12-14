@@ -733,9 +733,9 @@ twi_sda  = port:PE13<2><1><default><default>
 ;uart_debug_rx  |Boot串口接收的GPIO配置     |
 ;----------------------------------------------------------------------------------
 [uart_para]
-uart_debug_port = 3
-uart_debug_tx   = port:PB06<7><1><default><default>
-uart_debug_rx   = port:PB07<7><1><default><default>
+uart_debug_port = 0
+uart_debug_tx   = port:PB08<6><1><default><default>
+uart_debug_rx   = port:PB09<6><1><default><default>
 
 
 ;----------------------------------------------------------------------------------

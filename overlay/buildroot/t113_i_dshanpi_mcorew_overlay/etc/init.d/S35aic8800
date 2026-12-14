@@ -1,20 +1,30 @@
 #!/bin/sh
-
+# The SDK may install modules under 5.4.61 when uname -r is 5.4.61+.
+release=$(uname -r)
+load_aic() {
+    mod=$1
+    shift
+    [ -d "/sys/module/$mod" ] && return 0
+    for base in "$release" "${release%+}"; do
+        file=/lib/modules/$base/$mod.ko
+        if [ -r "$file" ]; then insmod "$file" "$@"; return $?; fi
+    done
+    modprobe "$mod" "$@"
+}
 case "$1" in
-	start)
-		modprobe aic8800_bsp
-	modprobe aic8800_fdrv aicwf_dbg_level=0
-		modprobe aic8800_btlpm
-		;;
-	stop)
-		modprobe -r aic8800_btlpm 2>/dev/null
-		modprobe -r aic8800_fdrv 2>/dev/null
-		modprobe -r aic8800_bsp 2>/dev/null
-		;;
-	*)
-		echo "Usage: $0 {start|stop}"
-		exit 1
-		;;
+    start)
+        load_aic aic8800_bsp || exit 1
+        load_aic aic8800_fdrv aicwf_dbg_level=0 || exit 1
+        load_aic aic8800_btlpm || exit 1
+        if [ -x /etc/bluetooth/bt_init.sh ]; then
+            /etc/bluetooth/bt_init.sh start || exit 1
+            bluetoothctl power on || exit 1
+        fi ;;
+    stop)
+        if [ -x /etc/bluetooth/bt_init.sh ]; then /etc/bluetooth/bt_init.sh stop; fi
+        for mod in aic8800_btlpm aic8800_fdrv aic8800_bsp; do
+            if [ -d "/sys/module/$mod" ]; then rmmod "$mod" || exit 1; fi
+        done ;;
+    *) echo "Usage: $0 {start|stop}"; exit 2 ;;
 esac
-
 exit 0

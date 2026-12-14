@@ -1,3 +1,10 @@
+config LCD_SUPPORT_TESTPLUS_LT9611
+	bool "T113i TEST PLUS V1.1 DSI to LT9611 HDMI"
+	default n
+	help
+	  Start DSI port A and release the external bridge reset on J9.
+	  Run lt9611ctl after Linux creates the I2C adapter.
+
 config LCD_SUPPORT_M238HVN03
 	bool "AUO M238HVN03.3 dual-link LVDS panel"
 	default n

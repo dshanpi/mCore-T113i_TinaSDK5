@@ -112,6 +112,14 @@ public:
         }
     }
 
+    // The wireless stream has explicit access-unit boundaries, unlike USB chunks.
+    void finishUnit()
+    {
+        if (!pending.empty()) submit();
+        pending.clear();
+        zeros = 0;
+    }
+
     void audio(unsigned format, const unsigned char *data, size_t size)
     {
         // One-byte messages are control events. Four-byte messages set volume ramps.

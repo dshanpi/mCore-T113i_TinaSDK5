@@ -54,7 +54,7 @@ size = 252
 
 [partition]
     name         = boot
-    size         = 35280
+    size         = 20160
     downloadfile = "boot.fex"
     user_type    = 0x8000
 

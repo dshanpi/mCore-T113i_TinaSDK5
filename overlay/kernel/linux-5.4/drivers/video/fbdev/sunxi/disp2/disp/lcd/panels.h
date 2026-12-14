@@ -22,6 +22,7 @@ struct __lcd_panel {
 };
 
 extern struct __lcd_panel *panel_array[];
+extern struct __lcd_panel testplus_lt9611_panel;
 extern struct __lcd_panel m238hvn03_panel;
 
 struct sunxi_lcd_drv {
