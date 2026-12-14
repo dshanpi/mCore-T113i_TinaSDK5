@@ -105,6 +105,22 @@ class Drive : public QWidget {
     QPixmap scene;
     QProcess player, discovery;
     QString pairing;
+    QString wireless;
+    QString wirelessState() const {
+        bool ok=false;
+        int pid=readValue("/run/t113-wireless/receiver.pid").toInt(&ok);
+        if(!ok || pid<2 || readValue(QString("/proc/%1/comm").arg(pid))!="t113-wireless") return {};
+        return readValue("/run/t113-wireless/state");
+    }
+    QString wirelessLabel() const {
+        if(wireless=="streaming")return "无线 CarPlay 画面接收中";
+        if(wireless=="wifi")return "认证通过 · 等待 Wi-Fi 接续";
+        if(wireless=="authenticated")return "手机认证通过";
+        if(wireless=="failed")return "连接未完成 · 正在诊断";
+        if(wireless=="unavailable")return "手机报告 CarPlay 暂不可用";
+        if(wireless=="disconnected")return "投屏会话已断开";
+        return "正在连接已配对的 iPhone";
+    }
     bool confirming() const {return pairing.size()==6 && pairing.at(0).isDigit();}
     QTimer refresh;
     bool preview=false, usb=false, streaming=false, fullHD=true;
@@ -144,7 +160,7 @@ class Drive : public QWidget {
         label(p,{90,670,300,78},"手机互联",44,Qt::white,Qt::AlignLeft,true);
         p.setBrush(!ip.isEmpty()?mint:QColor("#9eb2c9")); p.setPen(Qt::NoPen);
         p.drawEllipse(QPointF(330,714),6,6);
-        const QString state=pairing.isEmpty()?"未连接":"蓝牙配对模式";
+        const QString state=!wireless.isEmpty()?wirelessLabel():pairing.isEmpty()?"未连接":"蓝牙配对模式";
         label(p,{352,684,580,58},state,26,pale);
         for (int i=0;i<4;i++) {
             QRect r=card(i);
@@ -159,7 +175,7 @@ class Drive : public QWidget {
             p.drawLine(x+9,y-9,x+9,y+8); p.drawLine(x+9,y-9,x-8,y-9);
             label(p,r.adjusted(29,106,-10,-48),names[i],35,Qt::white,Qt::AlignLeft,true);
             label(p,r.adjusted(31,157,-18,-15),
-                i==0?"无线发现  ·  未认证":i==1?(usb?"USB 接收盒已接入":"通过接收盒连接"):i==2?"局域网连接  ·  v1":"暂未接入",24,pale);
+                i==0?(!wireless.isEmpty()?wirelessLabel():QString("无线发现  ·  未认证")):i==1?(usb?"USB 接收盒已接入":"通过接收盒连接"):i==2?"局域网连接  ·  v1":"暂未接入",24,pale);
         }
     }
     void dialog(QPainter &p) {
@@ -194,6 +210,8 @@ class Drive : public QWidget {
             else if(page==0) {
                 if(confirming()) {
                     lines<<"请核对 iPhone 上的蓝牙配对码"<<pairing<<"两个屏幕的数字相同才确认配对";
+                } else if(!wireless.isEmpty()) {
+                    lines<<wirelessLabel()<<"设备名称   T113i-Drive"<<"连接状态由板端接收程序实时更新";
                 } else if(pairing=="confirmed" || pairing=="auth-needed") {
                     lines<<"已确认蓝牙配对请求"<<"配件认证尚未接入"<<"尚未建立 CarPlay 会话";
                 } else if(pairing=="ready"){
@@ -214,7 +232,7 @@ class Drive : public QWidget {
         }
         QRect r=actionRect(page);
         box(p,r,27,mint);
-        label(p,r,page==0?(confirming()?"确认配对":pairing.isEmpty()?"开启蓝牙发现":"返回首页"):page>=3?"返回首页":active()?"停止连接":page==2?"连接手机":usb?"连接接收盒":"等待电脑转发",32,QColor("#0a2930"),Qt::AlignCenter,true);
+        label(p,r,page==0?(confirming()?"确认配对":!wireless.isEmpty()?"返回首页":pairing.isEmpty()?"开启蓝牙发现":"返回首页"):page>=3?"返回首页":active()?"停止连接":page==2?"连接手机":usb?"连接接收盒":"等待电脑转发",32,QColor("#0a2930"),Qt::AlignCenter,true);
     }
     void processLog() {
         logBuf+=player.readAll();
@@ -242,13 +260,14 @@ class Drive : public QWidget {
     }
     void openPage(int n) {
         stop(); status.clear(); focus=-1; page=n;
-        if(page==0 && !preview && pairing.isEmpty() && discovery.state()==QProcess::NotRunning)
+        if(page==0 && !preview && wireless.isEmpty() && pairing.isEmpty() && discovery.state()==QProcess::NotRunning)
             discovery.start("/usr/bin/t113-discover",QStringList{});
         update();
     }
     void activate(){
         if(page<0){openPage(focus<0?0:focus);return;}
         if(page==0){
+            if(!wireless.isEmpty() && !confirming()){openPage(-1);return;}
             if(confirming() && readValue("/run/t113-pair/state")==pairing) {
                 QFile marker("/run/t113-pair/ok");
                 if(marker.open(QIODevice::WriteOnly))marker.close();
@@ -360,12 +379,14 @@ public:
             }
             if(input.size()>256)input.clear();
         });
-        ip=address();usb=adapterFound();
+        ip=address();usb=adapterFound();wireless=wirelessState();
         connect(&refresh,&QTimer::timeout,this,[this]{
             if(quitRequested){qApp->quit();return;}
             if(streaming)return;
             QString minute=QDateTime::currentDateTimeUtc().toString("yyyyMMddhhmm");
             QString now=address();bool found=adapterFound();
+            QString ws=wirelessState();
+            if(ws!=wireless){wireless=ws;update();}
             QString next=readValue("/run/t113-pair/state");
             if(next!=pairing){pairing=next;if(confirming())page=0;update();}
             if(ip!=now||found!=usb||minute!=previousMinute){

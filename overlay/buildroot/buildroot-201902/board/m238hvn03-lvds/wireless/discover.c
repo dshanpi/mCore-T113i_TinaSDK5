@@ -8,6 +8,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <stdlib.h>
+#include <fcntl.h>
+#include <sys/wait.h>
 #define AGENT "org.bluez.AgentManager1"
 #define PROF "org.bluez.ProfileManager1"
 #define CP "ec884348-cd41-40a2-9727-575d50bf1fd3"
@@ -63,6 +65,58 @@ static void state(const char *s){
  FILE *f=fopen(RUN "next","w");
  if(f){fprintf(f,"%s\n",s);fclose(f);rename(RUN "next",RUN "state");}
 }
+static void trust_confirmed_device(DBusMessage *request){
+ const char *device;dbus_uint32_t pin;
+ if(!dbus_message_get_args(request,NULL,'o',&device,'u',&pin,0))return;
+ DBusMessage *m=dbus_message_new_method_call("org.bluez",device,"org.freedesktop.DBus.Properties","Set");
+ const char *iface="org.bluez.Device1",*property="Trusted";
+ DBusMessageIter i,v;dbus_bool_t yes=1;
+ dbus_message_iter_init_append(m,&i);
+ dbus_message_iter_append_basic(&i,'s',&iface);
+ dbus_message_iter_append_basic(&i,'s',&property);
+ dbus_message_iter_open_container(&i,'v',"b",&v);
+ dbus_message_iter_append_basic(&v,'b',&yes);
+ dbus_message_iter_close_container(&i,&v);
+ invoke(m);
+}
+static int accept_connection(DBusMessage *m){
+ DBusMessageIter i;
+ int fd=-1;
+ if(!dbus_message_iter_init(m,&i) || dbus_message_iter_get_arg_type(&i)!=DBUS_TYPE_OBJECT_PATH ||
+    !dbus_message_iter_next(&i) || dbus_message_iter_get_arg_type(&i)!=DBUS_TYPE_UNIX_FD)return 0;
+ dbus_message_iter_get_basic(&i,&fd);
+ if(fd<0)return 0;
+ if(access("/usr/bin/t113-wireless",X_OK) || access("/run/t113-wireless/ap.conf",R_OK)){
+    close(fd);puts("INCOMING_RECEIVER_UNAVAILABLE");fflush(stdout);return 0;
+ }
+ FILE *pf=fopen("/run/t113-wireless/receiver.pid","r");
+ int old=0;
+ if(pf){fscanf(pf,"%d",&old);fclose(pf);}
+ if(old>1 && !kill(old,0)){
+    char path[80],comm[40]={0};snprintf(path,sizeof path,"/proc/%d/comm",old);
+    pf=fopen(path,"r");if(pf){fgets(comm,sizeof comm,pf);fclose(pf);}
+    if(!strcmp(comm,"t113-wireless\n")){close(fd);puts("INCOMING_RECEIVER_BUSY");fflush(stdout);return 0;}
+ }
+ pid_t child=fork();
+ if(child==0){
+    if(dup2(fd,3)<0)_exit(126);
+    if(fd!=3)close(fd);
+    fcntl(3,F_SETFD,0);
+    int log=open("/run/t113-wireless/receiver.log",O_WRONLY|O_CREAT|O_TRUNC,0600);
+    int input=open("/dev/null",O_RDONLY);
+    if(log<0 || input<0)_exit(126);
+    dup2(input,0);dup2(log,1);dup2(log,2);
+    if(input>3)close(input);
+    if(log>3)close(log);
+    execl("/usr/bin/t113-wireless","t113-wireless","--incoming-fd","3",NULL);
+    _exit(127);
+ }
+ close(fd);
+ if(child<0)return 0;
+ pf=fopen("/run/t113-wireless/receiver.pid","w");
+ if(pf){fprintf(pf,"%ld\n",(long)child);fclose(pf);}
+ puts("INCOMING_RECEIVER_STARTED");fflush(stdout);return 1;
+}
 int main(void){
  signal(SIGTERM,quit);signal(SIGINT,quit);umask(0077);
  mkdir(RUN,0700);unlink(RUN "ok");unlink(RUN "state");
@@ -76,7 +130,14 @@ int main(void){
  puts("DISCOVERY_READY");fflush(stdout);state("ready");
  DBusMessage *pending=NULL;
  time_t end=time(NULL)+300,deadline=0;
- while(!stop && time(NULL)<end && dbus_connection_read_write(bus,100)){
+ int discoverable=1;
+ while(!stop && dbus_connection_read_write(bus,100)){
+    if(discoverable && time(NULL)>=end && !pending){
+        system("bluetoothctl discoverable off; bluetoothctl pairable off");
+        discoverable=0;
+        if(!access(RUN "state",F_OK))state("paired-only");
+    }
+    while(waitpid(-1,NULL,WNOHANG)>0){}
     DBusMessage *m;
     while((m=dbus_connection_pop_message(bus))){
         if(dbus_message_get_type(m)!=DBUS_MESSAGE_TYPE_METHOD_CALL){dbus_message_unref(m);continue;}
@@ -84,7 +145,7 @@ int main(void){
             const char *device;dbus_uint32_t pin;
             if(dbus_message_get_args(m,NULL,'o',&device,'u',&pin,0)){
                 char code[16];snprintf(code,sizeof code,"%06u",pin);
-                pending=m;deadline=time(NULL)+24;unlink(RUN "ok");state(code);continue;
+                pending=m;deadline=time(NULL)+120;unlink(RUN "ok");state(code);continue;
             }
         }
         if(dbus_message_is_method_call(m,"org.bluez.Agent1","Cancel")){
@@ -92,12 +153,16 @@ int main(void){
             state("ready");answer(m,1);continue;
         }
         if(dbus_message_is_method_call(m,"org.bluez.Profile1","NewConnection")){
-            state("auth-needed");puts("RFCOMM requested, authentication backend required");fflush(stdout);
+            int ok=accept_connection(m);
+            if(ok)state("connected");
+            answer(m,ok);continue;
         }
         answer(m,dbus_message_has_member(m,"Release")||dbus_message_has_member(m,"RequestDisconnection"));
     }
     if(pending && (time(NULL)>=deadline || !access(RUN "ok",F_OK))){
-        int ok=time(NULL)<deadline;unlink(RUN "ok");answer(pending,ok);pending=NULL;
+        int ok=time(NULL)<deadline;unlink(RUN "ok");
+        if(ok)trust_confirmed_device(pending);
+        answer(pending,ok);pending=NULL;
         state(ok?"confirmed":"ready");
     }
  }

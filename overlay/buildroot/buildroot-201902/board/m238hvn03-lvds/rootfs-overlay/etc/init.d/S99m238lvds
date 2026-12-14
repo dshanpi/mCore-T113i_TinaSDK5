@@ -15,7 +15,7 @@ case "$1" in
         export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0
         unset QT_QPA_FB_HIDECURSOR
         export XDG_RUNTIME_DIR="$run"
-        /usr/bin/m238-drive </dev/null >"$run/drive.log" 2>&1 &
+        nohup /usr/bin/m238-drive </dev/null >"$run/drive.log" 2>&1 &
         echo "$!" > "$run/pid"
         sleep 2
         if ! running || [ ! -p "$run/keys" ]; then

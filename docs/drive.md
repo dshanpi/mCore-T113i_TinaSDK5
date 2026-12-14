@@ -1,5 +1,7 @@
 # Dshan Drive R9 使用说明
 
+> 本文保留旧 LVDS/迁移阶段记录。当前 TEST PLUS HDMI、真实无线 CarPlay 和功放音频状态以 [系统 README](../README.md) 与 [无线文档](wireless.md) 为准。
+
 适配 2026-12-07 底板、T113-i 核心板、512 MiB SPI NAND、M238HVN03.3 双路 LVDS 和实测的外置背光板。镜像用全志 Dragon 从已点亮的 R6 重新封装，启动包、内核、设备树和分区表均沿用 R6。只替换 UBIFS 和对应校验项，设备树里的 firmware-id 仍显示 R6。请以界面右上角的「系统信息」和 /usr/bin/m238-drive 判断 R9 版本。
 
 ## 1080p30 与 720p30

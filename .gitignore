@@ -1,0 +1,26 @@
+# Product identities and runtime pairing material stay outside source backups.
+*.pk8
+*.p7b
+*.der
+*.pem
+*.key
+*.p12
+*.pfx
+**/t113-mfi/
+**/t113-pairing/
+**/t113-pair/
+**/var/lib/bluetooth/
+**/ap.conf
+**/hostapd.conf
+.env
+.env.*
+# Private captures, deployed-device backups and generated build artifacts.
+/output/
+/backups/
+/private/
+/tmp/
+*.apk
+*.img
+*.log
+__pycache__/
+*.pyc

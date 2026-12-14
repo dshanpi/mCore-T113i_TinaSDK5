@@ -1,0 +1,9 @@
+# Keep Linux SDK exports byte-identical to staged text, even on Windows.
+* text=auto eol=lf
+*.png binary
+*.bmp binary
+*.ttf binary
+*.gz binary
+*.zip binary
+# Historical patches are byte-preserved inputs to verify_patches.sh.
+*.patch -text

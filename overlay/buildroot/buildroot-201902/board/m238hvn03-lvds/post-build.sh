@@ -23,3 +23,9 @@ done
 sys="$HOST_DIR/arm-buildroot-linux-gnueabi/sysroot/usr"
 "$HOST_DIR/bin/arm-linux-gnueabi-gcc" -Os -Wall -Werror -s "$here/wireless/discover.c" \
     -I"$sys/include/dbus-1.0" -I"$sys/lib/dbus-1.0/include" -ldbus-1 -o "$target/usr/bin/t113-discover"
+
+# Optional, separately built pinned AllPlay receiver. No product identities are
+# installed by this hook. Without this variable the base GUI build is unchanged.
+if [ -n "${T113_WIRELESS_BUILD:-}" ]; then
+    sh "$here/wireless/install.sh" "$T113_WIRELESS_BUILD" "$target"
+fi
