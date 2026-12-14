@@ -1,0 +1,30 @@
+#!/bin/sh
+# No identities, pairing contents or network passwords are printed here.
+case "${1:-status}" in
+    status)
+        cat /etc/t113-test-release 2>/dev/null
+        uname -r
+        cat /proc/asound/cards
+        cat /proc/asound/card0/pcm0p/sub0/status
+        /usr/bin/lt9611ctl status
+        /usr/bin/t113-hotspot status
+        if [ -r /etc/t113-mfi/identity.pk8 ] && [ -r /etc/t113-mfi/certificate.p7b ]; then
+            echo "Product identity files: present (authentication not implied)"
+        else
+            echo "Product identity files: not provisioned"
+        fi
+        if [ -r /run/t113-wireless/state ]; then cat /run/t113-wireless/state; fi
+        grep 'Audio decoded=' /run/t113-wireless/receiver.log 2>/dev/null | tail -3
+        ;;
+    bars) /usr/bin/m238-lvds-test bars ;;
+    normal) /usr/bin/m238-lvds-test normal ;;
+    audio)
+        # Never compete with the live CarPlay audio stream.
+        if grep -q '^state: RUNNING' /proc/asound/card0/pcm0p/sub0/status; then
+            echo "Audio is playing. Pause music before the local channel test." >&2
+            exit 1
+        fi
+        /etc/init.d/S47testplus-audio start || exit 1
+        aplay -D hw:0,0 /usr/share/t113-test/channels.wav ;;
+    *) echo "Usage: t113-test status|bars|normal|audio"; exit 2 ;;
+esac

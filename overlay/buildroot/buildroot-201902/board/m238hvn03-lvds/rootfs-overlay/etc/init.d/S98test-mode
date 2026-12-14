@@ -1,0 +1,14 @@
+#!/bin/sh
+# Dedicated test firmware opts in with /etc/t113-test-mode.
+[ -e /etc/t113-test-mode ] || exit 0
+case "$1" in
+    start)
+        umask 077
+        mkdir -p /run/t113-test
+        /usr/bin/m238-adb > /run/t113-test/adb.log 2>&1 || echo "Test ADB failed; see /run/t113-test/adb.log"
+        /usr/bin/t113-hotspot start > /run/t113-test/hotspot.log 2>&1 || echo "Test hotspot failed; see /run/t113-test/hotspot.log"
+        echo "TEST PLUS diagnostics: t113-test status"
+        ;;
+    stop) ;;
+    *) echo "Usage: $0 start|stop"; exit 2 ;;
+esac

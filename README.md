@@ -110,3 +110,7 @@ sh "$app/wireless/install.sh" "$work/out" "$TARGET_DIR"
 提交前执行 `python3 scripts/audit_public.py` 审核 Git 暂存区，再执行 `git diff --cached --check`。脚本检查敏感文件名、PEM 身份块和常见令牌标记；仍需人工检查差异。`.gitignore` 同时排除身份文件、运行日志与本地备份目录。
 
 产品身份仅本地独立保管：板端 `/etc/t113-mfi` 目录 0700、文件 0600。`/etc/t113-pairing`、BlueZ 配对数据库和热点配置也不进入 Git、源码归档或公开镜像。恢复公开源码及运行程序备份后，设备身份须在本地独立恢复；不要公开导出正在运行的整机文件系统。
+
+## 专用测试固件
+
+已制作不含产品身份的 [R5 测试镜像](docs/test-firmware-r5.md)，默认启用 HDMI 界面、功放音频、测试热点和 ADB；新增 `t113-test` 检查入口。镜像格式、组件及敏感材料排除校验通过，整机冷启动仍待重新烧录验收。

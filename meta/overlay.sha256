@@ -14,11 +14,13 @@ b4888697fec3a7fc8062191e351c67d6bf0daf48751776ebf0de5f94ebffd0b7  ./buildroot/bu
 85cbc3add0d8f2bef6e781f745e1e274ea58379dc5594e92f4e54815079206cb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev
 65debe9f8361244e44183280c7dd99ec0d22f916aec283489457e23cc35db525  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S32lt9611
 b92c1b54796a6fa253432b0afeb1aaba0627861246545b9d88d8d570aa1daf54  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S47testplus-audio
+7ed08f185b1a0e17b50b98a29253280feb5c5f772b19d4e25898ed12f7c18dd0  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S98test-mode
 24b224ec7b6515df6e23aa91492a25bee209274c190769bbe75740480fb314fb  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds
 961908afb2acb383d05c667fe1c9b7d1ea823138ff3a80c939ac11e071c9192f  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb
 11d5bb6c25d3ba92a26eecad53498cdbb5376ecabba4c0a506fb66424440893b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control
 8f2aa976e9e99ef57af377e09103b9688c1726c99b8ab2955668b70bbec0c780  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test
 43cb18e01b18afc92e0b7c34ab7df4377ce80679541c050dc66b0ccfd78bad55  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/t113-hotspot
+88d5b404947673f2ff2bf3ee18cc612c3d5b9571a475da1af448b59a92860dfa  ./buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/t113-test
 ebdc14e3415931c5162f4c0708bc6f83e67ad1a4374a8a36a89d3774b20ced3a  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/adapt-allplay.py
 9baa0a0f9329ba0d5b05544cc7a0984672899a36556d86a4cf86d5c7e2a7067a  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/audio-output.h
 eb11c0d7749662bba955c3fb2a9a1abcb1f7bd5b45e3b57f20916fdebac3847e  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/build.sh

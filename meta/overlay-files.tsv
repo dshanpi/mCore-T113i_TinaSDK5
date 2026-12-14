@@ -14,11 +14,13 @@ buildroot/buildroot-201902/board/m238hvn03-lvds/projection.cpp	13439	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S25cedar_dev	574	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S32lt9611	369	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S47testplus-audio	775	755
+buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S98test-mode	553	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/etc/init.d/S99m238lvds	1265	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-adb	1212	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-control	510	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/m238-lvds-test	919	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/t113-hotspot	1918	755
+buildroot/buildroot-201902/board/m238hvn03-lvds/rootfs-overlay/usr/bin/t113-test	1304	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/adapt-allplay.py	1688	755
 buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/audio-output.h	7202	644
 buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/build.sh	2886	755
