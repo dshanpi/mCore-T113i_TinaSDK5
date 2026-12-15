@@ -2,7 +2,9 @@
 
 本教程将 R6-DEMO 整机镜像写入 TEST PLUS V1.1 的 **W25N02KV 256 MiB SPI NAND**。开始前完成 [接线](wiring.md)，准备电脑、下载 USB 线、对应板端电源和 [LYNX Imager](https://github.com/dshanpi/lynx-imager/releases)。建议全程连接 3.3 V 调试串口。
 
-## 1. 下载并校验镜像
+## 1. 准备电脑工具并校验镜像
+
+从 [LYNX Imager Releases](https://github.com/dshanpi/lynx-imager/releases) 选择电脑操作系统对应的安装包，并按该版本说明安装。启动 LYNX 后再接入底板下载口；程序能够打开不代表 USB 下载驱动已经可用，下面必须实际看到 FEL 设备后才能继续。本教程不预设你电脑的 COM 号、USB 端口号或旧工位的设备绑定。
 
 从 [R6 下载页](downloads.md) 进入同版本 Release，下载 `T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img` 和 `SHA256SUMS`。用于烧录的是 `.img`，SDK 的 `.tar.gz` 不能作为镜像写入。
 
@@ -39,7 +41,10 @@ sha256sum T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img
    ```
 
 3. 当前系统不能启动时，按住 **FEL1**，短按并松开 **AP_RST1**，再松开 FEL1。
-4. 在 LYNX Imager 确认已发现目标板。连接多块设备时核对具体目标，避免写入另一块板。
+4. 在 LYNX Imager 确认已发现 **FEL 下载设备**。若没有发现，先检查 USB3 是否使用数据线、FEL 按键顺序和工具对应版本的 USB 驱动说明；停在这里，不进入写入。串口 COM 在线不等于 FEL 在线。
+5. 连接多块设备时，用插拔这块板的下载线确认具体 USB 目标，再绑定当前板与镜像。不要沿用教程作者工位的串口号或 USB 端口号。
+
+本页尚未提供 LYNX 各操作系统的逐屏安装及驱动故障教程；若系统不能识别 FEL，需要先按 LYNX 当前版本说明解决。此缺口记录在 [流程核验](walkthrough-audit.md)，不把“安装了工具”视为下载链路已完成。
 
 ## 3. 写入与启动
 
@@ -54,7 +59,7 @@ sha256sum T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img
    lt9611ctl status
    ```
 
-版本文件应包含 `R6-DEMO` 和构建源码 `9cb64b6`。正常开机进入 Qt 的 CarPlay 连接页，后台准备 5 GHz 热点和蓝牙发现。公开镜像未配置设备身份时，不能据此完成真实手机认证；下一步见 [使用教程](use.md)。
+版本文件应包含 `R6-DEMO` 和构建源码 `9cb64b6`。正常开机进入 Qt 的 CarPlay 连接页，后台准备 5 GHz 热点和蓝牙发现。公开镜像未配置设备身份时，不能据此完成真实手机认证。**写入完成、版本匹配后，下一步是 [启动与功能检查](quickstart.md)**，先检查显示、无线和本地音频。
 
 本版已经验证 FEL / SPI NAND 写入，未验证 PhoenixCard TF 启动卡模式。不要使用 TF 裸写流程替代本教程。
 

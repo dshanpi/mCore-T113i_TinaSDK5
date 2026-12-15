@@ -17,13 +17,15 @@ export const routes = [
   {"source":"docs/scenarios/hmi.md","slug":"scenarios/hmi","scope":"scenarios","title":"工业 HMI 与 LVDS 显示","navTitle":"工业 HMI","group":"应用场景"},
   {"source":"docs/scenarios/eink.md","slug":"scenarios/eink","scope":"scenarios","title":"墨水屏信息看板","navTitle":"墨水屏信息看板","group":"应用场景"},
   {"source":"docs/systems/index.md","slug":"systems","scope":"systems","title":"系统手册","navTitle":"全部系统","group":"目录","catalog":true,"aliases":["docs/CATALOG.md"]},
-  {"source":"docs/systems/hdmi-carplay/index.md","slug":"systems/hdmi-carplay","scope":"hdmi","title":"HDMI CarPlay 系统","navTitle":"系统介绍","group":"入门"},
-  {"source":"docs/systems/hdmi-carplay/wiring.md","slug":"systems/hdmi-carplay/wiring","scope":"hdmi","title":"HDMI CarPlay：硬件接线","navTitle":"硬件接线","group":"入门"},
-  {"source":"docs/systems/hdmi-carplay/install.md","slug":"systems/hdmi-carplay/install","scope":"hdmi","title":"HDMI CarPlay：烧录与首次启动","navTitle":"烧录与首次启动","group":"入门","aliases":["docs/INSTALL.md"]},
-  {"source":"docs/systems/hdmi-carplay/use.md","slug":"systems/hdmi-carplay/use","scope":"hdmi","title":"HDMI CarPlay：连接与使用","navTitle":"连接与使用","group":"入门"},
-  {"source":"docs/systems/hdmi-carplay/development.md","slug":"systems/hdmi-carplay/development","scope":"hdmi","title":"HDMI CarPlay：SDK 开发","navTitle":"SDK 开发","group":"开发与版本","aliases":["docs/DEVELOPMENT.md"]},
-  {"source":"docs/systems/hdmi-carplay/downloads.md","slug":"systems/hdmi-carplay/downloads","scope":"hdmi","title":"HDMI CarPlay：镜像与配套 SDK","navTitle":"镜像与配套 SDK","group":"开发与版本"},
-  {"source":"docs/demo-r6.md","slug":"systems/hdmi-carplay/validation","scope":"hdmi","title":"HDMI CarPlay：R6 验证记录","navTitle":"R6 验证记录","group":"开发与版本"},
+  {"source":"docs/systems/hdmi-carplay/index.md","slug":"systems/hdmi-carplay","scope":"hdmi","title":"HDMI CarPlay 系统","navTitle":"系统介绍与阅读路线","group":"开始之前"},
+  {"source":"docs/systems/hdmi-carplay/wiring.md","slug":"systems/hdmi-carplay/wiring","scope":"hdmi","title":"HDMI CarPlay：硬件接线","navTitle":"1. 接口与接线","group":"快速启动使用"},
+  {"source":"docs/systems/hdmi-carplay/downloads.md","slug":"systems/hdmi-carplay/downloads","scope":"hdmi","title":"HDMI CarPlay：镜像与配套 SDK","navTitle":"2. 下载镜像与资料","group":"快速启动使用"},
+  {"source":"docs/systems/hdmi-carplay/install.md","slug":"systems/hdmi-carplay/install","scope":"hdmi","title":"HDMI CarPlay：烧录与首次启动","navTitle":"3. 烧录系统","group":"快速启动使用","aliases":["docs/INSTALL.md"]},
+  {"source":"docs/systems/hdmi-carplay/quickstart.md","slug":"systems/hdmi-carplay/quickstart","scope":"hdmi","title":"HDMI CarPlay：启动与功能检查","navTitle":"4. 启动与功能检查","group":"快速启动使用"},
+  {"source":"docs/systems/hdmi-carplay/use.md","slug":"systems/hdmi-carplay/use","scope":"hdmi","title":"HDMI CarPlay：连接与使用","navTitle":"iPhone 连接（已有身份）","group":"CarPlay 使用"},
+  {"source":"docs/systems/hdmi-carplay/development.md","slug":"systems/hdmi-carplay/development","scope":"hdmi","title":"HDMI CarPlay：SDK 开发","navTitle":"准备 SDK 与编译差异源码","group":"Tina5 SDK 开发","aliases":["docs/DEVELOPMENT.md"]},
+  {"source":"docs/demo-r6.md","slug":"systems/hdmi-carplay/validation","scope":"hdmi","title":"HDMI CarPlay：R6 验证记录","navTitle":"R6 实板验证记录","group":"版本与验证"},
+  {"source":"docs/systems/hdmi-carplay/walkthrough-audit.md","slug":"systems/hdmi-carplay/walkthrough-audit","scope":"hdmi","title":"HDMI CarPlay：教程流程核验","navTitle":"教程已核验与待补项","group":"版本与验证"},
   {"source":"docs/wireless.md","slug":"systems/hdmi-carplay/technical/wireless","scope":"hdmi","title":"HDMI CarPlay：无线与音频开发记录","navTitle":"无线与音频","group":"技术与历史记录"},
   {"source":"README.md","slug":"systems/hdmi-carplay/technical/project","scope":"hdmi","title":"HDMI CarPlay：完整工程记录","navTitle":"完整工程记录","group":"技术与历史记录"},
   {"source":"docs/delivery-r5.md","slug":"systems/hdmi-carplay/history/delivery-r5","scope":"hdmi","title":"HDMI CarPlay：R5 交付记录","navTitle":"R5 交付记录","group":"技术与历史记录"},
@@ -122,6 +124,23 @@ export const contexts = {
   }
 };
 export const hrefFor = slug => base + '/' + (slug === 'index' ? '' : slug + '/');
+// Explicit learning order: pagination must never enter another system or history.
+export const learningPaths = [
+  ['systems/hdmi-carplay', 'systems/hdmi-carplay/wiring', 'systems/hdmi-carplay/downloads',
+    'systems/hdmi-carplay/install', 'systems/hdmi-carplay/quickstart', 'systems/hdmi-carplay/use',
+    'systems/hdmi-carplay/development'],
+  ['systems/lvds', 'systems/lvds/downloads', 'systems/lvds/wiring', 'systems/lvds/development'],
+];
+export function adjacentPages(slug) {
+  const sequence = learningPaths.find(path => path.includes(slug));
+  if (!sequence) return { prev: false, next: false };
+  const index = sequence.indexOf(slug);
+  const link = target => {
+    const page = routes.find(route => route.slug === target);
+    return page ? { label: page.navTitle, link: hrefFor(page.slug) } : false;
+  };
+  return { prev: link(sequence[index - 1]), next: link(sequence[index + 1]) };
+}
 export const routeForPath = pathname => {
   const slug = decodeURI(pathname).replace(new RegExp('^' + base + '/?'), '').replace(/\/$/, '') || 'index';
   return routes.find(route => route.slug === slug);

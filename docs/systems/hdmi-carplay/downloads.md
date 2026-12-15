@@ -8,16 +8,16 @@
 
 | 文件 | 用途 |
 |---|---|
-| `T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img` | 直接烧录的整机镜像 |
-| `T113i_HDMI_R6_DEMO_sdk-diff.tar.gz` | 该镜像对应的差异源码、配套说明与基线检查工具 |
-| `README.md` | 本版使用、开发和限制说明 |
-| `release.json` | 镜像、SDK、固定源码及基础组件的对应关系 |
-| `SHA256SUMS` | 附件校验值 |
-| `verify_release.py` | 下载文件完整性检查工具 |
-| `image-verification.json` | 镜像和组件检查记录 |
-| `hardware-verification.json` | 本镜像的实板验证范围 |
-| `public-package-audit.json` | 公开包审查范围与结果 |
-| `r6-boot-ui.png` | R6 实板 framebuffer 连接页截图 |
+| [T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img) | 直接烧录的整机镜像 |
+| [T113i_HDMI_R6_DEMO_sdk-diff.tar.gz](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/T113i_HDMI_R6_DEMO_sdk-diff.tar.gz) | 该镜像对应的差异源码、配套说明与基线检查工具 |
+| [README.md](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/README.md) | 本版使用、开发和限制说明 |
+| [release.json](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/release.json) | 镜像、SDK、固定源码及基础组件的对应关系 |
+| [SHA256SUMS](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/SHA256SUMS) | 附件校验值 |
+| [verify_release.py](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/verify_release.py) | 下载文件完整性检查工具 |
+| [image-verification.json](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/image-verification.json) | 镜像和组件检查记录 |
+| [hardware-verification.json](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/hardware-verification.json) | 本镜像的实板验证范围 |
+| [public-package-audit.json](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/public-package-audit.json) | 公开包审查范围与结果 |
+| [r6-boot-ui.png](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/hdmi-r6-demo-20261214/r6-boot-ui.png) | R6 实板 framebuffer 连接页截图 |
 
 仅烧录时下载 `.img` 和校验文件；继续开发时再下载差异包，并从 [Tina5 SDK 资料页](https://forums.100ask.net/t/topic/7393) 取得基础 SDK。GitHub 自动附带的 Source code 压缩包不代替表中的差异化 SDK。
 
@@ -42,18 +42,26 @@ SDK 差异包 SHA-256：
 47d22bddd3a599917b9f2b1a614af02189ba469feeb717cab95a0d34da81bfe4
 ```
 
-Windows PowerShell 单文件核对：
+在保存下载文件的目录打开 Windows PowerShell，单文件核对：
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img
 Get-FileHash -Algorithm SHA256 .\T113i_HDMI_R6_DEMO_sdk-diff.tar.gz
 ```
 
-完整下载表中 10 个附件后，可在下载目录执行：
+完整下载表中 **10 个附件**后，将它们单独放进一个目录，不混入浏览器生成的重复文件或笔记。电脑安装 Python 3，在该目录执行。Windows PowerShell（已安装 Python Launcher）：
+
+```powershell
+py -3 verify_release.py
+```
+
+Linux 终端：
 
 ```sh
-python verify_release.py
+python3 verify_release.py
 ```
+
+应看到 10 项 `PASS`，程序退出码为 0。只下载镜像和校验文件时，用前面的单文件校验；不要运行要求整套附件齐全的检查器。
 
 ## 下载前了解本版边界
 

@@ -7,19 +7,20 @@
 | 组成 | 资料 |
 |---|---|
 | 计算核心 | [mCore-T113i 核心板](../hardware/mcore-t113i.md) |
-| 显示底板 | [M238 专用 LVDS 底板](../hardware/lvds-board.md) |
-| 屏幕 | [M238HVN03 23.8 寸屏幕](../hardware/m238hvn03.md) |
+| 显示底板 | [2026-12-07 版旧 LVDS 底板](../hardware/lvds-board.md)，历史目标为 512 MiB SPI NAND |
+| 屏幕 | [AUO M238HVN03.3 23.8 寸屏幕](../hardware/m238hvn03.md)，实测使用外置背光驱动 |
 | 显示软件 | [M238 LVDS 系统手册](../systems/lvds/index.md) |
 
 这个组合与 TEST PLUS＋LT9611 的 HDMI 组合不同，设备树、引脚和存储配置要按 LVDS 手册核对，不能使用 HDMI R6 镜像代替。
 
-## 先完成显示基础
+## 按当前设备状态开始
 
-1. [检查 LVDS 数据线、逻辑电源和背光接线](../systems/lvds/wiring.md)。
-2. [查看历史版本和对应源码](../systems/lvds/downloads.md)。
-3. [从设备树、屏参和显示驱动继续开发](../systems/lvds/development.md)。
+| 你的现状 | 可以执行的下一步 | 本阶段的终点 |
+|---|---|---|
+| 已有能启动的匹配旧 LVDS 系统 | [核对接线，并在板端检查色条与界面](../systems/lvds/wiring.md) | 确认已有系统的显示状态，再进入 Qt／业务开发 |
+| 只有底板与屏幕，没有匹配系统 | [取得固定历史源码与基础 SDK 资料](../systems/lvds/downloads.md)，再按 [开发教程](../systems/lvds/development.md) 研究屏参与驱动 | 取得开发材料；当前不能直接下载镜像完成首次点亮 |
 
-当前入口提供历史工程资料，没有在此发布新的成套 LVDS 镜像与 SDK 下载。不要把历史分支源码包当作可直接烧录的镜像。
+当前没有新的成套 LVDS 镜像与 SDK 下载；历史分支源码包不能直接烧录。从历史分支完整重建并重新烧录也尚未验证。已有来源明确的旧镜像时，先核对 [历史镜像使用条件](../systems/lvds/downloads.md#历史镜像记录代表什么)。
 
 ## 做成 HMI 还需要什么
 
@@ -31,4 +32,4 @@
 | 上电与掉电恢复 | 按产品供电环境验证启动、恢复和数据持久化 |
 | 稳定性与工业条件 | 需要针对温度、供电、EMC 和长时间运行单独验证 |
 
-本页给出显示基础到 HMI 的开发路径；尚未交付经过上述验收的完整工业 HMI 系统。
+本页给出显示基础到 HMI 的开发路径；尚未交付经过上述验收的完整工业 HMI 系统。版本事实与后续教程集中在 [LVDS 系统手册](../systems/lvds/index.md)。

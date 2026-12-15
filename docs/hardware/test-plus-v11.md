@@ -7,29 +7,42 @@
 | 部分 | 当前记录 |
 |---|---|
 | 显示 | J9 MIPI DSI，连接 LT9611 模块的 J2 / Port A |
-| 下载 | USB3 为 USB0 Device 下载口；FEL1 与 AP_RST1 用于进入 FEL |
-| USB 外设 | USB1 Host，可用于本地界面的键盘和鼠标 |
+| 供电 | DC1 标称 12 V 直流输入，SW3 为电源开关 |
+| 下载 | USB3 Type-C 为 USB0 Device 下载口；FEL1 与 AP_RST1 用于进入 FEL |
+| USB 外设 | USB1 Type-A Host，可用于本地界面的键盘和鼠标 |
 | 无线 | AIC8800D80，SDIO Wi-Fi 与 UART 蓝牙 |
 | 以太网 | RTL8211F PHY，RGMII |
 | 音频 | U1/U16 两路 AW8010 功放，J4/J5 扬声器输出 |
 | 扩展 | UART2、UART3、SPI1、TF / SDC0、LED2/5/6/7 |
 
-供电额定范围、尺寸和功放额定功率尚未在本仓库中核验。使用与该底板匹配的电源，并按对应硬件修订的原理图核对连接器方向。
+## DC1 供电
+
+[TEST PLUS V1.1 原理图第 3 页](../public/hardware/test-plus-v11.pdf#page=3)给出的输入为 **DC1，标称 12 V 直流**，插座型号为 `DC-044A-A200`。图中 DC1 **1 脚接 `VIN_12V` 正极，2、3 脚接 GND**；经 SW3 接入 `VDD_12V`，再降压产生板上 5 V 和 3.3 V。
+
+使用与 DC1 插座和上述极性匹配的电源。此处确认的是原理图标称输入，不是宽压范围或电源电流额定值；插头尺寸、电流余量和功放额定功率仍需按实际配件规格核对。USB3 的 `VBUS` 与 DC1 的 `VIN_12V` 是不同网络，不能把下载 USB 线当作本组合的 12 V 主电源。
 
 ## J9 显示接口
 
-| 信号 | T113i 引脚 | 用途 |
-|---|---|---|
-| DSI D0 P / N | PD0 / PD1 | 第 0 数据对 |
-| DSI D1 P / N | PD2 / PD3 | 第 1 数据对 |
-| DSI CLK P / N | PD4 / PD5 | 时钟对 |
-| DSI D2 P / N | PD6 / PD7 | 第 2 数据对 |
-| DSI D3 P / N | PD8 / PD9 | 第 3 数据对 |
-| TWI2 SCL / SDA | PD20 / PD21 | LT9611 控制，100 kHz，地址 `0x3b` |
-| LT9611 RESET | PE17，J9.29 | 低有效复位 |
-| LT9611 INT | PB10 | 中断连接；当前初始化不依赖该中断 |
+J9 为 **30 芯、0.5 mm 间距 FPC 连接器**，原理图另标 31、32 为接地固定脚。以下按[底板原理图第 6 页](../public/hardware/test-plus-v11.pdf#page=6)列全连接器编号；底板 J9 与 LT9611 J2 的同号脚信号对应。
 
-除 J9.29 外，上表给出的是 SoC 信号映射，不是完整 J9 针脚排列。连接模块时继续阅读 [LT9611 模块资料](lt9611.md) 和 [HDMI 接线教程](../systems/hdmi-carplay/wiring.md)。
+| J9 脚号 | 信号 | T113i 引脚或用途 |
+|---|---|---|
+| 1、4、7、10、13、16、22、30 | GND | 信号地 |
+| 2 / 3 | DSI CLK N / P | PD5 / PD4 |
+| 5 / 6 | DSI D0 N / P | PD1 / PD0 |
+| 8 / 9 | DSI D1 N / P | PD3 / PD2 |
+| 11 / 12 | DSI D2 N / P | PD7 / PD6 |
+| 14 / 15 | DSI D3 N / P | PD9 / PD8 |
+| 17 | LCD_RESET | LT9611 模块未使用此脚复位 |
+| 18 | LCD_PWM | 本 HDMI 系统未使用 |
+| 19、20、21 | VCC_5V | 向模块提供 5 V |
+| 23、24、25 | VCC_3V3 | 向模块提供 3.3 V |
+| 26 / 27 | RPI_SCL / RPI_SDA | PD20 / PD21，TWI2，100 kHz，LT9611 地址 `0x3b` |
+| 28 | CTP_INT | PB10，接模块中断；当前初始化不依赖该中断 |
+| 29 | CTP_RST | PE17，接模块 LT9611 低有效复位 |
+| 31、32 | GND | 连接器固定脚，不是排线的第 31、32 芯 |
+
+**LT9611 使用 J9.29 的 CTP_RST，不是 J9.17 的 LCD_RESET。** 模块内通过电平转换将该信号接到桥片 `HDMI_RSTN`。接线前断电，核对两端 1 脚和导通关系；原理图未确定成品排线的同面或异面接触形式，不据此猜测排线方向。继续阅读 [LT9611 模块资料](lt9611.md) 和 [HDMI 接线教程](../systems/hdmi-carplay/wiring.md)。
 
 **PD22 的用途按底板区分。** 旧 LVDS 底板使用 PD22 / PWM7 控制背光；当前 TEST PLUS HDMI 设备树设置 `lcd_pwm_used=0`，并禁用 PWM7，因此没有使用这个脚控制 HDMI 屏幕背光。当前软件配置不能代替新底板的物理走线确认，也不能据此把 PD22 当作任意外设的空闲脚。
 
@@ -37,17 +50,25 @@
 
 | 接口 | 引脚或连接位置 | 使用说明 |
 |---|---|---|
-| UART0 | PB8 TX / PB9 RX | Linux `ttyS0`，115200 8N1，3.3 V 逻辑电平 |
+| UART0 | USB3 的 A8 / SBU1 为 TX，B8 / SBU2 为 RX；SoC 为 PB8 / PB9 | Linux `ttyS0`，115200 8N1，3.3 V 逻辑电平 |
 | UART2 | PB0 TX / PB1 RX | 当前系统已枚举，外接设备未验收 |
 | UART3 | PB6 TX / PB7 RX | 当前系统已枚举，外接设备未验收 |
 | SPI1 | PD10 CS / PD11 CLK / PD12 MOSI / PD13 MISO | `spidev1.0`，外接设备未验收 |
 | TF / SDC0 | PF0 D1、PF1 D0、PF2 CLK、PF3 CMD、PF4 D3、PF5 D2 | 当前 HDMI 镜像的启动与读写未验收 |
 | TF 检卡 | PF6 | 卡检测 |
 | LED2/5/6/7 | PD15～PD18 | 低有效 |
-| USB Device | USB0，底板 USB3 下载口 | FEL 烧录；R6 默认关闭 ADB，维护模式有已知断连问题 |
-| USB Host | USB1 | 本地界面键鼠输入；实体鼠标尚未映射到 CarPlay 手机画布 |
+| USB Device | USB0，底板 USB3 Type-C 下载口 | FEL 烧录；R6 默认关闭 ADB，维护模式有已知断连问题 |
+| USB Host | USB1 Type-A | 本地界面键鼠输入；实体鼠标尚未映射到 CarPlay 手机画布 |
 
-串口连接 GND、板 TX→串口模块 RX、板 RX←串口模块 TX。使用 3.3 V 逻辑电平，模块电源针留空。需要确认彻底断电时，也要核对串口与 USB 是否存在反向供电路径。
+[原理图第 4 页](../public/hardware/test-plus-v11.pdf#page=4)把 UART0 引到 **USB3 Type-C 的 SBU 引脚**，没有画出独立的三针 UART0 插座或板载 USB 转串口芯片。普通 USB 数据线只用于 USB0 下载，不会自动产生 UART0 串口；调试需要能正确引出 SBU1、SBU2、GND 的匹配转接板或线缆，再连接 3.3 V USB 串口模块。
+
+| USB3 板端连接 | 接 USB 串口模块 |
+|---|---|
+| A8 / SBU1 / UART0_TX | RX |
+| B8 / SBU2 / UART0_RX | TX |
+| GND（A1/B12、B1/A12） | GND |
+
+按转接件实际引出的网络核对 TX、RX，不以插头朝向猜测。串口模块的电源针留空；需要同时烧录和读串口时，转接件还需保持 USB0 D+/D− 下载通道。需要确认彻底断电时，也要核对串口与 USB 是否存在反向供电路径。
 
 进入 FEL 的按键顺序是：按住 FEL1，短按并松开 AP_RST1，再松开 FEL1。完整下载和烧录步骤见 [HDMI 系统](../systems/hdmi-carplay/index.md)。
 
@@ -78,4 +99,4 @@
 
 应用场景：[CarPlay 车载娱乐](../scenarios/carplay.md)。对应教程：[HDMI / CarPlay 系统](../systems/hdmi-carplay/index.md)；技术记录：[无线与音频](../wireless.md)。
 
-引脚来源为 [原接口记录（固定提交）](https://github.com/dshanpi/mCore-T113i_TinaSDK5/blob/6816349b0a69adc2f2e78a38390aa7e1c594f41a/docs/INTERFACES.md) 和 [当前板级设备树](../../overlay/device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/board.dts)。
+硬件来源为 [TEST PLUS V1.1 原理图](../public/hardware/test-plus-v11.pdf)（2026-08-01，7 页）：第 2 页扬声器、第 3 页电源、第 4 页 USB/串口/按键、第 5 页核心板连接、第 6 页 J9、第 7 页以太网。SoC 映射另对照 [原接口记录（固定提交）](https://github.com/dshanpi/mCore-T113i_TinaSDK5/blob/6816349b0a69adc2f2e78a38390aa7e1c594f41a/docs/INTERFACES.md) 和 [当前板级设备树](../../overlay/device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/board.dts)。

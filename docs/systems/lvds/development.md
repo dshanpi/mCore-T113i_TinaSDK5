@@ -2,6 +2,8 @@
 
 本教程使用旧底板的 `feature/m238-drive-r9-lvds` 历史分支，目标为 M238HVN03.3 双路 LVDS、512 MiB SPI NAND 和 DEBUG1 / UART3。它保留了显示与 Qt 应用开发基础，不是已交付的完整工业 HMI SDK 套装。
 
+第 1～3 节在 Linux 开发主机上获取和修改源码，构建还需要匹配的基础 SDK。第 4 节只用于已经启动的匹配板端系统；它不补足首次烧录流程。只有硬件的新用户目前可以从源码开始开发，尚无经过完整重建、烧录验证的现成安装路线。
+
 ## 1. 固定历史源码
 
 在 Linux 开发主机上建立独立目录，避免与 TEST PLUS HDMI overlay 混用：
@@ -54,7 +56,7 @@ Qt 使用 5.11.3 和 `linuxfb`，应用依赖 Core、Gui、Widgets、Network。�
 
 ## 4. 在板端分层验证
 
-首先完成 [旧底板接线核对](wiring.md)。在匹配的 LVDS 系统上，先看色条和 Qt，再测试应用与外设：
+首先完成 [旧底板接线核对](wiring.md)，并确认匹配系统已经启动。以下命令在 **DEBUG1 连接的板端 Linux 串口终端**运行，先看色条和 Qt，再测试应用与外设：
 
 ```sh
 cat /sys/class/disp/disp/attr/sys
@@ -77,4 +79,4 @@ tplayerdemo /path/to/video.mp4
 
 历史 LVDS R6 的三色条、Qt 和本地视频实测不能代替新构建整镜像的启动验证，也不能代替 R9 的手机端到端验证。原始证据见 [历史分支验证说明](https://github.com/dshanpi/mCore-T113i_TinaSDK5/blob/61dee1afa1e2ab243f36af56444d52bdc6788274/meta/build-validation.md)。
 
-后续要交付自己的系统，应固定源码和目标硬件，准备镜像、准确配套的差异 SDK、校验文件和实板结果。现有历史材料的取得范围见 [下载说明](downloads.md)。
+后续要交付自己的系统，应固定源码和目标硬件，准备镜像、准确配套的差异 SDK、校验文件和实板结果。现有历史材料的取得范围见 [下载说明](downloads.md)。返回 [LVDS 系统概览](index.md) 可查看版本与硬件范围。
