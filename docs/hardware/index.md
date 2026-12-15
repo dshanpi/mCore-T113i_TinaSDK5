@@ -2,6 +2,29 @@
 
 先按手上的核心板、底板和显示设备查规格与接口，再选择对应系统。硬件名称相同但底板修订、NAND 容量或显示接口不同，镜像也可能不同。
 
+## 对照实物找硬件
+
+<div class="hardware-photo-grid">
+<section>
+
+### mCore-T113i 核心板
+
+[![独立 mCoreW-T113i V1.0 核心板实物](../public/images/mcore-t113iw-core-board.png)](mcore-t113i.md)
+
+[查看核心板规格与接口](mcore-t113i.md)
+
+</section>
+<section>
+
+### DevKit V1.1 主板
+
+[![已焊接核心板的 mCore-T113iW DevKit V1.1 主板实物](../public/images/mcore-t113iw-devkit-v11.png)](test-plus-v11.md)
+
+[查看主板接口与接线](test-plus-v11.md)（配套 TEST PLUS V1.1 原理图）
+
+</section>
+</div>
+
 ## 核心板
 
 | 硬件 | 本页能查到什么 |

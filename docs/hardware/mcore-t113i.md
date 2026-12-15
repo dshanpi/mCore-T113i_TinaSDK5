@@ -2,6 +2,16 @@
 
 mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载、调试和外设连接。选择系统时，需要同时核对核心板上的存储配置和配套底板，不能只看“T113i”这个名称。
 
+## 核心板实物
+
+<div class="hardware-photo">
+
+[![mCoreW-T113i V1.0 核心板正面实物，可见 T113-i 主芯片、存储芯片和无线模块](../public/images/mcore-t113iw-core-board.png)](../public/images/mcore-t113iw-core-board.png)
+
+</div>
+
+图为本项目提供的核心板原图，板上丝印为 **mCoreW-T113i V1.0**。左上是 T113-i 主芯片，右下带屏蔽罩的区域是无线模块，板边为底板连接焊盘。点击图片可查看原始大图。
+
 ## 已记录的配置
 
 下表描述当前 TEST PLUS HDMI 演示组合中的核心板配置，不代表所有 mCore-T113i 产品批次。

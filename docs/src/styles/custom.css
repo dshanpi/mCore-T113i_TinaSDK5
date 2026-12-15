@@ -19,6 +19,33 @@
 .sl-markdown-content { line-height: 1.85; }
 .sl-markdown-content table { width: 100%; font-size: .94rem; }
 .sl-markdown-content img { max-width: 100%; height: auto; }
+.sl-markdown-content .hardware-photo { margin-block: 1.25rem; }
+.sl-markdown-content .hardware-photo img {
+  display: block;
+  width: 100%;
+  max-height: 38rem;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--doc-border);
+  border-radius: .4rem;
+}
+.sl-markdown-content .hardware-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+}
+.sl-markdown-content .hardware-photo-grid section { margin: 0; }
+.sl-markdown-content .hardware-photo-grid h3 { margin-top: 0; }
+.sl-markdown-content .hardware-photo-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--doc-border);
+  border-radius: .4rem;
+}
 .sl-markdown-content h2 { margin-top: 2.5rem; }
 .category-tabs {
   display: flex;

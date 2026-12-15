@@ -2,6 +2,29 @@
 
 本页适用 **TEST PLUS V1.1＋mCore-T113i**。当前 HDMI 系统使用 512 MiB DRAM、W25N02KV 256 MiB SPI NAND 和 HDMI_LT9611_V10 模块；旧 LVDS 底板的 J3、U15、DEBUG1 接线不适用于本页。
 
+## 主板实物
+
+<div class="hardware-photo">
+
+[![mCore-T113iW DevKit V1.1 主板正面实物，中部已焊接核心板，周围为显示、USB、音频和电源接口](../public/images/mcore-t113iw-devkit-v11.png)](../public/images/mcore-t113iw-devkit-v11.png)
+
+</div>
+
+图中主板丝印为 **mCore-T113iW DevKit V1.1**，中部已经焊接核心板。本文按配套 **TEST PLUS V1.1** 原理图位号说明接口；照片中尚未连接 LT9611 模块。点击图片可查看原始大图。
+
+按上图朝向，常用接口的位置如下：
+
+| 照片中的位置与丝印 | 本文档位号 | 用途 |
+|---|---|---|
+| 上边缘中间，`MIPI DSI` 的 30 芯插座 | J9 | 连接 LT9611 模块 J2 |
+| 左侧中部 Type-C，`USB OTG+UART0` | USB3 | FEL 下载；SBU 引脚同时引出 UART0 |
+| 左侧上方 Type-A | USB1 | USB Host 外设 |
+| 下边缘偏左，`DC IN` | DC1 | 标称 12 V 电源输入 |
+| 下边缘中间，`SWITCH` | SW3 | 主电源开关 |
+| 下部两个按键，左 `RESET`、右 `FEL` | AP_RST1 / FEL1 | 复位与进入下载模式 |
+| 上边缘左侧与左侧中部的两个白色 `Speaker` 插座 | J4 / J5 | 两路扬声器输出，具体脚序见下文 |
+| 左下 `TF Card`、右下 `Ethernet` | TF 卡槽 / 以太网口 | 存储卡和有线网络 |
+
 ## 底板提供的连接
 
 | 部分 | 当前记录 |
