@@ -1,0 +1,4 @@
+interface:
+  display_name: "系统文档与配套发布"
+  short_description: "检查 Pages 使用文档及同版 Release 镜像、差异 SDK 的对应关系与公开范围"
+  default_prompt: "使用 $dshan-system-release 整理本系统的文档、镜像和对应差异化 SDK，检查后按已授权范围发布。"

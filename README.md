@@ -1,6 +1,10 @@
 # mCore‑T113i TEST PLUS V1.1 · LT9611 HDMI 1080p
 
-本分支 `feature/1080p-hdmi-display` 适用于 512 MiB DRAM、**W25N02KV 256 MiB SPI NAND** 和 HDMI_LT9611_V10。R4 的根分区比 R2 大，重新烧录前备份 UDISK。请勿刷到 128 MiB 设备。旧版 AUO 双路 LVDS 工程保留在 [feature/m238-drive-r9-lvds](https://github.com/dshanpi/mCore-T113i_TinaSDK5/tree/feature/m238-drive-r9-lvds)。
+**[使用文档站](https://dshanpi.github.io/mCore-T113i_TinaSDK5/) · [硬件规格](docs/HARDWARE.md) · [接口引脚](docs/INTERFACES.md) · [安装使用](docs/INSTALL.md) · [镜像与 SDK 下载](docs/CATALOG.md) · [差异化 SDK 开发](docs/DEVELOPMENT.md)**
+
+文档站沿用 EinkOS 的 Astro + Starlight。每个系统版本的镜像与对应差异化 SDK 放在同一个 GitHub Release；R6 对应 [hdmi-r6-demo-20261214](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/tag/hdmi-r6-demo-20261214)，构建源码固定为 `9cb64b6c3a19fd1b0ec16626176d36d385e70db5`。当前文档更新不会改变该镜像内容。发布方式见 [发布约定](docs/PLATFORM.md)，网站维护见 [SITE](docs/SITE.md)。
+
+HDMI 工程基于 `feature/1080p-hdmi-display`，适用于 512 MiB DRAM、**W25N02KV 256 MiB SPI NAND** 和 HDMI_LT9611_V10；文档发布分支为 `docs/platform-catalog`。R4 的根分区比 R2 大，重新烧录前备份 UDISK。请勿刷到 128 MiB 设备。旧版 AUO 双路 LVDS 工程保留在 [feature/m238-drive-r9-lvds](https://github.com/dshanpi/mCore-T113i_TinaSDK5/tree/feature/m238-drive-r9-lvds)。
 
 截至 **2026-12-14**，R2 基础系统加增量应用已验证真实 iPhone 无线 CarPlay 的发现、配对、认证、自动加入 5 GHz 热点、1080p HDMI 画面、模拟触摸，以及底板功放音乐播放。[R6-DEMO 开机演示镜像](docs/demo-r6.md) 已重刷成功，并通过首次启动、本地身份恢复后的软件重启和无线/Qt 自启检查；本轮真实手机画面与音频仍待现场验收。**旧 R4 镜像不含本轮 CarPlay 修复**。本仓库备份差异源码，不包含产品证书、私钥或手机配对信息。
 
@@ -40,7 +44,7 @@
 
 ## 构建
 
-使用 Tina 5.1 v1.2 SDK 工作副本。以下脚本会覆盖同路径文件，校验 SHA256 及符号链接。历史补丁集 `patches/series` 仅用于重放旧 LVDS 基线。
+使用与差异包 `meta/source-manifest.xml` 组件提交清单匹配的 Tina SDK 工作副本；历史目录名或“5.1 v1.2”简称不能替代准确基线检查。基础 SDK 从 [Tina5 T113 SDK 资料页](https://forums.100ask.net/t/topic/7393) 取得，使用其中基础源码并核验组件；页面的 T113s3-Pro 扩展补丁不是本项目 TEST PLUS 目标，不要叠加。以下脚本会覆盖同路径文件，校验 SHA256 及符号链接。历史补丁集 `patches/series` 仅用于重放旧 LVDS 基线。
 
 ```sh
 git clone -b feature/1080p-hdmi-display https://github.com/dshanpi/mCore-T113i_TinaSDK5.git

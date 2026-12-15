@@ -1,0 +1,8 @@
+:root { --sl-content-width: 60rem; }
+.sl-markdown-content table { width: 100%; }
+.sl-markdown-content img { max-width: 100%; height: auto; }
+pre.mermaid { background: none; border: none; overflow-x: auto; text-align: center; margin-block: 1.5rem; }
+pre.mermaid svg { max-width: 100%; height: auto; }
+@media (max-width: 49.99rem) {
+  .sl-markdown-content table:has(th:nth-child(4)) :is(th, td) { min-width: 10rem; }
+}

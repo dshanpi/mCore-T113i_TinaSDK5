@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "repository": "dshanpi/mCore-T113i_TinaSDK5",
+  "tag": "hdmi-r6-demo-20261214",
+  "channel": "prerelease",
+  "hardware": "mCore-T113i + TEST PLUS V1.1 + 512 MiB DRAM + W25N02KV 256 MiB SPI NAND + LT9611 HDMI",
+  "source_commit": "9cb64b6c3a19fd1b0ec16626176d36d385e70db5",
+  "docs_url": "https://dshanpi.github.io/mCore-T113i_TinaSDK5/demo-r6/",
+  "image": {
+    "file": "T113i_TEST_PLUS_HDMI_CarPlay_R6_DEMO.img",
+    "sha256": "2f3d07d7ccc882d3dc64ff09e4f46655ef004eb4cd199e99ddc1182643d1d169",
+    "bytes": 146904064
+  },
+  "sdk": {
+    "file": "T113i_HDMI_R6_DEMO_sdk-diff.tar.gz",
+    "sha256": "47d22bddd3a599917b9f2b1a614af02189ba469feeb717cab95a0d34da81bfe4",
+    "bytes": 28668467
+  },
+  "instructions": "README.md",
+  "image_verification": "image-verification.json",
+  "hardware_verification": "hardware-verification.json",
+  "base_sdk": {
+    "name": "Allwinner Tina SDK",
+    "version": "Tina SDK working baseline; exact 122 component revisions in meta/source-manifest.xml; historical labels Tina 5.1 v1.2 / 5.1.2 are not a unique identifier",
+    "manifest": "meta/source-manifest.xml",
+    "manifest_sha256": "14a81e3003d3a03b781cc4fd2ab9392f889077df6e9a3b352797387e45513569",
+    "acquisition": "Download the Tina5 base SDK from the user-designated 100ask forum entry, then apply this TEST PLUS overlay. Do not stack the separate T113s3-Pro board patch from that post. The linked SDK archive has not been downloaded and compared component-by-component in this release task; check it against the fixed manifest before applying.",
+    "source_url": "https://forums.100ask.net/t/topic/7393",
+    "linked_archive_component_match_verified": false
+  },
+  "private_assets_included": false,
+  "known_limitations": [
+    "R6 real-phone video/audio, independent cold power cycle and long-duration playback remain unverified; historical R2 results are separate.",
+    "The user-designated Tina5 base download has not been compared component-by-component with the fixed SDK manifest; full clean SDK rebuild is not verified.",
+    "CarPlay requires independent locally provided device identity; public artifacts contain no certificate/private key/pairing database.",
+    "Maintenance ADB has a USB suspend/disconnect issue; UART and FEL are available.",
+    "No HDMI audio; physical mouse input to the phone CarPlay canvas is not implemented."
+  ]
+}

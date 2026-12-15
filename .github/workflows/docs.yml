@@ -1,0 +1,59 @@
+name: mCore-T113i documentation
+
+on:
+  push:
+    branches: ['docs/platform-catalog']
+    paths: ['docs/**', 'README.md', '.github/workflows/docs.yml']
+  pull_request:
+    paths: ['docs/**', 'README.md', '.github/workflows/docs.yml']
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch or commit to build (must contain the documentation site)
+        type: string
+        default: docs/platform-catalog
+        required: true
+      deploy:
+        description: Deploy this build to GitHub Pages
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+      DOCS_SOURCE_REF: ${{ inputs.source_ref || github.head_ref || github.ref_name }}
+      DOCS_SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.html_url || format('{0}/{1}', github.server_url, github.repository) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+      - name: Install, check and build static documentation
+        uses: withastro/action@v6
+        with:
+          path: docs
+          node-version: 24
+          package-manager: npm@11.6.2
+
+  deploy:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy documentation
+        id: deployment
+        uses: actions/deploy-pages@v5

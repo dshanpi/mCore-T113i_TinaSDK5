@@ -1,0 +1,40 @@
+name: Paired system release gate
+
+on:
+  push:
+    paths: ['skills/dshan-system-release/**', 'releases/**', '.github/workflows/release-check.yml', 'AGENTS.md']
+  pull_request:
+    paths: ['skills/dshan-system-release/**', 'releases/**', '.github/workflows/release-check.yml', 'AGENTS.md']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing Release tag whose attachments should be checked
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Test mismatch and private-asset rejection
+        run: python -m unittest discover -s skills/dshan-system-release/scripts -p 'test_*.py'
+      - name: Check committed release metadata
+        run: |
+          for manifest in releases/*.json; do
+            python skills/dshan-system-release/scripts/check_release.py "$manifest"
+          done
+      - name: Verify actual Release attachments
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/system-release"
+          python skills/dshan-system-release/scripts/check_release.py "$RUNNER_TEMP/system-release/release.json" --assets "$RUNNER_TEMP/system-release"
