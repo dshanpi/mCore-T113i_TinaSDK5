@@ -29,7 +29,7 @@ export default defineConfig({
       sidebar,
       components: { Sidebar: './src/components/Sidebar.astro', PageTitle: './src/components/PageTitle.astro' },
       customCss: ['./src/styles/custom.css'],
-      head: [{ tag: 'script', attrs: { type: 'module', src: base + '/enhance.js' } }]
+      head: [{ tag: 'script', attrs: { type: 'module', src: base + '/enhance.js?v=2' } }]
     })
   ]
 });

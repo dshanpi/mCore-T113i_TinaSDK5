@@ -4,13 +4,9 @@
 
 ## 主板实物
 
-<div class="hardware-photo">
+<div data-hardware-explorer="devkit"></div>
 
-[![mCore-T113iW DevKit V1.1 主板正面实物，中部已焊接核心板，周围为显示、USB、音频和电源接口](../public/images/mcore-t113iw-devkit-v11.png)](../public/images/mcore-t113iw-devkit-v11.png)
-
-</div>
-
-图中主板丝印为 **mCore-T113iW DevKit V1.1**，中部已经焊接核心板。本文按配套 **TEST PLUS V1.1** 原理图位号说明接口；照片中尚未连接 LT9611 模块。点击图片可查看原始大图。
+图中主板丝印为 **mCore-T113iW DevKit V1.1**，中部已经焊接核心板。本文按配套 **TEST PLUS V1.1** 原理图位号说明接口；照片中尚未连接 LT9611 模块。点击框选接口查看说明，使用“＋”放大定位，或“查看原图”打开原始大图。
 
 按上图朝向，常用接口的位置如下：
 

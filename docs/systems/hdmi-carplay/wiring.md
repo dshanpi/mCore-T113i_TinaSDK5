@@ -4,13 +4,9 @@
 
 ## 先在主板上找到接口
 
-<div class="hardware-photo">
+<div data-hardware-explorer="devkit"></div>
 
-[![HDMI 接线使用的 DevKit V1.1 主板实物，上方 MIPI DSI、左侧 USB OTG+UART0、下方 DC IN 与 RESET/FEL](../../public/images/mcore-t113iw-devkit-v11.png)](../../public/images/mcore-t113iw-devkit-v11.png)
-
-</div>
-
-上图是已焊接核心板的 **mCore-T113iW DevKit V1.1** 主板，尚未插接 LT9611。本文使用配套 TEST PLUS V1.1 原理图位号；点击图片可放大查看丝印。
+上图是已焊接核心板的 **mCore-T113iW DevKit V1.1** 主板，尚未插接 LT9611。本文使用配套 TEST PLUS V1.1 原理图位号；点击框选接口查看用途，用“＋”放大查看丝印。
 
 - **接显示模块：**上边缘中间的 `MIPI DSI` 是 J9，不要接到右侧的 `SPI LCD` 插座。
 - **接电脑下载与调试：**左侧中部 `USB OTG+UART0` Type-C 是 USB3；UART0 仍需下面说明的 SBU 调试转接器。

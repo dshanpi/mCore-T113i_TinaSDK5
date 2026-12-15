@@ -1,3 +1,8 @@
+// Hardware annotations use original photos, with static text as a fallback.
+if (document.querySelector('[data-hardware-explorer-root]')) {
+  import('./hardware-explorer.js').catch(error => console.error('Hardware annotations could not be loaded', error));
+}
+
 // Mermaid is served locally, with strict rendering and a source-text fallback.
 const nodes = [...document.querySelectorAll('pre.mermaid')];
 if (nodes.length) {

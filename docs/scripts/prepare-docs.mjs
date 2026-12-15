@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { routes, sourceRepository, sourceRef, adjacentPages } from '../routes.mjs';
 
 const docsRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -17,6 +18,12 @@ function generatedFiles(dir) {
 }
 
 export function syncContent() {
+  // Astro caches rendered Markdown by content. Include annotation dependencies
+  // so changing a box or the renderer also refreshes an incremental build.
+  const diagramRevision = createHash('sha256')
+    .update(readFileSync(path.join(docsRoot, 'hardware-diagrams.mjs')))
+    .update(readFileSync(path.join(docsRoot, 'src/plugins/hardware-explorer.mjs')))
+    .digest('hex').slice(0, 16);
   mkdirSync(output, { recursive: true });
   const names = new Set(routes.map(page => page.slug + '.md'));
   if (names.size !== routes.length || new Set(routes.map(page => page.source)).size !== routes.length) {
@@ -40,7 +47,9 @@ export function syncContent() {
       (page.catalog ? '\ntableOfContents: false' : '') + '\n---\n';
     const target = path.join(output, page.slug + '.md');
     mkdirSync(path.dirname(target), { recursive: true });
-    const result = frontmatter + content.slice(match[0].length);
+    const diagramStamp = content.includes('data-hardware-explorer=')
+      ? `\n<!-- hardware-diagram-revision: ${diagramRevision} -->\n` : '';
+    const result = frontmatter + content.slice(match[0].length) + diagramStamp;
     let previous;
     try { previous = readFileSync(target, 'utf8'); } catch {}
     if (previous !== result) writeFileSync(target, result);

@@ -4,13 +4,9 @@ mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载�
 
 ## 核心板实物
 
-<div class="hardware-photo">
+<div data-hardware-explorer="core"></div>
 
-[![mCoreW-T113i V1.0 核心板正面实物，可见 T113-i 主芯片、存储芯片和无线模块](../public/images/mcore-t113iw-core-board.png)](../public/images/mcore-t113iw-core-board.png)
-
-</div>
-
-图为本项目提供的核心板原图，板上丝印为 **mCoreW-T113i V1.0**。左上是 T113-i 主芯片，右下带屏蔽罩的区域是无线模块，板边为底板连接焊盘。点击图片可查看原始大图。
+图为本项目提供的核心板原图，板上丝印为 **mCoreW-T113i V1.0**。点击芯片方框可查看用途；“查看原图”打开原始大图。左上是 T113-i 主芯片，右下带屏蔽罩的区域是无线模块，板边为底板连接焊盘。
 
 ## 已记录的配置
 
