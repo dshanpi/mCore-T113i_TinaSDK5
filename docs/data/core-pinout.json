@@ -1,0 +1,8635 @@
+{
+  "schemaVersion": 1,
+  "title": "T113-i CORE 140P 引脚表",
+  "connector": "J1",
+  "pinCount": 140,
+  "internalPinCount": 26,
+  "sources": [
+    {
+      "kind": "workbook",
+      "filename": "DshanPI-mCore-T113iW核心板引脚表_含复用功能.xlsx",
+      "url": "https://dl.100ask.net/Hardware/MPU/mCore-T113iW/DshanPI-mCore-T113iW%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%BC%95%E8%84%9A%E8%A1%A8_%E5%90%AB%E5%A4%8D%E7%94%A8%E5%8A%9F%E8%83%BD.xlsx",
+      "localPath": "hardware/mcore-t113iw-pinout.xlsx",
+      "sha256": "5ab6c846f7191fb584b57ceb3b5ac72c0123cc67bbe7bf3b9e08c6023cfe4a71",
+      "bytes": 28082
+    },
+    {
+      "kind": "schematic",
+      "filename": "DshanPI-mCore-T113iW_SCH_V1.pdf",
+      "url": "https://dl.100ask.net/Hardware/MPU/mCore-T113iW/DshanPI-mCore-T113iW_SCH_V1.pdf",
+      "localPath": "hardware/mcore-t113iw-core-v1.pdf",
+      "sha256": "9202b20fe981eb7bffe7a09b18190e33357c8855bd6ce889900b2cc430aa761e",
+      "bytes": 789528
+    }
+  ],
+  "sheets": [
+    {
+      "name": "J1引脚表",
+      "title": "T113-i CORE 140P 引脚表",
+      "headers": [
+        "J1 焊盘号",
+        "GPIO",
+        "原工程功能／别名",
+        "整理后网络标号／别名",
+        "Function2",
+        "Function3",
+        "Function4",
+        "Function5",
+        "Function6",
+        "Function7",
+        "Function8",
+        "Function14",
+        "复用表匹配"
+      ],
+      "notes": [
+        "来源：T113_引脚对照.html（2026-11-25）",
+        "复用来源：T113x_pinout_V1.0.xlsx，2 GPIO Multiplex Function",
+        "GPIO（如 PB8）表示 B 组第 8 脚；J1 焊盘号与 CPU 球位是不同编号。",
+        "空白＝源表该模式未填写；“源表未列出”＝源表没有该 GPIO 记录。",
+        "功能名来自工程连线；“未标注”不等同于空脚（NC）。",
+        "仅收录源表的 Function2～8、Function14，保留原工程网名。"
+      ],
+      "headerRow": 7,
+      "firstDataRow": 8,
+      "rowCount": 140
+    },
+    {
+      "name": "板内未引出GPIO",
+      "title": "板内未引出到 J1 的 GPIO",
+      "headers": [
+        "GPIO",
+        "CPU 球位",
+        "原工程网络／功能",
+        "Function2",
+        "Function3",
+        "Function4",
+        "Function5",
+        "Function6",
+        "Function7",
+        "Function8",
+        "Function14",
+        "复用表匹配"
+      ],
+      "notes": [
+        "来源：T113_引脚对照.html（2026-11-25）",
+        "复用来源：T113x_pinout_V1.0.xlsx，2 GPIO Multiplex Function",
+        "区分板内存储、无线等已占用信号，沿用原工程名称。",
+        "空白＝源表该模式未填写；“源表未列出”＝源表没有该 GPIO 记录。",
+        "功能名按工程连线保留，不表示软件已配置该复用功能。",
+        "仅收录源表的 Function2～8、Function14，保留原工程网名。"
+      ],
+      "headerRow": 7,
+      "firstDataRow": 8,
+      "rowCount": 26
+    }
+  ],
+  "notes": [
+    "J1 焊盘号、GPIO 名和 CPU 球位为三种不同编号。",
+    "Function2～8、Function14 按 Excel 原值收录；null 表示原单元格空白，未补造缺失功能。",
+    "仅使用表中列出的模式；工程网名不是当前设备树配置，也不表示该功能已实测。",
+    "type 是按源信号名生成的检索分类，不代表输入输出方向、电压等级或空闲状态。",
+    "核心板原理图第 4 页 J1 为 140P 逻辑符号；照片正面朝向已另按 35、70、105、140 丝印核对，不直接照搬符号的画图朝向。",
+    "原理图第 5 页仍使用 XR829MQ 器件名；当前实物照片及系统记录为 AW869C / AIC8800D80，不据旧器件名改写当前配置。"
+  ],
+  "verification": {
+    "kind": "source-import-and-schematic-spot-check",
+    "schematicPage": 4,
+    "schematicLabel": "T113-i CORE 140P / T113I_CORE_140P / 31.9*31.9",
+    "checkedGroups": [
+      "UART0 J1.7/8",
+      "DSI J1.37-46",
+      "USB J1.83-86",
+      "TF J1.102-108",
+      "GND J1.109/110/134",
+      "VCC J1.111/112",
+      "CTP J1.119/120",
+      "RPI I2C J1.138/139"
+    ],
+    "externalMatchStatusCounts": {
+      "无 GPIO 标识": 78,
+      "源表未列出": 12,
+      "已匹配": 50
+    },
+    "internalMatchStatusCounts": {
+      "已匹配": 22,
+      "源表未列出": 4
+    },
+    "externalMissingMux": [
+      "PB8",
+      "PB9",
+      "PB11",
+      "PE15",
+      "PE14",
+      "PC0",
+      "PC1",
+      "PE17",
+      "PB10",
+      "PB0",
+      "PB1",
+      "PE16"
+    ],
+    "scope": "完整逐单元格导入 Excel；按 PDF 第 4 页抽查关键网络。未完成 PCB 连通性或全部复用模式的实板验证。",
+    "photoOrientation": "已目视核对原始正面照片：右上角 35、左上角 70、左下角 105、右下角 140；右侧下端为 1。"
+  },
+  "photoLayout": {
+    "image": "images/mcore-t113iw-core-board.png",
+    "view": "front",
+    "reference": "照片朝向保持不变，以四角丝印和 J1 连续编号定位。",
+    "sides": [
+      {
+        "id": "right",
+        "from": 1,
+        "to": 35,
+        "direction": "bottom-to-top"
+      },
+      {
+        "id": "top",
+        "from": 36,
+        "to": 70,
+        "direction": "right-to-left"
+      },
+      {
+        "id": "left",
+        "from": 71,
+        "to": 105,
+        "direction": "top-to-bottom"
+      },
+      {
+        "id": "bottom",
+        "from": 106,
+        "to": 140,
+        "direction": "left-to-right"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "id": "j1-1",
+      "number": 1,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 8
+    },
+    {
+      "id": "j1-2",
+      "number": 2,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 9
+    },
+    {
+      "id": "j1-3",
+      "number": 3,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 10
+    },
+    {
+      "id": "j1-4",
+      "number": 4,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 11
+    },
+    {
+      "id": "j1-5",
+      "number": 5,
+      "connector": "J1",
+      "signal": "HP-DET / HP_DET",
+      "originalSignal": "HP-DET / HP_DET",
+      "normalizedSignal": "HP-DET / HP_DET",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 12
+    },
+    {
+      "id": "j1-6",
+      "number": 6,
+      "connector": "J1",
+      "signal": "MIC-DET / MIC_DET",
+      "originalSignal": "MIC-DET / MIC_DET",
+      "normalizedSignal": "MIC-DET / MIC_DET",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 13
+    },
+    {
+      "id": "j1-7",
+      "number": 7,
+      "connector": "J1",
+      "signal": "UART0_TX",
+      "originalSignal": "UART0_TX",
+      "normalizedSignal": "PB8 / PB8_UART0_TX",
+      "rawGpio": "PB8",
+      "type": "gpio",
+      "socPin": "PB8",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 14
+    },
+    {
+      "id": "j1-8",
+      "number": 8,
+      "connector": "J1",
+      "signal": "UART0_RX",
+      "originalSignal": "UART0_RX",
+      "normalizedSignal": "PB9 / PB9_UART0_RX",
+      "rawGpio": "PB9",
+      "type": "gpio",
+      "socPin": "PB9",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 15
+    },
+    {
+      "id": "j1-9",
+      "number": 9,
+      "connector": "J1",
+      "signal": "FMINL",
+      "originalSignal": "FMINL",
+      "normalizedSignal": "FMINL",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 16
+    },
+    {
+      "id": "j1-10",
+      "number": 10,
+      "connector": "J1",
+      "signal": "FMINR",
+      "originalSignal": "FMINR",
+      "normalizedSignal": "FMINR",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 17
+    },
+    {
+      "id": "j1-11",
+      "number": 11,
+      "connector": "J1",
+      "signal": "MICIN3N",
+      "originalSignal": "MICIN3N",
+      "normalizedSignal": "MICIN3N",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 18
+    },
+    {
+      "id": "j1-12",
+      "number": 12,
+      "connector": "J1",
+      "signal": "MICIN3P",
+      "originalSignal": "MICIN3P",
+      "normalizedSignal": "MICIN3P",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 19
+    },
+    {
+      "id": "j1-13",
+      "number": 13,
+      "connector": "J1",
+      "signal": "HBIAS",
+      "originalSignal": "HBIAS",
+      "normalizedSignal": "HBIAS",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 20
+    },
+    {
+      "id": "j1-14",
+      "number": 14,
+      "connector": "J1",
+      "signal": "MBIAS",
+      "originalSignal": "MBIAS",
+      "normalizedSignal": "MBIAS",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 21
+    },
+    {
+      "id": "j1-15",
+      "number": 15,
+      "connector": "J1",
+      "signal": "MICIN2P",
+      "originalSignal": "MICIN2P",
+      "normalizedSignal": "MICIN2P",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 22
+    },
+    {
+      "id": "j1-16",
+      "number": 16,
+      "connector": "J1",
+      "signal": "MICIN2N",
+      "originalSignal": "MICIN2N",
+      "normalizedSignal": "MICIN2N",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 23
+    },
+    {
+      "id": "j1-17",
+      "number": 17,
+      "connector": "J1",
+      "signal": "HPOUTFB",
+      "originalSignal": "HPOUTFB",
+      "normalizedSignal": "HPOUTFB",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 24
+    },
+    {
+      "id": "j1-18",
+      "number": 18,
+      "connector": "J1",
+      "signal": "HPOUTR",
+      "originalSignal": "HPOUTR",
+      "normalizedSignal": "HPOUTR",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 25
+    },
+    {
+      "id": "j1-19",
+      "number": 19,
+      "connector": "J1",
+      "signal": "HPOUTL",
+      "originalSignal": "HPOUTL",
+      "normalizedSignal": "HPOUTL",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 26
+    },
+    {
+      "id": "j1-20",
+      "number": 20,
+      "connector": "J1",
+      "signal": "MICIN1P",
+      "originalSignal": "MICIN1P",
+      "normalizedSignal": "MICIN1P",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 27
+    },
+    {
+      "id": "j1-21",
+      "number": 21,
+      "connector": "J1",
+      "signal": "MICIN1N",
+      "originalSignal": "MICIN1N",
+      "normalizedSignal": "MICIN1N",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 28
+    },
+    {
+      "id": "j1-22",
+      "number": 22,
+      "connector": "J1",
+      "signal": "TVOUT0",
+      "originalSignal": "TVOUT0",
+      "normalizedSignal": "TVOUT0",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 29
+    },
+    {
+      "id": "j1-23",
+      "number": 23,
+      "connector": "J1",
+      "signal": "TVIN1",
+      "originalSignal": "TVIN1",
+      "normalizedSignal": "TVIN1",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 30
+    },
+    {
+      "id": "j1-24",
+      "number": 24,
+      "connector": "J1",
+      "signal": "TVIN0",
+      "originalSignal": "TVIN0",
+      "normalizedSignal": "TVIN0",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 31
+    },
+    {
+      "id": "j1-25",
+      "number": 25,
+      "connector": "J1",
+      "signal": "SPI1_CS",
+      "originalSignal": "SPI1_CS",
+      "normalizedSignal": "PD10 / PD10_SPI1_CS",
+      "rawGpio": "PD10",
+      "type": "gpio",
+      "socPin": "PD10",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D14"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V0P"
+        },
+        {
+          "mode": 4,
+          "name": "SPI1-CS/DBI-CSX"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-TX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT10"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 32
+    },
+    {
+      "id": "j1-26",
+      "number": 26,
+      "connector": "J1",
+      "signal": "SPI1_CLK",
+      "originalSignal": "SPI1_CLK",
+      "normalizedSignal": "PD11 / PD11_SPI1_CLK",
+      "rawGpio": "PD11",
+      "type": "gpio",
+      "socPin": "PD11",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D15"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V0N"
+        },
+        {
+          "mode": 4,
+          "name": "SPI1-CLK/DBI-SCLK"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT11"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 33
+    },
+    {
+      "id": "j1-27",
+      "number": 27,
+      "connector": "J1",
+      "signal": "SPI1_MOSI",
+      "originalSignal": "SPI1_MOSI",
+      "normalizedSignal": "PD12 / PD12_SPI1_MOSI",
+      "rawGpio": "PD12",
+      "type": "gpio",
+      "socPin": "PD12",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D18"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V1P"
+        },
+        {
+          "mode": 4,
+          "name": "SPI1-MOSI/DBI-SDO"
+        },
+        {
+          "mode": 5,
+          "name": "TWI0-SDA"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT12"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 34
+    },
+    {
+      "id": "j1-28",
+      "number": 28,
+      "connector": "J1",
+      "signal": "SPI1_MISO",
+      "originalSignal": "SPI1_MISO",
+      "normalizedSignal": "PD13 / PD13_SPI1_MISO",
+      "rawGpio": "PD13",
+      "type": "gpio",
+      "socPin": "PD13",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D19"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V1N"
+        },
+        {
+          "mode": 4,
+          "name": "SPI1-MISO/DBI-SDI/DBI-TE/DBI-DCX"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-RTS"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT13"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 35
+    },
+    {
+      "id": "j1-29",
+      "number": 29,
+      "connector": "J1",
+      "signal": "SPI1_RS",
+      "originalSignal": "SPI1_RS",
+      "normalizedSignal": "PD14 / PD14_SPI1_RS",
+      "rawGpio": "PD14",
+      "type": "gpio",
+      "socPin": "PD14",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D20"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V2P"
+        },
+        {
+          "mode": 4,
+          "name": "SPI1-HOLD/DBI-DCX/DBI-WRX"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-CTS"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT14"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 36
+    },
+    {
+      "id": "j1-30",
+      "number": 30,
+      "connector": "J1",
+      "signal": "PD18",
+      "originalSignal": "未标注",
+      "normalizedSignal": "PD18",
+      "rawGpio": "PD18",
+      "type": "gpio",
+      "socPin": "PD18",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-CLK"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V3P"
+        },
+        {
+          "mode": 4,
+          "name": "DMIC-DATA1"
+        },
+        {
+          "mode": 5,
+          "name": "PWM2"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT18"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 37
+    },
+    {
+      "id": "j1-31",
+      "number": 31,
+      "connector": "J1",
+      "signal": "PD17",
+      "originalSignal": "未标注",
+      "normalizedSignal": "PD17",
+      "rawGpio": "PD17",
+      "type": "gpio",
+      "socPin": "PD17",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D23"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-CKN"
+        },
+        {
+          "mode": 4,
+          "name": "DMIC-DATA2"
+        },
+        {
+          "mode": 5,
+          "name": "PWM1"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT17"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 38
+    },
+    {
+      "id": "j1-32",
+      "number": 32,
+      "connector": "J1",
+      "signal": "PD16",
+      "originalSignal": "未标注",
+      "normalizedSignal": "PD16",
+      "rawGpio": "PD16",
+      "type": "gpio",
+      "socPin": "PD16",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D22"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-CKP"
+        },
+        {
+          "mode": 4,
+          "name": "DMIC-DATA3"
+        },
+        {
+          "mode": 5,
+          "name": "PWM0"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT16"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 39
+    },
+    {
+      "id": "j1-33",
+      "number": 33,
+      "connector": "J1",
+      "signal": "PD15",
+      "originalSignal": "未标注",
+      "normalizedSignal": "PD15",
+      "rawGpio": "PD15",
+      "type": "gpio",
+      "socPin": "PD15",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D21"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V2N"
+        },
+        {
+          "mode": 4,
+          "name": "SPI1-WP/DBI-TE"
+        },
+        {
+          "mode": 5,
+          "name": "IR-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT15"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 40
+    },
+    {
+      "id": "j1-34",
+      "number": 34,
+      "connector": "J1",
+      "signal": "CPU_P_PWM",
+      "originalSignal": "CPU_P_PWM",
+      "normalizedSignal": "PD22_CPU_P_PWM",
+      "rawGpio": "PD22",
+      "type": "gpio",
+      "socPin": "PD22",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "OWA-OUT"
+        },
+        {
+          "mode": 3,
+          "name": "IR-RX"
+        },
+        {
+          "mode": 4,
+          "name": "UART1-RX"
+        },
+        {
+          "mode": 5,
+          "name": "PWM7"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT22"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 41
+    },
+    {
+      "id": "j1-35",
+      "number": 35,
+      "connector": "J1",
+      "signal": "LCD_RESET",
+      "originalSignal": "LCD_RESET",
+      "normalizedSignal": "PD19_LCD_RESET / PD19",
+      "rawGpio": "PD19",
+      "type": "gpio",
+      "socPin": "PD19",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-DE"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS1-V3N"
+        },
+        {
+          "mode": 4,
+          "name": "DMIC-DATA0"
+        },
+        {
+          "mode": 5,
+          "name": "PWM3"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT19"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 42
+    },
+    {
+      "id": "j1-36",
+      "number": 36,
+      "connector": "J1",
+      "signal": "LCD_PWM",
+      "originalSignal": "LCD_PWM",
+      "normalizedSignal": "PB11_LCD_PWM / PB11",
+      "rawGpio": "PB11",
+      "type": "gpio",
+      "socPin": "PB11",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 43
+    },
+    {
+      "id": "j1-37",
+      "number": 37,
+      "connector": "J1",
+      "signal": "DSI_DN0",
+      "originalSignal": "DSI_DN0",
+      "normalizedSignal": "PD1_DSI_DN0 / PD1",
+      "rawGpio": "PD1",
+      "type": "gpio",
+      "socPin": "PD1",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D3"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V0N"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D0N"
+        },
+        {
+          "mode": 5,
+          "name": "UART2-TX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT1"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 44
+    },
+    {
+      "id": "j1-38",
+      "number": 38,
+      "connector": "J1",
+      "signal": "DSI_DP0",
+      "originalSignal": "DSI_DP0",
+      "normalizedSignal": "PD0_DSI_DP0 / PD0",
+      "rawGpio": "PD0",
+      "type": "gpio",
+      "socPin": "PD0",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D2"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V0P"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D0P"
+        },
+        {
+          "mode": 5,
+          "name": "TWI0-SCK"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT0"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 45
+    },
+    {
+      "id": "j1-39",
+      "number": 39,
+      "connector": "J1",
+      "signal": "DSI_DN1",
+      "originalSignal": "DSI_DN1",
+      "normalizedSignal": "PD3_DSI_DN1 / PD3",
+      "rawGpio": "PD3",
+      "type": "gpio",
+      "socPin": "PD3",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D5"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V1N"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D1N"
+        },
+        {
+          "mode": 5,
+          "name": "UART2-RTS"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT3"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 46
+    },
+    {
+      "id": "j1-40",
+      "number": 40,
+      "connector": "J1",
+      "signal": "DSI_DP1",
+      "originalSignal": "DSI_DP1",
+      "normalizedSignal": "PD2_DSI_DP1 / PD2",
+      "rawGpio": "PD2",
+      "type": "gpio",
+      "socPin": "PD2",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D4"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V1P"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D1P"
+        },
+        {
+          "mode": 5,
+          "name": "UART2-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT2"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 47
+    },
+    {
+      "id": "j1-41",
+      "number": 41,
+      "connector": "J1",
+      "signal": "DSI_CKN",
+      "originalSignal": "DSI_CKN",
+      "normalizedSignal": "PD5_DSI_CKN / PD5",
+      "rawGpio": "PD5",
+      "type": "gpio",
+      "socPin": "PD5",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D7"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V2N"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-CKN"
+        },
+        {
+          "mode": 5,
+          "name": "UART5-TX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT5"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 48
+    },
+    {
+      "id": "j1-42",
+      "number": 42,
+      "connector": "J1",
+      "signal": "DSI_CKP",
+      "originalSignal": "DSI_CKP",
+      "normalizedSignal": "PD4_DSI_CKP / PD4",
+      "rawGpio": "PD4",
+      "type": "gpio",
+      "socPin": "PD4",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D6"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V2P"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-CKP"
+        },
+        {
+          "mode": 5,
+          "name": "UART2-CTS"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT4"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 49
+    },
+    {
+      "id": "j1-43",
+      "number": 43,
+      "connector": "J1",
+      "signal": "DSI_DN2",
+      "originalSignal": "DSI_DN2",
+      "normalizedSignal": "PD7_DSI_DN2 / PD7",
+      "rawGpio": "PD7",
+      "type": "gpio",
+      "socPin": "PD7",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D11"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-CKN"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D2N"
+        },
+        {
+          "mode": 5,
+          "name": "UART4-TX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT7"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 50
+    },
+    {
+      "id": "j1-44",
+      "number": 44,
+      "connector": "J1",
+      "signal": "DSI_DP2",
+      "originalSignal": "DSI_DP2",
+      "normalizedSignal": "PD6_DSI_DP2 / PD6",
+      "rawGpio": "PD6",
+      "type": "gpio",
+      "socPin": "PD6",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D10"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-CKP"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D2P"
+        },
+        {
+          "mode": 5,
+          "name": "UART5-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT6"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 51
+    },
+    {
+      "id": "j1-45",
+      "number": 45,
+      "connector": "J1",
+      "signal": "DSI_DN3",
+      "originalSignal": "DSI_DN3",
+      "normalizedSignal": "PD9_DSI_DN3 / PD9",
+      "rawGpio": "PD9",
+      "type": "gpio",
+      "socPin": "PD9",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D13"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V3N"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D3N"
+        },
+        {
+          "mode": 5,
+          "name": "PWM6"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT9"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 52
+    },
+    {
+      "id": "j1-46",
+      "number": 46,
+      "connector": "J1",
+      "signal": "DSI_DP3",
+      "originalSignal": "DSI_DP3",
+      "normalizedSignal": "PD8_DSI_DP3 / PD8",
+      "rawGpio": "PD8",
+      "type": "gpio",
+      "socPin": "PD8",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D12"
+        },
+        {
+          "mode": 3,
+          "name": "LVDS0-V3P"
+        },
+        {
+          "mode": 4,
+          "name": "DSI-D3P"
+        },
+        {
+          "mode": 5,
+          "name": "UART4-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT8"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 53
+    },
+    {
+      "id": "j1-47",
+      "number": 47,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 54
+    },
+    {
+      "id": "j1-48",
+      "number": 48,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 55
+    },
+    {
+      "id": "j1-49",
+      "number": 49,
+      "connector": "J1",
+      "signal": "RGMII_RXCTL",
+      "originalSignal": "RGMII_RXCTL",
+      "normalizedSignal": "PE0 / PE0_RGMII_RXCTL",
+      "rawGpio": "PE0",
+      "type": "gpio",
+      "socPin": "PE0",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-HSYNC"
+        },
+        {
+          "mode": 3,
+          "name": "UART2-RTS"
+        },
+        {
+          "mode": 4,
+          "name": "TWI1-SCK"
+        },
+        {
+          "mode": 5,
+          "name": "LCD0-HSYNC"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-RXCTRL/RMII-CRS-DV"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT0"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 56
+    },
+    {
+      "id": "j1-50",
+      "number": 50,
+      "connector": "J1",
+      "signal": "RGMII_RXCK",
+      "originalSignal": "RGMII_RXCK",
+      "normalizedSignal": "PE15 / PE15_RGMII_RXCK",
+      "rawGpio": "PE15",
+      "type": "gpio",
+      "socPin": "PE15",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 57
+    },
+    {
+      "id": "j1-51",
+      "number": 51,
+      "connector": "J1",
+      "signal": "RGMII_RXD2",
+      "originalSignal": "RGMII_RXD2",
+      "normalizedSignal": "PE13 / PE13_RGMII_RXD2",
+      "rawGpio": "PE13",
+      "type": "gpio",
+      "socPin": "PE13",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "TWI2-SDA"
+        },
+        {
+          "mode": 3,
+          "name": "PWM5"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": "DMIC-DATA3"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-RXD2"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT13"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 58
+    },
+    {
+      "id": "j1-52",
+      "number": 52,
+      "connector": "J1",
+      "signal": "RGMII_RXD0",
+      "originalSignal": "RGMII_RXD0",
+      "normalizedSignal": "PE1 / PE1_RGMII_RXD0",
+      "rawGpio": "PE1",
+      "type": "gpio",
+      "socPin": "PE1",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-VSYNC"
+        },
+        {
+          "mode": 3,
+          "name": "UART2-CTS"
+        },
+        {
+          "mode": 4,
+          "name": "TWI1-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "LCD0-VSYNC"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-RXD0/\nRMII-RXD0"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT1"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 59
+    },
+    {
+      "id": "j1-53",
+      "number": 53,
+      "connector": "J1",
+      "signal": "RGMII_RXD1",
+      "originalSignal": "RGMII_RXD1",
+      "normalizedSignal": "PE2 / PE2_RGMII_RXD1",
+      "rawGpio": "PE2",
+      "type": "gpio",
+      "socPin": "PE2",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-PCLK"
+        },
+        {
+          "mode": 3,
+          "name": "UART2-TX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI0-SCK"
+        },
+        {
+          "mode": 5,
+          "name": "CLK-FANOUT0"
+        },
+        {
+          "mode": 6,
+          "name": "UART0-TX"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-RXD1/ RMII-RXD1"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT2"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 60
+    },
+    {
+      "id": "j1-54",
+      "number": 54,
+      "connector": "J1",
+      "signal": "LRADC",
+      "originalSignal": "LRADC",
+      "normalizedSignal": "LRADC",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 61
+    },
+    {
+      "id": "j1-55",
+      "number": 55,
+      "connector": "J1",
+      "signal": "RGMII_RXD3",
+      "originalSignal": "RGMII_RXD3",
+      "normalizedSignal": "PE14 / PE14_RGMII_RXD3",
+      "rawGpio": "PE14",
+      "type": "gpio",
+      "socPin": "PE14",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 62
+    },
+    {
+      "id": "j1-56",
+      "number": 56,
+      "connector": "J1",
+      "signal": "RGMII_TXCK",
+      "originalSignal": "RGMII_TXCK",
+      "normalizedSignal": "PE3 / PE3_RGMII_TXCK",
+      "rawGpio": "PE3",
+      "type": "gpio",
+      "socPin": "PE3",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-MCLK"
+        },
+        {
+          "mode": 3,
+          "name": "UART2-RX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI0-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "CLK-FANOUT1"
+        },
+        {
+          "mode": 6,
+          "name": "UART0-RX"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-TXCK/ RMII-TXCK"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT3"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 63
+    },
+    {
+      "id": "j1-57",
+      "number": 57,
+      "connector": "J1",
+      "signal": "RGMII_TXCTL",
+      "originalSignal": "RGMII_TXCTL",
+      "normalizedSignal": "PE6 / PE6_RGMII_TXCTL",
+      "rawGpio": "PE6",
+      "type": "gpio",
+      "socPin": "PE6",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D2"
+        },
+        {
+          "mode": 3,
+          "name": "UART5-TX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI3-SCK"
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": "D-JTAG-DO"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-TXCTRL/RMII-TXEN"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT6"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 64
+    },
+    {
+      "id": "j1-58",
+      "number": 58,
+      "connector": "J1",
+      "signal": "RGMII_TXD0",
+      "originalSignal": "RGMII_TXD0",
+      "normalizedSignal": "PE4 / PE4_RGMII_TXD0",
+      "rawGpio": "PE4",
+      "type": "gpio",
+      "socPin": "PE4",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D0"
+        },
+        {
+          "mode": 3,
+          "name": "UART4-TX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI2-SCK"
+        },
+        {
+          "mode": 5,
+          "name": "CLK-FANOUT2"
+        },
+        {
+          "mode": 6,
+          "name": "D-JTAG-MS"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-TXD0/ RMII-TXD0"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT4"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 65
+    },
+    {
+      "id": "j1-59",
+      "number": 59,
+      "connector": "J1",
+      "signal": "RGMII_TXD1",
+      "originalSignal": "RGMII_TXD1",
+      "normalizedSignal": "PE5 / PE5_RGMII_TXD1",
+      "rawGpio": "PE5",
+      "type": "gpio",
+      "socPin": "PE5",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D1"
+        },
+        {
+          "mode": 3,
+          "name": "UART4-RX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI2-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "LEDC-DO"
+        },
+        {
+          "mode": 6,
+          "name": "D-JTAG-DI"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-TXD1/ RMII-TXD1"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT5"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 66
+    },
+    {
+      "id": "j1-60",
+      "number": 60,
+      "connector": "J1",
+      "signal": "RGMII_TXD2",
+      "originalSignal": "RGMII_TXD2",
+      "normalizedSignal": "PE11 / PE11_RGMII_TXD2",
+      "rawGpio": "PE11",
+      "type": "gpio",
+      "socPin": "PE11",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D7"
+        },
+        {
+          "mode": 3,
+          "name": "UART1-RX"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": "JTAG-CK"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-TXD2"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT11"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 67
+    },
+    {
+      "id": "j1-61",
+      "number": 61,
+      "connector": "J1",
+      "signal": "RGMII_TXD3",
+      "originalSignal": "RGMII_TXD3",
+      "normalizedSignal": "PE12 / PE12_RGMII_TXD3",
+      "rawGpio": "PE12",
+      "type": "gpio",
+      "socPin": "PE12",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "TWI2-SCK"
+        },
+        {
+          "mode": 3,
+          "name": "NCSI0-FIELD"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-TXD3"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT12"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 68
+    },
+    {
+      "id": "j1-62",
+      "number": 62,
+      "connector": "J1",
+      "signal": "TP-Y2 / TP_Y2",
+      "originalSignal": "TP-Y2 / TP_Y2",
+      "normalizedSignal": "TP-Y2 / TP_Y2",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 69
+    },
+    {
+      "id": "j1-63",
+      "number": 63,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 70
+    },
+    {
+      "id": "j1-64",
+      "number": 64,
+      "connector": "J1",
+      "signal": "I2C2_SCL",
+      "originalSignal": "I2C2_SCL",
+      "normalizedSignal": "PC0_I2C2_SCL / PC0",
+      "rawGpio": "PC0",
+      "type": "gpio",
+      "socPin": "PC0",
+      "cpuBall": null,
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 71
+    },
+    {
+      "id": "j1-65",
+      "number": 65,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 72
+    },
+    {
+      "id": "j1-66",
+      "number": 66,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 73
+    },
+    {
+      "id": "j1-67",
+      "number": 67,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 74
+    },
+    {
+      "id": "j1-68",
+      "number": 68,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 75
+    },
+    {
+      "id": "j1-69",
+      "number": 69,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 76
+    },
+    {
+      "id": "j1-70",
+      "number": 70,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 77
+    },
+    {
+      "id": "j1-71",
+      "number": 71,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 78
+    },
+    {
+      "id": "j1-72",
+      "number": 72,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 79
+    },
+    {
+      "id": "j1-73",
+      "number": 73,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 80
+    },
+    {
+      "id": "j1-74",
+      "number": 74,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 81
+    },
+    {
+      "id": "j1-75",
+      "number": 75,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 82
+    },
+    {
+      "id": "j1-76",
+      "number": 76,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 83
+    },
+    {
+      "id": "j1-77",
+      "number": 77,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 84
+    },
+    {
+      "id": "j1-78",
+      "number": 78,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 85
+    },
+    {
+      "id": "j1-79",
+      "number": 79,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 86
+    },
+    {
+      "id": "j1-80",
+      "number": 80,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 87
+    },
+    {
+      "id": "j1-81",
+      "number": 81,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 88
+    },
+    {
+      "id": "j1-82",
+      "number": 82,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 89
+    },
+    {
+      "id": "j1-83",
+      "number": 83,
+      "connector": "J1",
+      "signal": "USB1-DP / USB1_DP",
+      "originalSignal": "USB1-DP / USB1_DP",
+      "normalizedSignal": "USB1-DP / USB1_DP",
+      "rawGpio": "—",
+      "type": "usb",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 90
+    },
+    {
+      "id": "j1-84",
+      "number": 84,
+      "connector": "J1",
+      "signal": "USB1-DM / USB1_DM",
+      "originalSignal": "USB1-DM / USB1_DM",
+      "normalizedSignal": "USB1-DM / USB1_DM",
+      "rawGpio": "—",
+      "type": "usb",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 91
+    },
+    {
+      "id": "j1-85",
+      "number": 85,
+      "connector": "J1",
+      "signal": "USB0-DP / USB0_DP",
+      "originalSignal": "USB0-DP / USB0_DP",
+      "normalizedSignal": "USB0-DP / USB0_DP",
+      "rawGpio": "—",
+      "type": "usb",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 92
+    },
+    {
+      "id": "j1-86",
+      "number": 86,
+      "connector": "J1",
+      "signal": "USB0-DM / USB0_DM",
+      "originalSignal": "USB0-DM / USB0_DM",
+      "normalizedSignal": "USB0-DM / USB0_DM",
+      "rawGpio": "—",
+      "type": "usb",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 93
+    },
+    {
+      "id": "j1-87",
+      "number": 87,
+      "connector": "J1",
+      "signal": "LINEOUTLP",
+      "originalSignal": "LINEOUTLP",
+      "normalizedSignal": "LINEOUTLP",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 94
+    },
+    {
+      "id": "j1-88",
+      "number": 88,
+      "connector": "J1",
+      "signal": "LINEOUTLN",
+      "originalSignal": "LINEOUTLN",
+      "normalizedSignal": "LINEOUTLN",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 95
+    },
+    {
+      "id": "j1-89",
+      "number": 89,
+      "connector": "J1",
+      "signal": "GPADC1",
+      "originalSignal": "GPADC1",
+      "normalizedSignal": "GPADC1",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 96
+    },
+    {
+      "id": "j1-90",
+      "number": 90,
+      "connector": "J1",
+      "signal": "GPADC0",
+      "originalSignal": "GPADC0",
+      "normalizedSignal": "GPADC0",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 97
+    },
+    {
+      "id": "j1-91",
+      "number": 91,
+      "connector": "J1",
+      "signal": "RGMII_MDC",
+      "originalSignal": "RGMII_MDC",
+      "normalizedSignal": "PE8 / PE8_RGMII_MDC",
+      "rawGpio": "PE8",
+      "type": "gpio",
+      "socPin": "PE8",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D4"
+        },
+        {
+          "mode": 3,
+          "name": "UART1-RTS"
+        },
+        {
+          "mode": 4,
+          "name": "PWM2"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-TX"
+        },
+        {
+          "mode": 6,
+          "name": "JTAG-MS"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "MDC"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT8"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 98
+    },
+    {
+      "id": "j1-92",
+      "number": 92,
+      "connector": "J1",
+      "signal": "RGMII_MDIO",
+      "originalSignal": "RGMII_MDIO",
+      "normalizedSignal": "PE9 / PE9_RGMII_MDIO",
+      "rawGpio": "PE9",
+      "type": "gpio",
+      "socPin": "PE9",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D5"
+        },
+        {
+          "mode": 3,
+          "name": "UART1-CTS"
+        },
+        {
+          "mode": 4,
+          "name": "PWM3"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-RX"
+        },
+        {
+          "mode": 6,
+          "name": "JTAG-DI"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "MDIO"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT9"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 99
+    },
+    {
+      "id": "j1-93",
+      "number": 93,
+      "connector": "J1",
+      "signal": "EPHY_CLK_25M",
+      "originalSignal": "EPHY_CLK_25M",
+      "normalizedSignal": "PE10_EPHY_CLK_25M / PE10",
+      "rawGpio": "PE10",
+      "type": "gpio",
+      "socPin": "PE10",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D6"
+        },
+        {
+          "mode": 3,
+          "name": "UART1-TX"
+        },
+        {
+          "mode": 4,
+          "name": "PWM4"
+        },
+        {
+          "mode": 5,
+          "name": "IR-RX"
+        },
+        {
+          "mode": 6,
+          "name": "JTAG-DO"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "EPHY-25M"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT10"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 100
+    },
+    {
+      "id": "j1-94",
+      "number": 94,
+      "connector": "J1",
+      "signal": "RGMII_CLKIN_125M",
+      "originalSignal": "RGMII_CLKIN_125M",
+      "normalizedSignal": "PE7 / PE7_RGMII_CLKIN_125M",
+      "rawGpio": "PE7",
+      "type": "gpio",
+      "socPin": "PE7",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "NCSI0-D3"
+        },
+        {
+          "mode": 3,
+          "name": "UART5-RX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI3-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "OWA-OUT"
+        },
+        {
+          "mode": 6,
+          "name": "D-JTAG-CK"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": "RGMII-CLKIN/RMII-RXER"
+        },
+        {
+          "mode": 14,
+          "name": "PE-EINT7"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 101
+    },
+    {
+      "id": "j1-95",
+      "number": 95,
+      "connector": "J1",
+      "signal": "TP-X1 / TP_X1",
+      "originalSignal": "TP-X1 / TP_X1",
+      "normalizedSignal": "TP-X1 / TP_X1",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 102
+    },
+    {
+      "id": "j1-96",
+      "number": 96,
+      "connector": "J1",
+      "signal": "TP-X2 / TP_X2",
+      "originalSignal": "TP-X2 / TP_X2",
+      "normalizedSignal": "TP-X2 / TP_X2",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 103
+    },
+    {
+      "id": "j1-97",
+      "number": 97,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 104
+    },
+    {
+      "id": "j1-98",
+      "number": 98,
+      "connector": "J1",
+      "signal": "I2C2_SDA",
+      "originalSignal": "I2C2_SDA",
+      "normalizedSignal": "PC1_I2C2_SDA / PC1",
+      "rawGpio": "PC1",
+      "type": "gpio",
+      "socPin": "PC1",
+      "cpuBall": null,
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 105
+    },
+    {
+      "id": "j1-99",
+      "number": 99,
+      "connector": "J1",
+      "signal": "TP-Y1 / TP_Y1",
+      "originalSignal": "TP-Y1 / TP_Y1",
+      "normalizedSignal": "TP-Y1 / TP_Y1",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 106
+    },
+    {
+      "id": "j1-100",
+      "number": 100,
+      "connector": "J1",
+      "signal": "RESET",
+      "originalSignal": "RESET",
+      "normalizedSignal": "RESET",
+      "rawGpio": "—",
+      "type": "system",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 107
+    },
+    {
+      "id": "j1-101",
+      "number": 101,
+      "connector": "J1",
+      "signal": "AP_CK24M_OUT",
+      "originalSignal": "AP_CK24M_OUT",
+      "normalizedSignal": "AP_CK24M_OUT",
+      "rawGpio": "—",
+      "type": "system",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 108
+    },
+    {
+      "id": "j1-102",
+      "number": 102,
+      "connector": "J1",
+      "signal": "SDC0_DET",
+      "originalSignal": "SDC0_DET",
+      "normalizedSignal": "PF6_SDC0_DET",
+      "rawGpio": "PF6",
+      "type": "gpio",
+      "socPin": "PF6",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": "OWA-OUT"
+        },
+        {
+          "mode": 4,
+          "name": "IR-RX"
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-MCLK"
+        },
+        {
+          "mode": 6,
+          "name": "PWM5"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT6"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 109
+    },
+    {
+      "id": "j1-103",
+      "number": 103,
+      "connector": "J1",
+      "signal": "SDC0_D1",
+      "originalSignal": "SDC0_D1",
+      "normalizedSignal": "PF0 / PF0_SDC0_D1",
+      "rawGpio": "PF0",
+      "type": "gpio",
+      "socPin": "PF0",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC0-D1"
+        },
+        {
+          "mode": 3,
+          "name": "JTAG-MS"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-DOUT1"
+        },
+        {
+          "mode": 6,
+          "name": "I2S2-DIN0"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT0"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 110
+    },
+    {
+      "id": "j1-104",
+      "number": 104,
+      "connector": "J1",
+      "signal": "SDC0_D0",
+      "originalSignal": "SDC0_D0",
+      "normalizedSignal": "PF1 / PF1_SDC0_D0",
+      "rawGpio": "PF1",
+      "type": "gpio",
+      "socPin": "PF1",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC0-D0"
+        },
+        {
+          "mode": 3,
+          "name": "JTAG-DI"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-DOUT0"
+        },
+        {
+          "mode": 6,
+          "name": "I2S2-DIN1"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT1"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 111
+    },
+    {
+      "id": "j1-105",
+      "number": 105,
+      "connector": "J1",
+      "signal": "SDC0_CLK",
+      "originalSignal": "SDC0_CLK",
+      "normalizedSignal": "PF2 / PF2_SDC0_CLK",
+      "rawGpio": "PF2",
+      "type": "gpio",
+      "socPin": "PF2",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC0-CLK"
+        },
+        {
+          "mode": 3,
+          "name": "UART0-TX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI0-SCK"
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT2"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 112
+    },
+    {
+      "id": "j1-106",
+      "number": 106,
+      "connector": "J1",
+      "signal": "SDC0_CMD",
+      "originalSignal": "SDC0_CMD",
+      "normalizedSignal": "PF3 / PF3_SDC0_CMD",
+      "rawGpio": "PF3",
+      "type": "gpio",
+      "socPin": "PF3",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC0-CMD"
+        },
+        {
+          "mode": 3,
+          "name": "JTAG-DO"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-BCLK"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT3"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 113
+    },
+    {
+      "id": "j1-107",
+      "number": 107,
+      "connector": "J1",
+      "signal": "SDC0_D3",
+      "originalSignal": "SDC0_D3",
+      "normalizedSignal": "PF4 / PF4_SDC0_D3",
+      "rawGpio": "PF4",
+      "type": "gpio",
+      "socPin": "PF4",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC0-D3"
+        },
+        {
+          "mode": 3,
+          "name": "UART0-RX"
+        },
+        {
+          "mode": 4,
+          "name": "TWI0-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "PWM6"
+        },
+        {
+          "mode": 6,
+          "name": "IR-TX"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT4"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 114
+    },
+    {
+      "id": "j1-108",
+      "number": 108,
+      "connector": "J1",
+      "signal": "SDC0_D2",
+      "originalSignal": "SDC0_D2",
+      "normalizedSignal": "PF5 / PF5_SDC0_D2",
+      "rawGpio": "PF5",
+      "type": "gpio",
+      "socPin": "PF5",
+      "cpuBall": null,
+      "bank": "PF",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC0-D2"
+        },
+        {
+          "mode": 3,
+          "name": "JTAG-CK"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-LRCK"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PF-EINT5"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 115
+    },
+    {
+      "id": "j1-109",
+      "number": 109,
+      "connector": "J1",
+      "signal": "GND",
+      "originalSignal": "GND",
+      "normalizedSignal": "GND",
+      "rawGpio": "—",
+      "type": "ground",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 116
+    },
+    {
+      "id": "j1-110",
+      "number": 110,
+      "connector": "J1",
+      "signal": "GND",
+      "originalSignal": "GND",
+      "normalizedSignal": "GND",
+      "rawGpio": "—",
+      "type": "ground",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 117
+    },
+    {
+      "id": "j1-111",
+      "number": 111,
+      "connector": "J1",
+      "signal": "VBUS / VCC",
+      "originalSignal": "VBUS / VCC",
+      "normalizedSignal": "VBUS / VCC",
+      "rawGpio": "—",
+      "type": "power",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 118
+    },
+    {
+      "id": "j1-112",
+      "number": 112,
+      "connector": "J1",
+      "signal": "VBUS / VCC",
+      "originalSignal": "VBUS / VCC",
+      "normalizedSignal": "VBUS / VCC",
+      "rawGpio": "—",
+      "type": "power",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 119
+    },
+    {
+      "id": "j1-113",
+      "number": 113,
+      "connector": "J1",
+      "signal": "CAN1_RX",
+      "originalSignal": "CAN1_RX",
+      "normalizedSignal": "PB5_CAN1_RX / PB5",
+      "rawGpio": "PB5",
+      "type": "gpio",
+      "socPin": "PB5",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D9"
+        },
+        {
+          "mode": 3,
+          "name": "I2S2-BCLK"
+        },
+        {
+          "mode": 4,
+          "name": "TWI1-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "PWM0"
+        },
+        {
+          "mode": 6,
+          "name": "LCD0-D21"
+        },
+        {
+          "mode": 7,
+          "name": "UART5-RX"
+        },
+        {
+          "mode": 8,
+          "name": "CAN1_RX0"
+        },
+        {
+          "mode": 14,
+          "name": "PB-EINT5"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 120
+    },
+    {
+      "id": "j1-114",
+      "number": 114,
+      "connector": "J1",
+      "signal": "LINEOUTRP",
+      "originalSignal": "LINEOUTRP",
+      "normalizedSignal": "LINEOUTRP",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 121
+    },
+    {
+      "id": "j1-115",
+      "number": 115,
+      "connector": "J1",
+      "signal": "LINEOUTRN",
+      "originalSignal": "LINEOUTRN",
+      "normalizedSignal": "LINEOUTRN",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 122
+    },
+    {
+      "id": "j1-116",
+      "number": 116,
+      "connector": "J1",
+      "signal": "UART3_TX",
+      "originalSignal": "UART3_TX",
+      "normalizedSignal": "PB6 / PB6_UART3_TX",
+      "rawGpio": "PB6",
+      "type": "gpio",
+      "socPin": "PB6",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D16"
+        },
+        {
+          "mode": 3,
+          "name": "I2S2-LRCK"
+        },
+        {
+          "mode": 4,
+          "name": "TWI3-SCK"
+        },
+        {
+          "mode": 5,
+          "name": "PWM1"
+        },
+        {
+          "mode": 6,
+          "name": "LCD0-D22"
+        },
+        {
+          "mode": 7,
+          "name": "UART3-TX"
+        },
+        {
+          "mode": 8,
+          "name": "CPUBIST0"
+        },
+        {
+          "mode": 14,
+          "name": "PB-EINT6"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 123
+    },
+    {
+      "id": "j1-117",
+      "number": 117,
+      "connector": "J1",
+      "signal": "UART3_RX",
+      "originalSignal": "UART3_RX",
+      "normalizedSignal": "PB7 / PB7_UART3_RX",
+      "rawGpio": "PB7",
+      "type": "gpio",
+      "socPin": "PB7",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D17"
+        },
+        {
+          "mode": 3,
+          "name": "I2S2-MCLK"
+        },
+        {
+          "mode": 4,
+          "name": "TWI3-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "IR-RX"
+        },
+        {
+          "mode": 6,
+          "name": "LCD0-D23"
+        },
+        {
+          "mode": 7,
+          "name": "UART3-RX"
+        },
+        {
+          "mode": 8,
+          "name": "CPUBIST1"
+        },
+        {
+          "mode": 14,
+          "name": "PB-EINT7"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 124
+    },
+    {
+      "id": "j1-118",
+      "number": 118,
+      "connector": "J1",
+      "signal": "CAN1_TX",
+      "originalSignal": "CAN1_TX",
+      "normalizedSignal": "PB4_CAN1_TX / PB4",
+      "rawGpio": "PB4",
+      "type": "gpio",
+      "socPin": "PB4",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D8"
+        },
+        {
+          "mode": 3,
+          "name": "I2S2-DOUT0"
+        },
+        {
+          "mode": 4,
+          "name": "TWI1-SCK"
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-DIN1"
+        },
+        {
+          "mode": 6,
+          "name": "LCD0-D20"
+        },
+        {
+          "mode": 7,
+          "name": "UART5-TX"
+        },
+        {
+          "mode": 8,
+          "name": "CAN1_TX0"
+        },
+        {
+          "mode": 14,
+          "name": "PB-EINT4"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 125
+    },
+    {
+      "id": "j1-119",
+      "number": 119,
+      "connector": "J1",
+      "signal": "CTP_RST",
+      "originalSignal": "CTP_RST",
+      "normalizedSignal": "PE17_CTP_RST / PE17",
+      "rawGpio": "PE17",
+      "type": "gpio",
+      "socPin": "PE17",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 126
+    },
+    {
+      "id": "j1-120",
+      "number": 120,
+      "connector": "J1",
+      "signal": "CTP_INT",
+      "originalSignal": "CTP_INT",
+      "normalizedSignal": "PB10_CTP_INT / PB10",
+      "rawGpio": "PB10",
+      "type": "gpio",
+      "socPin": "PB10",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 127
+    },
+    {
+      "id": "j1-121",
+      "number": 121,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 128
+    },
+    {
+      "id": "j1-122",
+      "number": 122,
+      "connector": "J1",
+      "signal": "NMI",
+      "originalSignal": "NMI",
+      "normalizedSignal": "NMI",
+      "rawGpio": "—",
+      "type": "system",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 129
+    },
+    {
+      "id": "j1-123",
+      "number": 123,
+      "connector": "J1",
+      "signal": "UART2_TX",
+      "originalSignal": "UART2_TX",
+      "normalizedSignal": "PB0 / PB0_UART2_TX",
+      "rawGpio": "PB0",
+      "type": "gpio",
+      "socPin": "PB0",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 130
+    },
+    {
+      "id": "j1-124",
+      "number": 124,
+      "connector": "J1",
+      "signal": "UART2_RX",
+      "originalSignal": "UART2_RX",
+      "normalizedSignal": "PB1 / PB1_UART2_RX",
+      "rawGpio": "PB1",
+      "type": "gpio",
+      "socPin": "PB1",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 131
+    },
+    {
+      "id": "j1-125",
+      "number": 125,
+      "connector": "J1",
+      "signal": "PHYRSTB",
+      "originalSignal": "PHYRSTB",
+      "normalizedSignal": "PE16 / PE16_PHYRSTB",
+      "rawGpio": "PE16",
+      "type": "gpio",
+      "socPin": "PE16",
+      "cpuBall": null,
+      "bank": "PE",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "Excel 的复用源表未列出该 GPIO；空白不能解释为该引脚没有复用功能。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 132
+    },
+    {
+      "id": "j1-126",
+      "number": 126,
+      "connector": "J1",
+      "signal": "CAN0_TX",
+      "originalSignal": "CAN0_TX",
+      "normalizedSignal": "PB2_CAN0_TX / PB2",
+      "rawGpio": "PB2",
+      "type": "gpio",
+      "socPin": "PB2",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D0"
+        },
+        {
+          "mode": 3,
+          "name": "I2S2-DOUT2"
+        },
+        {
+          "mode": 4,
+          "name": "TWI0-SDA"
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-DIN2"
+        },
+        {
+          "mode": 6,
+          "name": "LCD0-D18"
+        },
+        {
+          "mode": 7,
+          "name": "UART4-TX"
+        },
+        {
+          "mode": 8,
+          "name": "CAN0_TX0"
+        },
+        {
+          "mode": 14,
+          "name": "PB-EINT2"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 133
+    },
+    {
+      "id": "j1-127",
+      "number": 127,
+      "connector": "J1",
+      "signal": "CAN0_RX",
+      "originalSignal": "CAN0_RX",
+      "normalizedSignal": "PB3_CAN0_RX / PB3",
+      "rawGpio": "PB3",
+      "type": "gpio",
+      "socPin": "PB3",
+      "cpuBall": null,
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-D1"
+        },
+        {
+          "mode": 3,
+          "name": "I2S2-DOUT1"
+        },
+        {
+          "mode": 4,
+          "name": "TWI0-SCK"
+        },
+        {
+          "mode": 5,
+          "name": "I2S2-DIN0"
+        },
+        {
+          "mode": 6,
+          "name": "LCD0-D19"
+        },
+        {
+          "mode": 7,
+          "name": "UART4-RX"
+        },
+        {
+          "mode": 8,
+          "name": "CAN0_RX0"
+        },
+        {
+          "mode": 14,
+          "name": "PB-EINT3"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 134
+    },
+    {
+      "id": "j1-128",
+      "number": 128,
+      "connector": "J1",
+      "signal": "FEL",
+      "originalSignal": "FEL",
+      "normalizedSignal": "FEL",
+      "rawGpio": "—",
+      "type": "system",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 135
+    },
+    {
+      "id": "j1-129",
+      "number": 129,
+      "connector": "J1",
+      "signal": "LINEINL",
+      "originalSignal": "LINEINL",
+      "normalizedSignal": "LINEINL",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 136
+    },
+    {
+      "id": "j1-130",
+      "number": 130,
+      "connector": "J1",
+      "signal": "LINEINR",
+      "originalSignal": "LINEINR",
+      "normalizedSignal": "LINEINR",
+      "rawGpio": "—",
+      "type": "analog",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 137
+    },
+    {
+      "id": "j1-131",
+      "number": 131,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 138
+    },
+    {
+      "id": "j1-132",
+      "number": 132,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 139
+    },
+    {
+      "id": "j1-133",
+      "number": 133,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 140
+    },
+    {
+      "id": "j1-134",
+      "number": 134,
+      "connector": "J1",
+      "signal": "GND",
+      "originalSignal": "GND",
+      "normalizedSignal": "GND",
+      "rawGpio": "—",
+      "type": "ground",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 141
+    },
+    {
+      "id": "j1-135",
+      "number": 135,
+      "connector": "J1",
+      "signal": "LDOA_OUT / VDD-1V8",
+      "originalSignal": "LDOA_OUT / VDD-1V8",
+      "normalizedSignal": "LDOA_OUT / VDD-1V8",
+      "rawGpio": "—",
+      "type": "power",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 142
+    },
+    {
+      "id": "j1-136",
+      "number": 136,
+      "connector": "J1",
+      "signal": "VCC_3V3 / VDD-3V3",
+      "originalSignal": "VCC_3V3 / VDD-3V3",
+      "normalizedSignal": "VCC_3V3 / VDD-3V3",
+      "rawGpio": "—",
+      "type": "power",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 143
+    },
+    {
+      "id": "j1-137",
+      "number": 137,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 144
+    },
+    {
+      "id": "j1-138",
+      "number": 138,
+      "connector": "J1",
+      "signal": "RPI_SCL",
+      "originalSignal": "RPI_SCL",
+      "normalizedSignal": "PD20 / PD20_RPI_SCL",
+      "rawGpio": "PD20",
+      "type": "gpio",
+      "socPin": "PD20",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-HSYNC"
+        },
+        {
+          "mode": 3,
+          "name": "TWI2-SCK"
+        },
+        {
+          "mode": 4,
+          "name": "DMIC-CLK"
+        },
+        {
+          "mode": 5,
+          "name": "PWM4"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT20"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 145
+    },
+    {
+      "id": "j1-139",
+      "number": 139,
+      "connector": "J1",
+      "signal": "RPI_SDA",
+      "originalSignal": "RPI_SDA",
+      "normalizedSignal": "PD21 / PD21_RPI_SDA",
+      "rawGpio": "PD21",
+      "type": "gpio",
+      "socPin": "PD21",
+      "cpuBall": null,
+      "bank": "PD",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "LCD0-VSYNC"
+        },
+        {
+          "mode": 3,
+          "name": "TWI2-SDA"
+        },
+        {
+          "mode": 4,
+          "name": "UART1-TX"
+        },
+        {
+          "mode": 5,
+          "name": "PWM5"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PD-EINT21"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 146
+    },
+    {
+      "id": "j1-140",
+      "number": 140,
+      "connector": "J1",
+      "signal": "未标注",
+      "originalSignal": "未标注",
+      "normalizedSignal": "未标注",
+      "rawGpio": "—",
+      "type": "unmarked",
+      "socPin": null,
+      "cpuBall": null,
+      "bank": null,
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "无 GPIO 标识",
+      "note": "原工程功能栏为“未标注”，不等同于 NC 或可任意使用。",
+      "sourceSheet": "J1引脚表",
+      "sourceRow": 147
+    }
+  ],
+  "internalPins": [
+    {
+      "id": "internal-pc2",
+      "number": null,
+      "connector": null,
+      "signal": "SDC2-CLK / SPI0_CLK",
+      "originalSignal": "SDC2-CLK / SPI0_CLK",
+      "normalizedSignal": null,
+      "rawGpio": "PC2",
+      "type": "gpio",
+      "socPin": "PC2",
+      "cpuBall": "G3",
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SPI0-CLK"
+        },
+        {
+          "mode": 3,
+          "name": "SDC2-CLK"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PC-EINT2"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 8
+    },
+    {
+      "id": "internal-pc3",
+      "number": null,
+      "connector": null,
+      "signal": "SDC2-CMD / SPI0_CS0",
+      "originalSignal": "SDC2-CMD / SPI0_CS0",
+      "normalizedSignal": null,
+      "rawGpio": "PC3",
+      "type": "gpio",
+      "socPin": "PC3",
+      "cpuBall": "G2",
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SPI0-CS0"
+        },
+        {
+          "mode": 3,
+          "name": "SDC2-CMD"
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PC-EINT3"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 9
+    },
+    {
+      "id": "internal-pc4",
+      "number": null,
+      "connector": null,
+      "signal": "SDC2-D2 / SPI0_MOSI",
+      "originalSignal": "SDC2-D2 / SPI0_MOSI",
+      "normalizedSignal": null,
+      "rawGpio": "PC4",
+      "type": "gpio",
+      "socPin": "PC4",
+      "cpuBall": "H3",
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SPI0-MOSI"
+        },
+        {
+          "mode": 3,
+          "name": "SDC2-D2"
+        },
+        {
+          "mode": 4,
+          "name": "BOOT-SEL0"
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PC-EINT4"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 10
+    },
+    {
+      "id": "internal-pc5",
+      "number": null,
+      "connector": null,
+      "signal": "SDC2-D1 / SPI0_MISO",
+      "originalSignal": "SDC2-D1 / SPI0_MISO",
+      "normalizedSignal": null,
+      "rawGpio": "PC5",
+      "type": "gpio",
+      "socPin": "PC5",
+      "cpuBall": "F5",
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SPI0-MISO"
+        },
+        {
+          "mode": 3,
+          "name": "SDC2-D1"
+        },
+        {
+          "mode": 4,
+          "name": "BOOT-SEL1"
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PC-EINT5"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 11
+    },
+    {
+      "id": "internal-pc6",
+      "number": null,
+      "connector": null,
+      "signal": "SDC2-D0 / SPI0_WP",
+      "originalSignal": "SDC2-D0 / SPI0_WP",
+      "normalizedSignal": null,
+      "rawGpio": "PC6",
+      "type": "gpio",
+      "socPin": "PC6",
+      "cpuBall": "G6",
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SPI0-WP"
+        },
+        {
+          "mode": 3,
+          "name": "SDC2-D0"
+        },
+        {
+          "mode": 4,
+          "name": "UART3-TX"
+        },
+        {
+          "mode": 5,
+          "name": "TWI3-SCK"
+        },
+        {
+          "mode": 6,
+          "name": "DBG-CLK"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PC-EINT6"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 12
+    },
+    {
+      "id": "internal-pc7",
+      "number": null,
+      "connector": null,
+      "signal": "SDC2-D3 / SPI0_HOLD",
+      "originalSignal": "SDC2-D3 / SPI0_HOLD",
+      "normalizedSignal": null,
+      "rawGpio": "PC7",
+      "type": "gpio",
+      "socPin": "PC7",
+      "cpuBall": "G5",
+      "bank": "PC",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SPI0-HOLD"
+        },
+        {
+          "mode": 3,
+          "name": "SDC2-D3"
+        },
+        {
+          "mode": 4,
+          "name": "UART3-RX"
+        },
+        {
+          "mode": 5,
+          "name": "TWI3-SDA"
+        },
+        {
+          "mode": 6,
+          "name": "TCON-TRIG"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PC-EINT7"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 13
+    },
+    {
+      "id": "internal-pb12",
+      "number": null,
+      "connector": null,
+      "signal": "PB12 / WL_REG_ON",
+      "originalSignal": "PB12 / WL_REG_ON",
+      "normalizedSignal": null,
+      "rawGpio": "PB12",
+      "type": "gpio",
+      "socPin": "PB12",
+      "cpuBall": "F16",
+      "bank": "PB",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。 Excel 的复用源表未列出该 GPIO。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 14
+    },
+    {
+      "id": "internal-pg0",
+      "number": null,
+      "connector": null,
+      "signal": "PG0 / SDIO_CLK",
+      "originalSignal": "PG0 / SDIO_CLK",
+      "normalizedSignal": null,
+      "rawGpio": "PG0",
+      "type": "gpio",
+      "socPin": "PG0",
+      "cpuBall": "B2",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC1-CLK"
+        },
+        {
+          "mode": 3,
+          "name": "UART3-TX"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-RXCTRL/ RMII-CRS-DV"
+        },
+        {
+          "mode": 5,
+          "name": "PWM7"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT0"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 15
+    },
+    {
+      "id": "internal-pg1",
+      "number": null,
+      "connector": null,
+      "signal": "PG1 / SDIO_CMD",
+      "originalSignal": "PG1 / SDIO_CMD",
+      "normalizedSignal": null,
+      "rawGpio": "PG1",
+      "type": "gpio",
+      "socPin": "PG1",
+      "cpuBall": "B3",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC1-CMD"
+        },
+        {
+          "mode": 3,
+          "name": "UART3-RX"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-RXD0/ RMII-RXD0"
+        },
+        {
+          "mode": 5,
+          "name": "PWM6"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT1"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 16
+    },
+    {
+      "id": "internal-pg2",
+      "number": null,
+      "connector": null,
+      "signal": "PG2 / SDIO_D0",
+      "originalSignal": "PG2 / SDIO_D0",
+      "normalizedSignal": null,
+      "rawGpio": "PG2",
+      "type": "gpio",
+      "socPin": "PG2",
+      "cpuBall": "A3",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC1-D0"
+        },
+        {
+          "mode": 3,
+          "name": "UART3-RTS"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-RXD1/ RMII-RXD1"
+        },
+        {
+          "mode": 5,
+          "name": "UART4-TX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT2"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 17
+    },
+    {
+      "id": "internal-pg3",
+      "number": null,
+      "connector": null,
+      "signal": "PG3 / SDIO_D1",
+      "originalSignal": "PG3 / SDIO_D1",
+      "normalizedSignal": null,
+      "rawGpio": "PG3",
+      "type": "gpio",
+      "socPin": "PG3",
+      "cpuBall": "C3",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC1-D1"
+        },
+        {
+          "mode": 3,
+          "name": "UART3-CTS"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-TXCK/ RMII-TXCK"
+        },
+        {
+          "mode": 5,
+          "name": "UART4-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT3"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 18
+    },
+    {
+      "id": "internal-pg4",
+      "number": null,
+      "connector": null,
+      "signal": "PG4 / SDIO_D2",
+      "originalSignal": "PG4 / SDIO_D2",
+      "normalizedSignal": null,
+      "rawGpio": "PG4",
+      "type": "gpio",
+      "socPin": "PG4",
+      "cpuBall": "A4",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC1-D2"
+        },
+        {
+          "mode": 3,
+          "name": "UART5-TX"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-TXD0/ RMII-TXD0"
+        },
+        {
+          "mode": 5,
+          "name": "PWM5"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT4"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 19
+    },
+    {
+      "id": "internal-pg5",
+      "number": null,
+      "connector": null,
+      "signal": "PG5 / SDIO_D3",
+      "originalSignal": "PG5 / SDIO_D3",
+      "normalizedSignal": null,
+      "rawGpio": "PG5",
+      "type": "gpio",
+      "socPin": "PG5",
+      "cpuBall": "B4",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "SDC1-D3"
+        },
+        {
+          "mode": 3,
+          "name": "UART5-RX"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-TXD1/ RMII-TXD1"
+        },
+        {
+          "mode": 5,
+          "name": "PWM4"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT5"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 20
+    },
+    {
+      "id": "internal-pg6",
+      "number": null,
+      "connector": null,
+      "signal": "AP_UART1_TXD / PG6",
+      "originalSignal": "AP_UART1_TXD / PG6",
+      "normalizedSignal": null,
+      "rawGpio": "PG6",
+      "type": "gpio",
+      "socPin": "PG6",
+      "cpuBall": "B5",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "UART1-TX"
+        },
+        {
+          "mode": 3,
+          "name": "TWI2-SCK"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-TXD2"
+        },
+        {
+          "mode": 5,
+          "name": "PWM1"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT6"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 21
+    },
+    {
+      "id": "internal-pg7",
+      "number": null,
+      "connector": null,
+      "signal": "AP_UART1_RXD / PG7",
+      "originalSignal": "AP_UART1_RXD / PG7",
+      "normalizedSignal": null,
+      "rawGpio": "PG7",
+      "type": "gpio",
+      "socPin": "PG7",
+      "cpuBall": "C5",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "UART1-RX"
+        },
+        {
+          "mode": 3,
+          "name": "TWI2-SDA"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-TXD3"
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT7"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 22
+    },
+    {
+      "id": "internal-pg8",
+      "number": null,
+      "connector": null,
+      "signal": "AP_UART1_RTS / PG8",
+      "originalSignal": "AP_UART1_RTS / PG8",
+      "normalizedSignal": null,
+      "rawGpio": "PG8",
+      "type": "gpio",
+      "socPin": "PG8",
+      "cpuBall": "A6",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "UART1-RTS"
+        },
+        {
+          "mode": 3,
+          "name": "TWI1-SCK"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-RXD2"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-TX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT8"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 23
+    },
+    {
+      "id": "internal-pg9",
+      "number": null,
+      "connector": null,
+      "signal": "AP_UART1_CTS / PG9",
+      "originalSignal": "AP_UART1_CTS / PG9",
+      "normalizedSignal": null,
+      "rawGpio": "PG9",
+      "type": "gpio",
+      "socPin": "PG9",
+      "cpuBall": "B6",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "UART1-CTS"
+        },
+        {
+          "mode": 3,
+          "name": "TWI1-SDA"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-RXD3"
+        },
+        {
+          "mode": 5,
+          "name": "UART3-RX"
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT9"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 24
+    },
+    {
+      "id": "internal-pg10",
+      "number": null,
+      "connector": null,
+      "signal": "PG10 / WL_WAKE_AP",
+      "originalSignal": "PG10 / WL_WAKE_AP",
+      "normalizedSignal": null,
+      "rawGpio": "PG10",
+      "type": "gpio",
+      "socPin": "PG10",
+      "cpuBall": "C6",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "PWM3"
+        },
+        {
+          "mode": 3,
+          "name": "TWI3-SCK"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-RXCK"
+        },
+        {
+          "mode": 5,
+          "name": "CLK-FANOUT0"
+        },
+        {
+          "mode": 6,
+          "name": "IR-RX"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT10"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 25
+    },
+    {
+      "id": "internal-pg11",
+      "number": null,
+      "connector": null,
+      "signal": "CLK_FANOUT / PG11",
+      "originalSignal": "CLK_FANOUT / PG11",
+      "normalizedSignal": null,
+      "rawGpio": "PG11",
+      "type": "gpio",
+      "socPin": "PG11",
+      "cpuBall": "D4",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "I2S1-MCLK"
+        },
+        {
+          "mode": 3,
+          "name": "TWI3-SDA"
+        },
+        {
+          "mode": 4,
+          "name": "EPHY-25M"
+        },
+        {
+          "mode": 5,
+          "name": "CLK-FANOUT1"
+        },
+        {
+          "mode": 6,
+          "name": "TCON-TRIG"
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT11"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 26
+    },
+    {
+      "id": "internal-pg12",
+      "number": null,
+      "connector": null,
+      "signal": "PCM_SYNC / PG12",
+      "originalSignal": "PCM_SYNC / PG12",
+      "normalizedSignal": null,
+      "rawGpio": "PG12",
+      "type": "gpio",
+      "socPin": "PG12",
+      "cpuBall": "D5",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "I2S1-LRCK"
+        },
+        {
+          "mode": 3,
+          "name": "TWI0-SCK"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-TXCTRL/ RMII-TXEN"
+        },
+        {
+          "mode": 5,
+          "name": "CLK-FANOUT2"
+        },
+        {
+          "mode": 6,
+          "name": "PWM0"
+        },
+        {
+          "mode": 7,
+          "name": "UART1-TX"
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT12"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 27
+    },
+    {
+      "id": "internal-pg13",
+      "number": null,
+      "connector": null,
+      "signal": "PCM_CLK / PG13",
+      "originalSignal": "PCM_CLK / PG13",
+      "normalizedSignal": null,
+      "rawGpio": "PG13",
+      "type": "gpio",
+      "socPin": "PG13",
+      "cpuBall": "D6",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "I2S1-BCLK"
+        },
+        {
+          "mode": 3,
+          "name": "TWI0-SDA"
+        },
+        {
+          "mode": 4,
+          "name": "RGMII-CLKIN/ RMII-RXER"
+        },
+        {
+          "mode": 5,
+          "name": "PWM2"
+        },
+        {
+          "mode": 6,
+          "name": "LEDC-DO"
+        },
+        {
+          "mode": 7,
+          "name": "UART1-RX"
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT13"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 28
+    },
+    {
+      "id": "internal-pg14",
+      "number": null,
+      "connector": null,
+      "signal": "PCM_IN / PG14",
+      "originalSignal": "PCM_IN / PG14",
+      "normalizedSignal": null,
+      "rawGpio": "PG14",
+      "type": "gpio",
+      "socPin": "PG14",
+      "cpuBall": "E6",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "I2S1-DIN0"
+        },
+        {
+          "mode": 3,
+          "name": "TWI2-SCK"
+        },
+        {
+          "mode": 4,
+          "name": "MDC"
+        },
+        {
+          "mode": 5,
+          "name": "I2S1-DOUT1"
+        },
+        {
+          "mode": 6,
+          "name": "SPI0-WP"
+        },
+        {
+          "mode": 7,
+          "name": "UART1-RTS"
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT14"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 29
+    },
+    {
+      "id": "internal-pg15",
+      "number": null,
+      "connector": null,
+      "signal": "PCM_OUT / PG15",
+      "originalSignal": "PCM_OUT / PG15",
+      "normalizedSignal": null,
+      "rawGpio": "PG15",
+      "type": "gpio",
+      "socPin": "PG15",
+      "cpuBall": "F6",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": "I2S1-DOUT0"
+        },
+        {
+          "mode": 3,
+          "name": "TWI2-SDA"
+        },
+        {
+          "mode": 4,
+          "name": "MDIO"
+        },
+        {
+          "mode": 5,
+          "name": "I2S1-DIN1"
+        },
+        {
+          "mode": 6,
+          "name": "SPI0-HOLD"
+        },
+        {
+          "mode": 7,
+          "name": "UART1-CTS"
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": "PG-EINT15"
+        }
+      ],
+      "matchStatus": "已匹配",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 30
+    },
+    {
+      "id": "internal-pg16",
+      "number": null,
+      "connector": null,
+      "signal": "AP_WAKE_BT / PG16",
+      "originalSignal": "AP_WAKE_BT / PG16",
+      "normalizedSignal": null,
+      "rawGpio": "PG16",
+      "type": "gpio",
+      "socPin": "PG16",
+      "cpuBall": "F7",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。 Excel 的复用源表未列出该 GPIO。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 31
+    },
+    {
+      "id": "internal-pg17",
+      "number": null,
+      "connector": null,
+      "signal": "BT_WAKE_AP / PG17",
+      "originalSignal": "BT_WAKE_AP / PG17",
+      "normalizedSignal": null,
+      "rawGpio": "PG17",
+      "type": "gpio",
+      "socPin": "PG17",
+      "cpuBall": "E7",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。 Excel 的复用源表未列出该 GPIO。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 32
+    },
+    {
+      "id": "internal-pg18",
+      "number": null,
+      "connector": null,
+      "signal": "BT_RST_N / PG18",
+      "originalSignal": "BT_RST_N / PG18",
+      "normalizedSignal": null,
+      "rawGpio": "PG18",
+      "type": "gpio",
+      "socPin": "PG18",
+      "cpuBall": "D7",
+      "bank": "PG",
+      "functions": [
+        {
+          "mode": 2,
+          "name": null
+        },
+        {
+          "mode": 3,
+          "name": null
+        },
+        {
+          "mode": 4,
+          "name": null
+        },
+        {
+          "mode": 5,
+          "name": null
+        },
+        {
+          "mode": 6,
+          "name": null
+        },
+        {
+          "mode": 7,
+          "name": null
+        },
+        {
+          "mode": 8,
+          "name": null
+        },
+        {
+          "mode": 14,
+          "name": null
+        }
+      ],
+      "matchStatus": "源表未列出",
+      "note": "源表列为板内未引出到 J1 的 GPIO，工程网名不代表当前系统的实际复用状态。 Excel 的复用源表未列出该 GPIO。",
+      "sourceSheet": "板内未引出GPIO",
+      "sourceRow": 33
+    }
+  ]
+}

@@ -28,8 +28,8 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       sidebar,
       components: { Sidebar: './src/components/Sidebar.astro', PageTitle: './src/components/PageTitle.astro' },
-      customCss: ['./src/styles/custom.css'],
-      head: [{ tag: 'script', attrs: { type: 'module', src: base + '/enhance.js?v=2' } }]
+      customCss: ['./src/styles/custom.css', './src/styles/core-pinout.css'],
+      head: [{ tag: 'script', attrs: { type: 'module', src: base + '/enhance.js?v=3' } }]
     })
   ]
 });

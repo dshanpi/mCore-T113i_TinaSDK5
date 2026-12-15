@@ -1,5 +1,7 @@
 # TEST PLUS V1.1 底板
 
+[官方 DevKit 原理图及页码索引](resources.md#devkit-底板原理图) · [核心板 140P 引脚查询](mcore-t113i/pinout.md)
+
 本页适用 **TEST PLUS V1.1＋mCore-T113i**。当前 HDMI 系统使用 512 MiB DRAM、W25N02KV 256 MiB SPI NAND 和 HDMI_LT9611_V10 模块；旧 LVDS 底板的 J3、U15、DEBUG1 接线不适用于本页。
 
 ## 主板实物

@@ -56,6 +56,10 @@ npm run preview -- --host 127.0.0.1
 
 实物交互图在 Markdown 中使用 `<div data-hardware-explorer="core"></div>` 或 `<div data-hardware-explorer="devkit"></div>`。`hardware-diagrams.mjs` 集中维护器件名称、说明、文档链接和相对原图的百分比矩形；构建时生成框选按钮与静态详情，`public/hardware-explorer.js` 处理点击、键盘和缩放。使用原始照片，不能裁切后仍沿用原坐标。图片说明用于定位器件，不把照片可见接口写成已完成实测。
 
+核心板引脚查询使用 `<div data-core-pinout></div>`，板内 GPIO 表使用 `<div data-core-internal-pins></div>`。数据来自 `data/core-pinout.json`，原件保存在 `public/hardware/mcore-t113iw-pinout.xlsx` 和 `mcore-t113iw-core-v1.pdf`。更新原件后，在本目录执行 `python scripts/import-core-pinout.py`（需要 `openpyxl`），审查 JSON 差异，再运行 `npm run build`。构建按数据与渲染器内容更新缓存标识，不需要手工清空 Astro 缓存。普通站点构建使用已提交的 JSON，不依赖 Python。
+
+源表空白保持为空；“未标注”不等于 NC，未给出电压时不得套用其他芯片参数。原理图与实物存在型号差异时在页面说明。发布前在浏览器检查四边筛选、GPIO/功能搜索、数字脚号精确搜索、组合筛选无结果、重置、脚号详情及 CSV 导出；对照原 XLSX 核验行数和关键字段。
+
 `npm run build` 依次同步正文、测试链接转换、构建页面、检查生成页面的站内链接、锚点和静态资源。中文搜索索引随网站构建。外部 Release 附件需要按发布 Skill 单独检查，网站能构建不代表附件已经上传。
 
 分类或导航修改后，检查三个顶层入口、各硬件和场景详情、每个系统的独立手册以及系统内侧栏。确认侧栏未混入其他系统，已发布系统的七类页面齐全，适配状态与下载入口一致。只改文档不需要重编译镜像或 SDK，也不需要操作实板。

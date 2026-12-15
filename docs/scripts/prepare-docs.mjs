@@ -24,6 +24,10 @@ export function syncContent() {
     .update(readFileSync(path.join(docsRoot, 'hardware-diagrams.mjs')))
     .update(readFileSync(path.join(docsRoot, 'src/plugins/hardware-explorer.mjs')))
     .digest('hex').slice(0, 16);
+  const pinoutRevision = createHash('sha256')
+    .update(readFileSync(path.join(docsRoot, 'data/core-pinout.json')))
+    .update(readFileSync(path.join(docsRoot, 'src/plugins/core-pinout.mjs')))
+    .digest('hex').slice(0, 16);
   mkdirSync(output, { recursive: true });
   const names = new Set(routes.map(page => page.slug + '.md'));
   if (names.size !== routes.length || new Set(routes.map(page => page.source)).size !== routes.length) {
@@ -49,7 +53,9 @@ export function syncContent() {
     mkdirSync(path.dirname(target), { recursive: true });
     const diagramStamp = content.includes('data-hardware-explorer=')
       ? `\n<!-- hardware-diagram-revision: ${diagramRevision} -->\n` : '';
-    const result = frontmatter + content.slice(match[0].length) + diagramStamp;
+    const pinoutStamp = content.includes('data-core-pinout') || content.includes('data-core-internal-pins')
+      ? `\n<!-- core-pinout-revision: ${pinoutRevision} -->\n` : '';
+    const result = frontmatter + content.slice(match[0].length) + diagramStamp + pinoutStamp;
     let previous;
     try { previous = readFileSync(target, 'utf8'); } catch {}
     if (previous !== result) writeFileSync(target, result);

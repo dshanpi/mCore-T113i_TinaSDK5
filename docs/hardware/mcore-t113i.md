@@ -2,6 +2,8 @@
 
 mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载、调试和外设连接。选择系统时，需要同时核对核心板上的存储配置和配套底板，不能只看“T113i”这个名称。
 
+[140P 引脚与复用交互查询](mcore-t113i/pinout.md) · [核心板原理图 PDF](../public/hardware/mcore-t113iw-core-v1.pdf) · [原理图、表格与全部资料位置](resources.md)
+
 ## 核心板实物
 
 <div data-hardware-explorer="core"></div>
@@ -22,7 +24,15 @@ mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载�
 | NAND 控制器 | SPI0；当前 HDMI 系统采用 24 MHz 单线读写 |
 | 系统基础 | Tina SDK、Linux 5.4、Buildroot；具体版本由每个系统的源码清单确定 |
 
-当前资料没有核验核心板尺寸、供电额定范围、CPU 工作频率或各产品批次的完整规格。购买、设计新底板时，应取得对应修订的原始规格与原理图。
+公开核心板原理图第 4 页标注 `T113-i CORE 140P`、`31.9×31.9`，四边各 35 个焊盘。供电额定范围、CPU 工作频率及批次规格仍需按对应硬件设计核对，不由演示系统配置推定。
+
+## 核心板原理图
+
+下面直接显示官方核心板图纸，第 4 页为 J1 的 140P 引出定义。可在查看器中翻页、放大或下载；手机浏览器不支持内嵌 PDF 时，使用[单独打开原理图](../public/hardware/mcore-t113iw-core-v1.pdf#page=4)。按 GPIO 或功能查找请用[在线引脚表](mcore-t113i/pinout.md)。
+
+<iframe class="hardware-schematic" src="../public/hardware/mcore-t113iw-core-v1.pdf#page=4" title="mCore-T113iW 核心板原理图，第4页140P引出定义" loading="lazy"></iframe>
+
+原图第 5 页无线模块仍标 `XR829MQ`，当前照片为 `AW869C / WIFI6-D80`，当前 HDMI 软件使用 AIC8800D80；此处保留原始图纸并明确该差异。
 
 ## 核心板与底板之间的接口
 

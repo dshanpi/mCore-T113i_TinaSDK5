@@ -1,4 +1,8 @@
 // Hardware annotations use original photos, with static text as a fallback.
+if (document.querySelector('[data-core-pinout-root]')) {
+  import('./core-pinout.js').catch(error => console.error('Pinout controls could not be loaded', error));
+}
+
 if (document.querySelector('[data-hardware-explorer-root]')) {
   import('./hardware-explorer.js').catch(error => console.error('Hardware annotations could not be loaded', error));
 }
