@@ -128,7 +128,9 @@ export const routeForPath = pathname => {
 };
 export function navigationFor(scope) {
   if (scope === 'home') return categories.map(item => ({ ...item, title: item.label, navTitle: item.label, group: '分类入口' }));
-  if (scope === 'systems') return routes.filter(item => ['systems', 'systems/hdmi-carplay', 'systems/lvds', 'systems/einkos'].includes(item.slug));
+  if (scope === 'systems') return routes
+    .filter(item => ['systems', 'systems/hdmi-carplay', 'systems/lvds', 'systems/einkos'].includes(item.slug))
+    .map(item => ({ ...item, navTitle: item.scope === 'systems' ? '全部系统' : item.title, group: item.scope === 'systems' ? '目录' : '系统列表' }));
   return routes.filter(item => item.scope === scope);
 }
 export const sidebar = Object.entries(contexts).map(([scope, context]) => ({

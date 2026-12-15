@@ -42,6 +42,10 @@ test('a system tutorial keeps navigation within that system', () => {
   assert.ok(links.includes('systems/hdmi-carplay/downloads'));
   assert.ok(links.every(slug => slug.startsWith('systems/hdmi-carplay')));
   assert.ok(navigationFor('lvds').every(page => page.slug.startsWith('systems/lvds')));
+  const systemNames = navigationFor('systems').map(page => page.navTitle);
+  assert.ok(systemNames.includes('HDMI CarPlay 系统'));
+  assert.ok(systemNames.includes('M238 LVDS 显示系统'));
+  assert.equal(new Set(systemNames).size, systemNames.length);
 });
 
 test('legacy source links enter the correct manual from nested pages', () => {
