@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rewriteLink, sourceForGeneratedFile } from '../source-links.mjs';
-import { base, sourceRepository, sourceRef, routes } from '../routes.mjs';
+import { base, sourceRepository, sourceRef, routes, navigationFor, routeForPath } from '../routes.mjs';
 
 test('routes have unique sources and safe paths', () => {
   assert.equal(new Set(routes.map(page => page.slug)).size, routes.length);
@@ -10,15 +10,15 @@ test('routes have unique sources and safe paths', () => {
   for (const page of routes) assert.match(page.slug, /^(?:[a-z0-9-]+\/)*[a-z0-9-]+$/);
 });
 test('canonical Markdown resolves under the Pages base and preserves anchors', () => {
-  assert.equal(rewriteLink('PLATFORM.md#验证范围', 'docs/OVERVIEW.md'), base + '/release-guide/#验证范围');
-  assert.equal(rewriteLink('CATALOG.md', 'docs/OVERVIEW.md'), base + '/downloads/');
+  assert.equal(rewriteLink('PLATFORM.md#验证范围', 'docs/OVERVIEW.md'), base + '/maintain/releases/#验证范围');
+  assert.equal(rewriteLink('CATALOG.md', 'docs/OVERVIEW.md'), base + '/systems/');
   assert.equal(rewriteLink('OVERVIEW.md', 'docs/PLATFORM.md'), base + '/');
-  assert.equal(rewriteLink('../README.md', 'docs/demo-r6.md'), base + '/hdmi-project/');
+  assert.equal(rewriteLink('../README.md', 'docs/demo-r6.md'), base + '/systems/hdmi-carplay/technical/project/');
 });
 test('nested historical pages keep source Markdown links', () => {
-  assert.equal(rewriteLink('wireless.md', 'docs/lt9611-handoff.md'), base + '/wireless/');
-  assert.equal(sourceForGeneratedFile('/repo/docs/src/content/docs/history/drive.md'), 'docs/drive.md');
-  assert.equal(sourceForGeneratedFile('C:\\repo\\docs\\src\\content\\docs\\history\\drive.md'), 'docs/drive.md');
+  assert.equal(rewriteLink('wireless.md', 'docs/lt9611-handoff.md'), base + '/systems/hdmi-carplay/technical/wireless/');
+  assert.equal(sourceForGeneratedFile('/repo/docs/src/content/docs/systems/lvds/history/drive.md'), 'docs/drive.md');
+  assert.equal(sourceForGeneratedFile('C:\\repo\\docs\\src\\content\\docs\\systems\\lvds\\history\\drive.md'), 'docs/drive.md');
 });
 test('source links use selected revision and static assets stay on site', () => {
   assert.equal(rewriteLink('../scripts/apply_overlay.sh', 'docs/PLATFORM.md'), sourceRepository + '/blob/' + sourceRef + '/scripts/apply_overlay.sh');
@@ -32,4 +32,19 @@ test('anchors and external protocols stay unchanged', () => {
 test('links cannot escape repository paths', () => {
   assert.throws(() => rewriteLink('../../outside.md', 'docs/PLATFORM.md'), /escapes repository/);
   assert.throws(() => rewriteLink('/outside.md', 'docs/PLATFORM.md'), /escapes repository/);
+});
+
+test('a system tutorial keeps navigation within that system', () => {
+  const current = routeForPath(base + '/systems/hdmi-carplay/install/');
+  assert.equal(current.scope, 'hdmi');
+  const links = navigationFor(current.scope).map(page => page.slug);
+  assert.ok(links.includes('systems/hdmi-carplay/wiring'));
+  assert.ok(links.includes('systems/hdmi-carplay/downloads'));
+  assert.ok(links.every(slug => slug.startsWith('systems/hdmi-carplay')));
+  assert.ok(navigationFor('lvds').every(page => page.slug.startsWith('systems/lvds')));
+});
+
+test('legacy source links enter the correct manual from nested pages', () => {
+  assert.equal(rewriteLink('../../INSTALL.md', 'docs/systems/lvds/index.md'), base + '/systems/hdmi-carplay/install/');
+  assert.equal(rewriteLink('../../hardware/lt9611.md', 'docs/systems/hdmi-carplay/wiring.md'), base + '/hardware/lt9611/');
 });

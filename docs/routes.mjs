@@ -1,30 +1,155 @@
-// Canonical Markdown stays in the repository; generated pages are ignored.
+// Canonical Markdown, with independent hardware, scenario and system manuals.
 export const site = 'https://dshanpi.github.io';
 export const base = '/mCore-T113i_TinaSDK5';
 export const repository = 'https://github.com/dshanpi/mCore-T113i_TinaSDK5';
 export const sourceRepository = process.env.DOCS_SOURCE_REPOSITORY || repository;
 export const sourceRef = process.env.DOCS_SOURCE_REF || 'docs/platform-catalog';
 export const routes = [
-  { source: 'docs/OVERVIEW.md', slug: 'index', group: '开始使用', title: '产品与系统介绍' },
-  { source: 'docs/HARDWARE.md', slug: 'hardware', group: '开始使用', title: '硬件规格' },
-  { source: 'docs/INTERFACES.md', slug: 'interfaces', group: '开始使用', title: '接口与引脚' },
-  { source: 'docs/INSTALL.md', slug: 'install', group: '开始使用', title: '安装与使用' },
-  { source: 'docs/CATALOG.md', slug: 'downloads', group: '镜像与开发', title: '系统与 SDK 下载' },
-  { source: 'docs/DEVELOPMENT.md', slug: 'development', group: '镜像与开发', title: '差异化 SDK 开发' },
-  { source: 'docs/AI-WORKFLOW.md', slug: 'ai-workflow', group: '镜像与开发', title: 'AI 辅助开发' },
-  { source: 'docs/demo-r6.md', slug: 'demo-r6', group: '当前 HDMI 工程', title: 'R6 版本与验证记录' },
-  { source: 'README.md', slug: 'hdmi-project', group: '当前 HDMI 工程', title: '完整工程说明' },
-  { source: 'docs/wireless.md', slug: 'wireless', group: '当前 HDMI 工程', title: '无线与音频开发记录' },
-  { source: 'docs/PLATFORM.md', slug: 'release-guide', group: '维护文档与版本', title: '文档与系统发布约定' },
-  { source: 'docs/SITE.md', slug: 'site', group: '维护文档与版本', title: '文档站维护' },
-  { source: 'docs/delivery-r5.md', slug: 'history/delivery-r5', group: '历史版本与迁移资料', title: 'R5 交付与恢复记录' },
-  { source: 'docs/test-firmware-r5.md', slug: 'history/test-firmware-r5', group: '历史版本与迁移资料', title: 'R5 测试固件记录' },
-  { source: 'docs/lt9611-handoff.md', slug: 'history/lt9611-handoff', group: '历史版本与迁移资料', title: 'LVDS 转 HDMI 迁移记录' },
-  { source: 'docs/drive.md', slug: 'history/drive', group: '历史版本与迁移资料', title: '旧 LVDS 车机界面' },
-  { source: 'docs/projection.md', slug: 'history/projection', group: '历史版本与迁移资料', title: '旧投屏试验记录' },
-  { source: 'docs/drive-wallpaper.md', slug: 'history/drive-wallpaper', group: '历史版本与迁移资料', title: '界面素材来源' }
+  {"source":"docs/OVERVIEW.md","slug":"index","scope":"home","title":"mCore-T113i 使用文档","navTitle":"文档首页","group":"目录","catalog":true},
+  {"source":"docs/hardware/index.md","slug":"hardware","scope":"hardware","title":"硬件资料","navTitle":"全部硬件","group":"目录","catalog":true,"aliases":["docs/HARDWARE.md","docs/INTERFACES.md"]},
+  {"source":"docs/hardware/mcore-t113i.md","slug":"hardware/mcore-t113i","scope":"hardware","title":"mCore-T113i 核心板","navTitle":"mCore-T113i 核心板","group":"核心板"},
+  {"source":"docs/hardware/test-plus-v11.md","slug":"hardware/test-plus-v11","scope":"hardware","title":"TEST PLUS V1.1 底板","navTitle":"TEST PLUS V1.1","group":"底板"},
+  {"source":"docs/hardware/lvds-board.md","slug":"hardware/lvds-board","scope":"hardware","title":"M238 专用 LVDS 底板","navTitle":"M238 专用 LVDS 底板","group":"底板"},
+  {"source":"docs/hardware/lt9611.md","slug":"hardware/lt9611","scope":"hardware","title":"LT9611 HDMI 模块","navTitle":"LT9611 HDMI 模块","group":"显示模块与屏幕"},
+  {"source":"docs/hardware/m238hvn03.md","slug":"hardware/m238hvn03","scope":"hardware","title":"M238HVN03 23.8 寸屏幕","navTitle":"M238HVN03 屏幕","group":"显示模块与屏幕"},
+  {"source":"docs/scenarios/index.md","slug":"scenarios","scope":"scenarios","title":"按应用场景选教程","navTitle":"全部场景","group":"目录","catalog":true},
+  {"source":"docs/scenarios/carplay.md","slug":"scenarios/carplay","scope":"scenarios","title":"CarPlay 车载娱乐","navTitle":"CarPlay 车载娱乐","group":"应用场景"},
+  {"source":"docs/scenarios/hmi.md","slug":"scenarios/hmi","scope":"scenarios","title":"工业 HMI 与 LVDS 显示","navTitle":"工业 HMI","group":"应用场景"},
+  {"source":"docs/scenarios/eink.md","slug":"scenarios/eink","scope":"scenarios","title":"墨水屏信息看板","navTitle":"墨水屏信息看板","group":"应用场景"},
+  {"source":"docs/systems/index.md","slug":"systems","scope":"systems","title":"系统手册","navTitle":"全部系统","group":"目录","catalog":true,"aliases":["docs/CATALOG.md"]},
+  {"source":"docs/systems/hdmi-carplay/index.md","slug":"systems/hdmi-carplay","scope":"hdmi","title":"HDMI CarPlay 系统","navTitle":"系统介绍","group":"入门"},
+  {"source":"docs/systems/hdmi-carplay/wiring.md","slug":"systems/hdmi-carplay/wiring","scope":"hdmi","title":"HDMI CarPlay：硬件接线","navTitle":"硬件接线","group":"入门"},
+  {"source":"docs/systems/hdmi-carplay/install.md","slug":"systems/hdmi-carplay/install","scope":"hdmi","title":"HDMI CarPlay：烧录与首次启动","navTitle":"烧录与首次启动","group":"入门","aliases":["docs/INSTALL.md"]},
+  {"source":"docs/systems/hdmi-carplay/use.md","slug":"systems/hdmi-carplay/use","scope":"hdmi","title":"HDMI CarPlay：连接与使用","navTitle":"连接与使用","group":"入门"},
+  {"source":"docs/systems/hdmi-carplay/development.md","slug":"systems/hdmi-carplay/development","scope":"hdmi","title":"HDMI CarPlay：SDK 开发","navTitle":"SDK 开发","group":"开发与版本","aliases":["docs/DEVELOPMENT.md"]},
+  {"source":"docs/systems/hdmi-carplay/downloads.md","slug":"systems/hdmi-carplay/downloads","scope":"hdmi","title":"HDMI CarPlay：镜像与配套 SDK","navTitle":"镜像与配套 SDK","group":"开发与版本"},
+  {"source":"docs/demo-r6.md","slug":"systems/hdmi-carplay/validation","scope":"hdmi","title":"HDMI CarPlay：R6 验证记录","navTitle":"R6 验证记录","group":"开发与版本"},
+  {"source":"docs/wireless.md","slug":"systems/hdmi-carplay/technical/wireless","scope":"hdmi","title":"HDMI CarPlay：无线与音频开发记录","navTitle":"无线与音频","group":"技术与历史记录"},
+  {"source":"README.md","slug":"systems/hdmi-carplay/technical/project","scope":"hdmi","title":"HDMI CarPlay：完整工程记录","navTitle":"完整工程记录","group":"技术与历史记录"},
+  {"source":"docs/delivery-r5.md","slug":"systems/hdmi-carplay/history/delivery-r5","scope":"hdmi","title":"HDMI CarPlay：R5 交付记录","navTitle":"R5 交付记录","group":"技术与历史记录"},
+  {"source":"docs/test-firmware-r5.md","slug":"systems/hdmi-carplay/history/test-firmware-r5","scope":"hdmi","title":"HDMI CarPlay：R5 固件记录","navTitle":"R5 固件记录","group":"技术与历史记录"},
+  {"source":"docs/lt9611-handoff.md","slug":"systems/hdmi-carplay/history/lt9611-handoff","scope":"hdmi","title":"HDMI CarPlay：LVDS 转 HDMI 迁移记录","navTitle":"迁移记录","group":"技术与历史记录"},
+  {"source":"docs/systems/lvds/index.md","slug":"systems/lvds","scope":"lvds","title":"M238 LVDS 显示系统","navTitle":"系统介绍","group":"显示适配"},
+  {"source":"docs/systems/lvds/wiring.md","slug":"systems/lvds/wiring","scope":"lvds","title":"M238 LVDS：硬件接线","navTitle":"硬件接线","group":"显示适配"},
+  {"source":"docs/systems/lvds/development.md","slug":"systems/lvds/development","scope":"lvds","title":"M238 LVDS：显示与 SDK 开发","navTitle":"显示与 SDK 开发","group":"显示适配"},
+  {"source":"docs/systems/lvds/downloads.md","slug":"systems/lvds/downloads","scope":"lvds","title":"M238 LVDS：版本与源码","navTitle":"版本与源码","group":"显示适配"},
+  {"source":"docs/drive.md","slug":"systems/lvds/history/drive","scope":"lvds","title":"M238 LVDS：历史车机界面","navTitle":"历史车机界面","group":"技术与历史记录"},
+  {"source":"docs/projection.md","slug":"systems/lvds/history/projection","scope":"lvds","title":"M238 LVDS：历史投屏试验","navTitle":"历史投屏试验","group":"技术与历史记录"},
+  {"source":"docs/drive-wallpaper.md","slug":"systems/lvds/history/drive-wallpaper","scope":"lvds","title":"M238 LVDS：界面素材来源","navTitle":"界面素材来源","group":"技术与历史记录"},
+  {"source":"docs/systems/einkos/index.md","slug":"systems/einkos","scope":"einkos","title":"EinkOS 墨水屏系统","navTitle":"系统与官方教程","group":"系统手册"},
+  {"source":"docs/AI-WORKFLOW.md","slug":"guides/ai-development","scope":"guides","title":"AI 与 LYNX 辅助开发","navTitle":"AI 与 LYNX","group":"开发工具"},
+  {"source":"docs/PLATFORM.md","slug":"maintain/releases","scope":"maintain","title":"文档与系统发布约定","navTitle":"系统发布约定","group":"维护"},
+  {"source":"docs/SITE.md","slug":"maintain/site","scope":"maintain","title":"文档站维护","navTitle":"文档站维护","group":"维护"}
 ];
-export const sidebar = [...new Set(routes.map(page => page.group))].map(label => ({
-  label,
-  items: routes.filter(page => page.group === label).map(page => ({ label: page.title, slug: page.slug }))
+export const categories = [
+  {
+    "label": "文档首页",
+    "slug": "index",
+    "scopes": [
+      "home"
+    ]
+  },
+  {
+    "label": "硬件资料",
+    "slug": "hardware",
+    "scopes": [
+      "hardware"
+    ]
+  },
+  {
+    "label": "应用场景",
+    "slug": "scenarios",
+    "scopes": [
+      "scenarios"
+    ]
+  },
+  {
+    "label": "系统手册",
+    "slug": "systems",
+    "scopes": [
+      "systems",
+      "hdmi",
+      "lvds",
+      "einkos"
+    ]
+  }
+];
+export const contexts = {
+  "home": {
+    "title": "文档导航",
+    "description": "选择硬件、场景或系统",
+    "back": null
+  },
+  "hardware": {
+    "title": "硬件资料",
+    "description": "核心板、底板、模块与屏幕",
+    "back": "index"
+  },
+  "scenarios": {
+    "title": "应用场景",
+    "description": "先选用途，再看硬件与系统",
+    "back": "index"
+  },
+  "systems": {
+    "title": "系统手册",
+    "description": "每套系统有自己的教程",
+    "back": "index"
+  },
+  "hdmi": {
+    "title": "HDMI CarPlay",
+    "description": "TEST PLUS V1.1 ＋ LT9611",
+    "back": "systems"
+  },
+  "lvds": {
+    "title": "M238 LVDS 显示",
+    "description": "专用 LVDS 底板 ＋ M238HVN03",
+    "back": "systems"
+  },
+  "einkos": {
+    "title": "EinkOS",
+    "description": "墨水屏系统与官方教程",
+    "back": "systems"
+  },
+  "guides": {
+    "title": "开发工具",
+    "description": "AI 与 LYNX 辅助开发",
+    "back": "index"
+  },
+  "maintain": {
+    "title": "文档维护",
+    "description": "给文档和镜像维护者",
+    "back": "index"
+  }
+};
+export const hrefFor = slug => base + '/' + (slug === 'index' ? '' : slug + '/');
+export const routeForPath = pathname => {
+  const slug = decodeURI(pathname).replace(new RegExp('^' + base + '/?'), '').replace(/\/$/, '') || 'index';
+  return routes.find(route => route.slug === slug);
+};
+export function navigationFor(scope) {
+  if (scope === 'home') return categories.map(item => ({ ...item, title: item.label, navTitle: item.label, group: '分类入口' }));
+  if (scope === 'systems') return routes.filter(item => ['systems', 'systems/hdmi-carplay', 'systems/lvds', 'systems/einkos'].includes(item.slug));
+  return routes.filter(item => item.scope === scope);
+}
+export const sidebar = Object.entries(contexts).map(([scope, context]) => ({
+  label: context.title, collapsed: true,
+  items: routes.filter(page => page.scope === scope).map(page => ({ label: page.navTitle, slug: page.slug }))
 }));
+export const legacyRoutes = {
+  "interfaces": "hardware",
+  "install": "systems/hdmi-carplay/install",
+  "downloads": "systems",
+  "development": "systems/hdmi-carplay/development",
+  "ai-workflow": "guides/ai-development",
+  "demo-r6": "systems/hdmi-carplay/validation",
+  "hdmi-project": "systems/hdmi-carplay/technical/project",
+  "wireless": "systems/hdmi-carplay/technical/wireless",
+  "release-guide": "maintain/releases",
+  "site": "maintain/site",
+  "history/delivery-r5": "systems/hdmi-carplay/history/delivery-r5",
+  "history/test-firmware-r5": "systems/hdmi-carplay/history/test-firmware-r5",
+  "history/lt9611-handoff": "systems/hdmi-carplay/history/lt9611-handoff",
+  "history/drive": "systems/lvds/history/drive",
+  "history/projection": "systems/lvds/history/projection",
+  "history/drive-wallpaper": "systems/lvds/history/drive-wallpaper"
+};

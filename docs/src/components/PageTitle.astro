@@ -1,0 +1,17 @@
+---
+import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import { categories, routeForPath, contexts, hrefFor } from '../../routes.mjs';
+const current = routeForPath(Astro.url.pathname);
+const scope = current?.scope || 'home';
+const category = categories.find(item => item.scopes.includes(scope));
+const context = contexts[scope];
+---
+<nav class="category-tabs" aria-label="文档分类">
+  {categories.map(item => <a href={hrefFor(item.slug)} aria-current={item.scopes.includes(scope) ? 'true' : undefined}>{item.label}</a>)}
+</nav>
+{scope !== 'home' && <nav class="doc-breadcrumbs" aria-label="当前位置">
+  <a href={hrefFor(category?.slug || 'index')}>{category?.label || '文档首页'}</a>
+  {['hdmi', 'lvds', 'einkos'].includes(scope) && <><span aria-hidden="true">/</span><a href={hrefFor(scope === 'hdmi' ? 'systems/hdmi-carplay' : scope === 'lvds' ? 'systems/lvds' : 'systems/einkos')}>{context.title}</a></>}
+  {current && <><span aria-hidden="true">/</span><span>{current.navTitle}</span></>}
+</nav>}
+<DefaultPageTitle />

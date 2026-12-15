@@ -1,0 +1,66 @@
+# 选择系统
+
+每套系统有自己的硬件要求、教程和版本下载。进入一套手册后，左侧目录只显示该系统的接线、使用和开发资料。
+
+<div class="catalog-grid">
+<section class="catalog-card">
+
+## HDMI CarPlay
+
+<span class="doc-status available">R6 预发布 · 有成套下载</span>
+
+**TEST PLUS V1.1 ＋ LT9611 HDMI**
+
+使用 512 MiB DRAM、W25N02KV 256 MiB SPI NAND。开机连接界面、无线发现与底板扬声器演示；真实手机认证需要本地设备身份。
+
+[进入系统手册](hdmi-carplay/index.md)
+
+[接线](hdmi-carplay/wiring.md) · [烧录](hdmi-carplay/install.md) · [使用](hdmi-carplay/use.md)
+
+[下载镜像与 SDK](hdmi-carplay/downloads.md)
+
+</section>
+<section class="catalog-card">
+
+## M238 LVDS 显示
+
+<span class="doc-status historical">历史显示适配</span>
+
+**专用 LVDS 底板 ＋ M238HVN03.3**
+
+历史配置为 512 MiB SPI NAND。独立提供屏线、屏参和 Qt 显示开发资料；尚无按当前交付约定配套的公开 Release。
+
+[进入系统手册](lvds/index.md)
+
+[接线](lvds/wiring.md) · [显示与 SDK 开发](lvds/development.md)
+
+[查看历史版本与源码](lvds/downloads.md)
+
+</section>
+<section class="catalog-card">
+
+## EinkOS
+
+<span class="doc-status external">独立项目 · 官方教程</span>
+
+**硬件与屏幕按 EinkOS 支持列表选择**
+
+面向墨水屏应用，进入原项目的硬件支持、安装和开发教程。本仓库当前 TEST PLUS 的移植尚未交付。
+
+[进入系统介绍](einkos/index.md)
+
+[阅读 EinkOS 官方教程](https://dshanpi.github.io/EinkOS/)
+
+</section>
+</div>
+
+## 还没确定选哪个系统
+
+- 已有硬件：先到 [硬件资料](../hardware/index.md) 核对底板、存储和显示接口。
+- 先有产品想法：到 [应用场景](../scenarios/index.md) 选择 CarPlay、工业 HMI 或墨水屏看板。
+
+## 镜像与 SDK 成套下载
+
+已发布版本在同一个 GitHub Release 提供系统镜像、对应差异化 SDK、固定源码提交和校验文件。镜像用于烧录；指定基础 SDK 加同版本差异包用于开发。
+
+相同核心板不代表镜像通用。GitHub 自动生成的 Source code 归档也不能代替对应版本的 SDK 差异包。

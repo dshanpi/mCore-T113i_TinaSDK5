@@ -9,7 +9,7 @@ export function rewriteLink(url, source) {
   if (pathname.startsWith('/') || target.startsWith('../') || path.posix.isAbsolute(target)) {
     throw new Error('Link escapes repository: ' + source + ' -> ' + url);
   }
-  const page = routes.find(item => item.source === target);
+  const page = routes.find(item => item.source === target || item.aliases?.includes(target));
   if (page) return base + '/' + (page.slug === 'index' ? '' : page.slug + '/') + suffix;
   if (target.startsWith('docs/public/')) return base + '/' + target.slice('docs/public/'.length) + suffix;
   return sourceRepository + '/blob/' + sourceRef + '/' + target.split('/').map(encodeURIComponent).join('/') + suffix;

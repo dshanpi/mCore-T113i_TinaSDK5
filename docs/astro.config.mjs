@@ -3,10 +3,11 @@ import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { remarkDocs } from './src/plugins/remark-docs.mjs';
 import { syncContent, sourcePaths } from './scripts/prepare-docs.mjs';
-import { site, base, repository, sidebar } from './routes.mjs';
+import { site, base, repository, sidebar, legacyRoutes, hrefFor } from './routes.mjs';
 
 export default defineConfig({
   site, base, trailingSlash: 'always',
+  redirects: Object.fromEntries(Object.entries(legacyRoutes).map(([from, to]) => ['/' + from + '/', hrefFor(to)])),
   markdown: { processor: unified({ remarkPlugins: [remarkDocs] }) },
   integrations: [
     {
@@ -26,6 +27,7 @@ export default defineConfig({
       locales: { root: { label: '简体中文', lang: 'zh-CN' } },
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       sidebar,
+      components: { Sidebar: './src/components/Sidebar.astro', PageTitle: './src/components/PageTitle.astro' },
       customCss: ['./src/styles/custom.css'],
       head: [{ tag: 'script', attrs: { type: 'module', src: base + '/enhance.js' } }]
     })

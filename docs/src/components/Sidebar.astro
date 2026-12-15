@@ -1,0 +1,28 @@
+---
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import { routeForPath, navigationFor, contexts, hrefFor } from '../../routes.mjs';
+const current = routeForPath(Astro.url.pathname);
+const scope = current?.scope || 'home';
+const context = contexts[scope];
+const items = navigationFor(scope);
+const groups = [...new Set(items.map(item => item.group))];
+---
+<nav class="manual-nav" aria-label={context.title + '目录'} data-doc-scope={scope}>
+  {context.back && <a class="manual-back" href={hrefFor(context.back)}>{context.back === 'systems' ? '所有系统手册' : '返回文档首页'}</a>}
+  <div class="manual-context">
+    <strong>{context.title}</strong>
+    <span>{context.description}</span>
+  </div>
+  {groups.map(group => {
+    const pages = items.filter(item => item.group === group);
+    const links = <ul>{pages.map(item => <li><a href={hrefFor(item.slug)} aria-current={current?.slug === item.slug ? 'page' : undefined}>{item.navTitle}</a></li>)}</ul>;
+    return group === '技术与历史记录'
+      ? <details open={pages.some(item => item.slug === current?.slug)}><summary>{group}</summary>{links}</details>
+      : <section><h2>{group}</h2>{links}</section>;
+  })}
+  <div class="manual-utilities">
+    <a href={hrefFor('guides/ai-development')}>AI 与 LYNX 开发</a>
+    <a href={hrefFor('maintain/site')}>维护文档</a>
+  </div>
+</nav>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>

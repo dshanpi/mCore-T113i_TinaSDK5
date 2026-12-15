@@ -1,0 +1,32 @@
+# 硬件资料
+
+先按手上的核心板、底板和显示设备查规格与接口，再选择对应系统。硬件名称相同但底板修订、NAND 容量或显示接口不同，镜像也可能不同。
+
+## 核心板
+
+| 硬件 | 本页能查到什么 |
+|---|---|
+| [mCore-T113i 核心板](mcore-t113i.md) | 已记录的处理器、内存与存储配置；不同底板对应的系统入口 |
+
+## 底板
+
+| 硬件 | 用途与版本 |
+|---|---|
+| [TEST PLUS V1.1](test-plus-v11.md) | 当前 HDMI 组合的底板；J9 显示、下载与调试、网络、扩展和扬声器接口 |
+| [2026-12-07 旧 LVDS 底板](lvds-board.md) | 历史 M238 屏幕组合；J3/U15 接线、DEBUG1、背光与版本边界 |
+
+## 显示模块与屏幕
+
+| 硬件 | 接口与配套 |
+|---|---|
+| [HDMI_LT9611_V10 模块](lt9611.md) | 接收 TEST PLUS 的四通道 MIPI DSI，输出 HDMI 视频 |
+| [AUO M238HVN03.3 23.8 英寸屏幕](m238hvn03.md) | 1920×1080 双路 LVDS 裸屏；配合旧 LVDS 底板和外置背光驱动 |
+
+## 按组合选择系统
+
+| 已记录的组合 | 系统与教程 |
+|---|---|
+| mCore-T113i＋512 MiB DRAM＋W25N02KV 256 MiB SPI NAND＋TEST PLUS V1.1＋LT9611 | [HDMI / CarPlay 系统](../systems/hdmi-carplay/index.md) · [接线教程](../systems/hdmi-carplay/wiring.md) |
+| T113-i 核心板＋512 MiB SPI NAND＋2026-12-07 旧底板＋M238HVN03.3 | [历史 LVDS 系统](../systems/lvds/index.md) |
+
+想先了解能做什么，可从 [应用场景](../scenarios/index.md) 开始。EinkOS 的板型和屏幕支持以 [其官方文档](https://dshanpi.github.io/EinkOS/) 为准；这里没有将 TEST PLUS 列为已完成墨水屏适配的硬件。

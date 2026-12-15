@@ -34,7 +34,8 @@ export function syncContent() {
     const match = content.match(/^# ([^\n]+)\n/);
     if (!match) throw new Error('Expected one leading H1 in ' + page.source);
     const frontmatter = '---\ntitle: ' + JSON.stringify(page.title) +
-      '\neditUrl: ' + JSON.stringify(sourceRepository + '/edit/' + sourceRef + '/' + page.source) + '\n---\n';
+      '\neditUrl: ' + JSON.stringify(sourceRepository + '/edit/' + sourceRef + '/' + page.source) +
+      '\nprev: false\nnext: false' + (page.catalog ? '\ntableOfContents: false' : '') + '\n---\n';
     const target = path.join(output, page.slug + '.md');
     mkdirSync(path.dirname(target), { recursive: true });
     const result = frontmatter + content.slice(match[0].length);
