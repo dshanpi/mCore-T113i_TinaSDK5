@@ -1,6 +1,6 @@
 # D320 开机 CarPlay 演示配置（R4 调试版）
 
-本配置面向 **mCore-T113iW + TEST PLUS V1.1 + D320FPC2403 原生 DSI 屏**，目标为 512 MiB DRAM、W25N02KV 256 MiB SPI NAND。接线、屏参和触摸管脚沿用 [D320 显示配置](../d320-test/README.md)。J9 此时接 D320 模块，不接 LT9611 HDMI 模块。
+本配置面向 **mCore-T113iW + TEST PLUS V1.1 + D320FPC2403 原生 DSI 屏**，目标为 512 MiB DRAM、W25N02KV 256 MiB SPI NAND。参见 [R4 图文教程](https://dshanpi.github.io/mCore-T113i_TinaSDK5/systems/d320-carplay/) 和 [主板接线与排线方向](https://dshanpi.github.io/mCore-T113i_TinaSDK5/systems/d320-carplay/wiring/)。沿用 R1 接线与触摸管脚，屏参以本页 R4 为准。J9 此时接 D320 模块，不接 LT9611 HDMI 模块。
 
 R4 开机进入 1024×768 的 Qt 车机界面，自动启动 Wi-Fi、蓝牙、热点和模拟音频。实板采用 50 MHz、1076 × 796 的总时序，名义刷新 **58.377 Hz**。开机演示保留触摸，视频播放时 Qt 暂停绘制。
 
