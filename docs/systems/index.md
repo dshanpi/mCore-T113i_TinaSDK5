@@ -2,7 +2,7 @@
 
 每套系统有自己的硬件要求、教程和版本下载。进入一套手册后，左侧目录只显示该系统的接线、使用和开发资料。
 
-<div class="catalog-grid">
+<div class="catalog-grid system-catalog">
 <section class="catalog-card">
 
 ## HDMI CarPlay
@@ -18,6 +18,23 @@
 [接线](hdmi-carplay/wiring.md) · [烧录](hdmi-carplay/install.md) · [使用](hdmi-carplay/use.md)
 
 [下载镜像与 SDK](hdmi-carplay/downloads.md)
+
+</section>
+<section class="catalog-card">
+
+## D320 触摸屏 CarPlay
+
+<span class="doc-status">R4 本地调试版 · 未公开发布</span>
+
+**TEST PLUS V1.1 ＋ D320 3.2 英寸模组**
+
+J9 直连 MIPI DSI，屏幕自带触摸。实测开机界面与本地视频输出，R4 的手机会话仍待复测。
+
+[进入系统手册](d320-carplay/index.md)
+
+[接线](d320-carplay/wiring.md) · [已装机自检](d320-carplay/quickstart.md) · [故障排查](d320-carplay/troubleshooting.md)
+
+[版本与源码](d320-carplay/downloads.md)
 
 </section>
 <section class="catalog-card">

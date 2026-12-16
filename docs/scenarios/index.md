@@ -7,10 +7,10 @@
 
 ## CarPlay 车载娱乐
 
-把 iPhone 的 CarPlay 画面送到 HDMI 显示器，通过底板功放播放音乐。
+使用 TEST PLUS V1.1 做车机演示，按屏幕接口选择系统。
 
-- **硬件组合**：mCore-T113i＋TEST PLUS V1.1＋LT9611。
-- **对应系统**：HDMI CarPlay R6 预发布演示版。
+- 外接显示器选 [LT9611 HDMI R6](../systems/hdmi-carplay/index.md)，已有预发布镜像和 SDK。
+- 3.2 英寸触摸屏选 [D320 DSI R4](../systems/d320-carplay/index.md)，目前为本地调试版。
 - **开始之前**：真实手机认证需要在本地配置设备身份，公开镜像不含身份材料。
 
 [查看 CarPlay 场景教程](carplay.md)

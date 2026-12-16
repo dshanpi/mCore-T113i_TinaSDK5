@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rewriteLink, sourceForGeneratedFile } from '../source-links.mjs';
-import { base, sourceRepository, sourceRef, routes, navigationFor, routeForPath } from '../routes.mjs';
+import { base, sourceRepository, sourceRef, routes, navigationFor, routeForPath,
+  adjacentPages, categories, contexts, hrefFor } from '../routes.mjs';
 
 test('routes have unique sources and safe paths', () => {
   assert.equal(new Set(routes.map(page => page.slug)).size, routes.length);
@@ -51,4 +52,31 @@ test('a system tutorial keeps navigation within that system', () => {
 test('legacy source links enter the correct manual from nested pages', () => {
   assert.equal(rewriteLink('../../INSTALL.md', 'docs/systems/lvds/index.md'), base + '/systems/hdmi-carplay/install/');
   assert.equal(rewriteLink('../../hardware/lt9611.md', 'docs/systems/hdmi-carplay/wiring.md'), base + '/hardware/lt9611/');
+});
+
+const d320 = 'systems/d320-carplay';
+test('D320 hardware, CarPlay scenario and manual have separate entry points', () => {
+  assert.equal(routeForPath(hrefFor('hardware/d320fpc2403')).scope, 'hardware');
+  assert.equal(routeForPath(hrefFor('scenarios/carplay')).scope, 'scenarios');
+  assert.equal(contexts.d320.back, 'systems');
+  assert.deepEqual(categories.filter(item => item.scopes.includes('d320')).map(item => item.slug), ['systems']);
+  assert.ok(navigationFor('systems').some(page => page.slug === d320 && /D320/i.test(page.navTitle)));
+  assert.equal(rewriteLink('../systems/d320-carplay/index.md', 'docs/scenarios/carplay.md'), hrefFor(d320));
+  assert.equal(rewriteLink('../../hardware/d320fpc2403.md', 'docs/systems/d320-carplay/wiring.md'),
+    hrefFor('hardware/d320fpc2403'));
+});
+
+test('D320 chapters, sidebar and both directions of pagination stay in the DSI manual', () => {
+  const chapters = ['index', 'wiring', 'downloads', 'install', 'quickstart', 'use',
+    'troubleshooting', 'development', 'build', 'validation'];
+  const slugs = chapters.map(name => name === 'index' ? d320 : d320 + '/' + name);
+  assert.deepEqual(navigationFor('d320').map(page => page.slug), slugs);
+  for (const [i, slug] of slugs.entries()) {
+    const page = routeForPath(hrefFor(slug));
+    assert.equal(page.scope, 'd320');
+    assert.equal(page.source, 'docs/' + d320 + '/' + chapters[i] + '.md');
+    const { prev, next } = adjacentPages(slug);
+    assert.equal(prev && prev.link, i === 0 ? false : hrefFor(slugs[i - 1]), slug + ' prev');
+    assert.equal(next && next.link, i === slugs.length - 1 ? false : hrefFor(slugs[i + 1]), slug + ' next');
+  }
 });

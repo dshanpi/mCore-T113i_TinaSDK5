@@ -11,6 +11,7 @@ export const routes = [
   {"source":"docs/hardware/mcore-t113i/pinout.md","slug":"hardware/mcore-t113i/pinout","scope":"hardware","title":"mCore-T113iW 140P 引脚与复用","navTitle":"140P 引脚与复用查询","group":"核心板"},
   {"source":"docs/hardware/test-plus-v11.md","slug":"hardware/test-plus-v11","scope":"hardware","title":"TEST PLUS V1.1 底板","navTitle":"TEST PLUS V1.1","group":"底板"},
   {"source":"docs/hardware/lvds-board.md","slug":"hardware/lvds-board","scope":"hardware","title":"M238 专用 LVDS 底板","navTitle":"M238 专用 LVDS 底板","group":"底板"},
+  {"source":"docs/hardware/d320fpc2403.md","slug":"hardware/d320fpc2403","scope":"hardware","title":"D320 3.2 英寸 MIPI DSI 触摸屏","navTitle":"D320 触摸屏","group":"显示模块与屏幕"},
   {"source":"docs/hardware/lt9611.md","slug":"hardware/lt9611","scope":"hardware","title":"LT9611 HDMI 模块","navTitle":"LT9611 HDMI 模块","group":"显示模块与屏幕"},
   {"source":"docs/hardware/m238hvn03.md","slug":"hardware/m238hvn03","scope":"hardware","title":"M238HVN03 23.8 寸屏幕","navTitle":"M238HVN03 屏幕","group":"显示模块与屏幕"},
   {"source":"docs/hardware/resources.md","slug":"hardware/resources","scope":"hardware","title":"原理图与硬件资料下载","navTitle":"原理图与资料下载","group":"资料下载"},
@@ -33,6 +34,16 @@ export const routes = [
   {"source":"docs/delivery-r5.md","slug":"systems/hdmi-carplay/history/delivery-r5","scope":"hdmi","title":"HDMI CarPlay：R5 交付记录","navTitle":"R5 交付记录","group":"技术与历史记录"},
   {"source":"docs/test-firmware-r5.md","slug":"systems/hdmi-carplay/history/test-firmware-r5","scope":"hdmi","title":"HDMI CarPlay：R5 固件记录","navTitle":"R5 固件记录","group":"技术与历史记录"},
   {"source":"docs/lt9611-handoff.md","slug":"systems/hdmi-carplay/history/lt9611-handoff","scope":"hdmi","title":"HDMI CarPlay：LVDS 转 HDMI 迁移记录","navTitle":"迁移记录","group":"技术与历史记录"},
+  {"source":"docs/systems/d320-carplay/index.md","slug":"systems/d320-carplay","scope":"d320","title":"D320 触摸屏 CarPlay 系统","navTitle":"系统介绍与阅读路线","group":"开始之前"},
+  {"source":"docs/systems/d320-carplay/wiring.md","slug":"systems/d320-carplay/wiring","scope":"d320","title":"D320 接线与排线方向","navTitle":"1. 连接屏幕与底板","group":"快速启动"},
+  {"source":"docs/systems/d320-carplay/downloads.md","slug":"systems/d320-carplay/downloads","scope":"d320","title":"D320 R4 文件与校验","navTitle":"2. 获取文件与校验","group":"快速启动"},
+  {"source":"docs/systems/d320-carplay/install.md","slug":"systems/d320-carplay/install","scope":"d320","title":"烧录 D320 R4 到 SPI NAND","navTitle":"3. 进入 FEL 并烧录","group":"快速启动"},
+  {"source":"docs/systems/d320-carplay/quickstart.md","slug":"systems/d320-carplay/quickstart","scope":"d320","title":"D320 开机与板端自检","navTitle":"4. 开机与板端自检","group":"快速启动"},
+  {"source":"docs/systems/d320-carplay/use.md","slug":"systems/d320-carplay/use","scope":"d320","title":"D320 触控与无线 CarPlay","navTitle":"使用触屏和连接 iPhone","group":"使用与排查"},
+  {"source":"docs/systems/d320-carplay/troubleshooting.md","slug":"systems/d320-carplay/troubleshooting","scope":"d320","title":"D320 故障排查","navTitle":"灰屏、竖纹与重连","group":"使用与排查"},
+  {"source":"docs/systems/d320-carplay/development.md","slug":"systems/d320-carplay/development","scope":"d320","title":"D320 差异 SDK 开发","navTitle":"核对底包与修改源码","group":"Tina5 SDK 开发"},
+  {"source":"docs/systems/d320-carplay/build.md","slug":"systems/d320-carplay/build","scope":"d320","title":"D320 编译与打包","navTitle":"编译应用、内核与镜像","group":"Tina5 SDK 开发"},
+  {"source":"docs/systems/d320-carplay/validation.md","slug":"systems/d320-carplay/validation","scope":"d320","title":"D320 R4 实板验证记录","navTitle":"实测结果与待测项","group":"版本与验证"},
   {"source":"docs/systems/lvds/index.md","slug":"systems/lvds","scope":"lvds","title":"M238 LVDS 显示系统","navTitle":"系统介绍","group":"显示适配"},
   {"source":"docs/systems/lvds/wiring.md","slug":"systems/lvds/wiring","scope":"lvds","title":"M238 LVDS：硬件接线","navTitle":"硬件接线","group":"显示适配"},
   {"source":"docs/systems/lvds/development.md","slug":"systems/lvds/development","scope":"lvds","title":"M238 LVDS：显示与 SDK 开发","navTitle":"显示与 SDK 开发","group":"显示适配"},
@@ -73,6 +84,7 @@ export const categories = [
     "scopes": [
       "systems",
       "hdmi",
+      "d320",
       "lvds",
       "einkos"
     ]
@@ -104,6 +116,11 @@ export const contexts = {
     "description": "TEST PLUS V1.1 ＋ LT9611",
     "back": "systems"
   },
+  "d320": {
+    "title": "D320 触摸屏 CarPlay",
+    "description": "TEST PLUS V1.1 ＋ 3.2 英寸 DSI",
+    "back": "systems"
+  },
   "lvds": {
     "title": "M238 LVDS 显示",
     "description": "专用 LVDS 底板 ＋ M238HVN03",
@@ -131,6 +148,7 @@ export const learningPaths = [
   ['systems/hdmi-carplay', 'systems/hdmi-carplay/wiring', 'systems/hdmi-carplay/downloads',
     'systems/hdmi-carplay/install', 'systems/hdmi-carplay/quickstart', 'systems/hdmi-carplay/use',
     'systems/hdmi-carplay/development'],
+  routes.filter(page => page.scope === 'd320').map(page => page.slug),
   ['systems/lvds', 'systems/lvds/downloads', 'systems/lvds/wiring', 'systems/lvds/development'],
 ];
 export function adjacentPages(slug) {
@@ -150,7 +168,7 @@ export const routeForPath = pathname => {
 export function navigationFor(scope) {
   if (scope === 'home') return categories.map(item => ({ ...item, title: item.label, navTitle: item.label, group: '分类入口' }));
   if (scope === 'systems') return routes
-    .filter(item => ['systems', 'systems/hdmi-carplay', 'systems/lvds', 'systems/einkos'].includes(item.slug))
+    .filter(item => ['systems', 'systems/hdmi-carplay', 'systems/d320-carplay', 'systems/lvds', 'systems/einkos'].includes(item.slug))
     .map(item => ({ ...item, navTitle: item.scope === 'systems' ? '全部系统' : item.title, group: item.scope === 'systems' ? '目录' : '系统列表' }));
   return routes.filter(item => item.scope === scope);
 }

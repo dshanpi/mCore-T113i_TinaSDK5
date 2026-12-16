@@ -234,7 +234,9 @@
 pre.mermaid { background: none; border: none; overflow-x: auto; text-align: center; margin-block: 1.5rem; }
 pre.mermaid svg { max-width: 100%; height: auto; }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 3px; }
+.sl-markdown-content .catalog-grid.system-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 70rem) {
+  .sl-markdown-content .catalog-grid.system-catalog { grid-template-columns: 1fr; }
   .sl-markdown-content .catalog-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 49.99rem) {
@@ -242,4 +244,18 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--sl-color-text-
   .category-tabs a { padding: .65rem .75rem; text-align: center; }
   .sl-markdown-content table:has(th:nth-child(4)) :is(th, td) { min-width: 10rem; }
   .intro-copy { font-size: 1rem; }
+}
+.sl-markdown-content .d320-checker {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  width: min(100%, 28rem);
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+}
+.sl-markdown-content .d320-checker > span {
+  margin: 0;
+  background: linear-gradient(to right, #bf0000 25%, #00bf00 25% 50%, #0000bf 50% 75%, #414141 75%);
+}
+.sl-markdown-content .d320-checker > span:nth-child(even) {
+  background: linear-gradient(to right, #0000bf 25%, #414141 25% 50%, #00bf00 50% 75%, #bf0000 75%);
 }

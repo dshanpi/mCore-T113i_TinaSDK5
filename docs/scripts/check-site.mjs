@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { base, routes } from '../routes.mjs';
+import { base, routes, adjacentPages, hrefFor, navigationFor, repository } from '../routes.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -40,6 +40,49 @@ for (const [file, text] of html) {
       const ids = [...html.get(target).matchAll(/\bid=["']([^"']+)["']/g)].map(item => item[1]);
       if (!ids.includes(id)) failures.push(relative + ': missing anchor: ' + value);
     }
+  }
+}
+// Inspect rendered Markdown only: an automatic sidebar or footer link must
+// not hide a missing path from a hardware, scenario or system landing page.
+const d320 = 'systems/d320-carplay';
+const rendered = slug => html.get(path.join(dist, slug === 'index' ? '' : slug, 'index.html')) || '';
+const body = slug => rendered(slug).split('sl-markdown-content')[1]?.split('<footer')[0] || '';
+const links = markup => [...markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m => m[1].split('#')[0]);
+for (const [entry, target] of [
+  ['index', d320], ['systems', d320], ['scenarios/carplay', d320],
+  ['hardware', 'hardware/d320fpc2403'], ['hardware/d320fpc2403', d320]
+]) {
+  const hrefs = links(body(entry));
+  if (!hrefs.includes(hrefFor(target)) &&
+      !(entry === 'hardware/d320fpc2403' && hrefs.includes(hrefFor(d320 + '/wiring')))) {
+    failures.push(entry + ': missing manual entry for ' + target);
+  }
+}
+
+// R4 is a local build. Revisit this guard when paired assets are published.
+for (const slug of [d320, d320 + '/downloads']) {
+  const content = body(slug);
+  const text = content.replace(/<[^>]*>/g, '');
+  if (!/R4/i.test(text) || !/本地|未.{0,8}(发布|公开|上架|提供下载)|暂不.{0,6}(下载|发布|公开)/.test(text)) {
+    failures.push(slug + ': show R4 availability in the article');
+  }
+  for (const href of links(content)) {
+    if (href.startsWith(repository + '/releases/download/') || href.startsWith(repository + '/releases/tag/')) {
+      failures.push(slug + ': unexpected release link for local R4: ' + href);
+    }
+  }
+}
+const manual = navigationFor('d320');
+for (const { slug } of manual) {
+  const page = rendered(slug);
+  const nav = page.match(/<nav\b[^>]*data-doc-scope="d320"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
+  const chapters = links(nav).filter(href => href.startsWith(hrefFor('systems')) && href !== hrefFor('systems'));
+  if (chapters.join('\n') !== manual.map(item => hrefFor(item.slug)).join('\n')) {
+    failures.push(slug + ': D320 sidebar is missing, incomplete or contains other systems');
+  }
+  for (const [rel, target] of Object.entries(adjacentPages(slug))) {
+    const tag = page.match(new RegExp('<a\\b[^>]*\\brel="' + rel + '"[^>]*>'))?.[0] || '';
+    if (links(tag)[0] !== (target ? target.link : undefined)) failures.push(slug + ': wrong ' + rel + ' chapter');
   }
 }
 if (failures.length) { console.error([...new Set(failures)].join('\n')); process.exit(1); }

@@ -34,7 +34,7 @@
 
 已确定系统？直接阅读它自己的接线、烧录、使用、开发和下载说明。
 
-**HDMI CarPlay · M238 LVDS · EinkOS**
+**HDMI CarPlay · D320 触摸屏 · M238 LVDS · EinkOS**
 
 [进入系统手册](systems/index.md)
 
@@ -55,6 +55,19 @@
 面向 HDMI 车机演示。教程包含硬件接线、首次烧录、手机连接和 SDK 开发。设备身份需本地独立配置。
 
 [开始阅读 HDMI CarPlay 手册](systems/hdmi-carplay/index.md)　[下载镜像与 SDK](systems/hdmi-carplay/downloads.md)
+
+</section>
+<section class="system-entry">
+
+### D320 触摸屏 CarPlay
+
+<span class="doc-status">R4 本地调试版 · 暂无公开镜像</span>
+
+**mCore-T113iW ＋ TEST PLUS V1.1 ＋ 3.2 英寸 D320 模组**
+
+直接用 J9 驱动 1024 × 768 触摸屏。已有预装板的用户可以先检查屏幕和触摸，不用重刷或连接手机。
+
+[开始阅读 D320 手册](systems/d320-carplay/index.md)　[已装机自检](systems/d320-carplay/quickstart.md)　[查看屏参和源码](systems/d320-carplay/development.md)
 
 </section>
 <section class="system-entry">

@@ -1,4 +1,16 @@
-# mCore‑T113i TEST PLUS V1.1 · LT9611 HDMI 1080p
+# mCore-T113iW 硬件资料与系统手册
+
+按显示硬件选择教程。TEST PLUS V1.1 的 J9 可以接 D320 或 LT9611，两套固件的屏参和控制脚用途不同。
+
+| 硬件与场景 | 文档 |
+|---|---|
+| 3.2 英寸 D320 MIPI 触摸屏 | [R4 图文手册](https://dshanpi.github.io/mCore-T113i_TinaSDK5/systems/d320-carplay/) · [逐针接线](docs/hardware/d320fpc2403.md) · [源码分支](https://github.com/dshanpi/mCore-T113i_TinaSDK5/tree/feature/d320-mipi-display)。本地调试版，暂无公开成套下载 |
+| LT9611 HDMI 1080p | [HDMI R6 手册](docs/systems/hdmi-carplay/index.md) · [成套下载](docs/systems/hdmi-carplay/downloads.md) |
+| M238 LVDS 或墨水屏 | [按应用场景选择](docs/scenarios/index.md) · [全部系统手册](docs/systems/index.md) |
+
+下面保留 LT9611 HDMI 工程说明，其中 R2、R4、R6 等编号仅指 HDMI 系统。
+
+## TEST PLUS V1.1 · LT9611 HDMI 1080p
 
 **[使用文档站](https://dshanpi.github.io/mCore-T113i_TinaSDK5/) · [硬件规格](docs/HARDWARE.md) · [接口引脚](docs/INTERFACES.md) · [安装使用](docs/INSTALL.md) · [镜像与 SDK 下载](docs/CATALOG.md) · [差异化 SDK 开发](docs/DEVELOPMENT.md)**
 

@@ -91,11 +91,11 @@ export const hardwareDiagrams = {
       {
         id: 'dsi', short: 'MIPI DSI', label: 'J9 · MIPI DSI 显示接口',
         box: [33.7, 15.0, 17.4, 5.4],
-        summary: '上边缘中间标有 MIPI DSI 的排线插座，当前 HDMI 系统用它连接 LT9611。',
+        summary: '此插座可接 D320 触摸屏或 LT9611 模块。断电后按对应系统接线。',
         details: [
           { term: '连接器', value: '30 芯、0.5 mm 间距 FPC' },
-          { term: '当前接法', value: '底板 J9 → LT9611 模块 J2 / Port A，同号脚对应。' },
-          { term: '控制与供电', value: '带 5 V、3.3 V、TWI2 及复位；桥片复位为第 29 脚。' },
+          { term: 'HDMI R6', value: '底板 J9 → LT9611 模块 J2 / Port A，桥片复位使用第 29 脚。' },
+          { term: 'D320 R4', value: '底板 J9 → 模组 P1，第 17 脚复位液晶，第 29 脚复位触摸。' },
           { term: '排线方向', value: '接触面形式仍需按实际配套排线核对，不能由这张正面照片推定。' },
         ],
         href: '/mCore-T113i_TinaSDK5/hardware/test-plus-v11/#j9-显示接口',
@@ -258,4 +258,34 @@ export const hardwareDiagrams = {
       },
     ],
   },
+};
+
+// Reuse the verified coordinates on the same V1.1 photograph.
+const d320Pins = {
+  dsi: {
+    summary: '找上边缘的 MIPI DSI 丝印。断电后从这里接到 D320 模组的 30 芯 P1。',
+    details: [
+      { term: '方向', value: '同号对应。1、30 脚都是地，还要核对 17、18 等非地脚。以插座金属触点为准。' },
+      { term: '液晶', value: '17 脚 PD19 复位，18 脚 PB11 / PWM2 控制背光。' },
+      { term: '触摸', value: '26、27 脚接 TWI2，28 脚中断，29 脚复位。' },
+    ],
+    href: '/mCore-T113i_TinaSDK5/hardware/d320fpc2403/',
+    linkLabel: '对照 D320 模组原理图',
+  },
+  'usb-otg-uart': {
+    details: hardwareDiagrams.devkit.items.find(item => item.id === 'usb-otg-uart').details.slice(0, 3),
+  },
+  reset: { href: '/mCore-T113i_TinaSDK5/systems/d320-carplay/install/' },
+  fel: { href: '/mCore-T113i_TinaSDK5/systems/d320-carplay/install/' },
+};
+const d320Ids = ['dsi', 'power-input', 'power-switch', 'usb-otg-uart', 'reset', 'fel', 'speaker-top', 'speaker-left'];
+hardwareDiagrams.d320 = {
+  ...hardwareDiagrams.devkit,
+  title: 'D320 接线定位 · 主板正面',
+  alt: 'TEST PLUS V1.1，标出 J9、DC IN、SWITCH、USB3、复位、FEL 和两路扬声器',
+  items: d320Ids.map(id => {
+    const item = hardwareDiagrams.devkit.items.find(pin => pin.id === id);
+    if (id === 'speaker-left') return { ...item, details: item.details.slice(1) };
+    return { ...item, ...d320Pins[id] };
+  }),
 };

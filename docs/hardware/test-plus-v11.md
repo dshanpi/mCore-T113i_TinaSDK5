@@ -2,7 +2,7 @@
 
 [官方 DevKit 原理图及页码索引](resources.md#devkit-底板原理图) · [核心板 140P 引脚查询](mcore-t113i/pinout.md)
 
-本页适用 **TEST PLUS V1.1＋mCore-T113i**。当前 HDMI 系统使用 512 MiB DRAM、W25N02KV 256 MiB SPI NAND 和 HDMI_LT9611_V10 模块；旧 LVDS 底板的 J3、U15、DEBUG1 接线不适用于本页。
+本页适用 **TEST PLUS V1.1＋mCore-T113i**。D320 直连屏和 HDMI 方案共用 J9，按所接模组选用对应镜像。当前 HDMI 系统使用 512 MiB DRAM、W25N02KV 256 MiB SPI NAND 和 HDMI_LT9611_V10 模块；旧 LVDS 底板的 J3、U15、DEBUG1 接线不适用于本页。
 
 ## 主板实物
 
@@ -14,7 +14,7 @@
 
 | 照片中的位置与丝印 | 本文档位号 | 用途 |
 |---|---|---|
-| 上边缘中间，`MIPI DSI` 的 30 芯插座 | J9 | 连接 LT9611 模块 J2 |
+| 上边缘中间，`MIPI DSI` 的 30 芯插座 | J9 | 接 D320 模组 P1 或 LT9611 模块 J2 |
 | 左侧中部 Type-C，`USB OTG+UART0` | USB3 | FEL 下载；SBU 引脚同时引出 UART0 |
 | 左侧上方 Type-A | USB1 | USB Host 外设 |
 | 下边缘偏左，`DC IN` | DC1 | 标称 12 V 电源输入 |
@@ -27,7 +27,7 @@
 
 | 部分 | 当前记录 |
 |---|---|
-| 显示 | J9 MIPI DSI，连接 LT9611 模块的 J2 / Port A |
+| 显示 | J9 MIPI DSI，连接 D320 模组 P1 或 LT9611 模块 J2 / Port A |
 | 供电 | DC1 标称 12 V 直流输入，SW3 为电源开关 |
 | 下载 | USB3 Type-C 为 USB0 Device 下载口；FEL1 与 AP_RST1 用于进入 FEL |
 | USB 外设 | USB1 Type-A Host，可用于本地界面的键盘和鼠标 |
@@ -43,6 +43,14 @@
 使用与 DC1 插座和上述极性匹配的电源。此处确认的是原理图标称输入，不是宽压范围或电源电流额定值；插头尺寸、电流余量和功放额定功率仍需按实际配件规格核对。USB3 的 `VBUS` 与 DC1 的 `VIN_12V` 是不同网络，不能把下载 USB 线当作本组合的 12 V 主电源。
 
 ## J9 显示接口
+
+**J9 只能选一路。** 接 [D320 触摸屏](d320fpc2403.md) 时使用 [D320 接线图](../systems/d320-carplay/wiring.md)。下面表格的控制脚用途以 LT9611 为例，两种接法的差异如下。
+
+| J9 | D320 直连屏 R4 | LT9611 HDMI R6 |
+|---|---|---|
+| 17、18 | PD19 液晶复位、PB11 背光 PWM2 | 不用作桥片复位和背光 |
+| 26、27 | TWI2 连接 GT9xx，地址 `0x5d` | TWI2 连接 LT9611，地址 `0x3b` |
+| 28、29 | PB10 触摸中断、PE17 触摸复位 | 桥片中断与复位 |
 
 J9 为 **30 芯、0.5 mm 间距 FPC 连接器**，原理图另标 31、32 为接地固定脚。以下按[底板原理图第 6 页](../public/hardware/test-plus-v11.pdf#page=6)列全连接器编号；底板 J9 与 LT9611 J2 的同号脚信号对应。
 
@@ -91,7 +99,7 @@ J9 为 **30 芯、0.5 mm 间距 FPC 连接器**，原理图另标 31、32 为接
 
 按转接件实际引出的网络核对 TX、RX，不以插头朝向猜测。串口模块的电源针留空；需要同时烧录和读串口时，转接件还需保持 USB0 D+/D− 下载通道。需要确认彻底断电时，也要核对串口与 USB 是否存在反向供电路径。
 
-进入 FEL 的按键顺序是：按住 FEL1，短按并松开 AP_RST1，再松开 FEL1。完整下载和烧录步骤见 [HDMI 系统](../systems/hdmi-carplay/index.md)。
+进入 FEL 的按键顺序是：按住 FEL1，短按并松开 AP_RST1，再松开 FEL1。烧录步骤按屏幕选择 [D320 系统](../systems/d320-carplay/install.md) 或 [HDMI 系统](../systems/hdmi-carplay/index.md)。
 
 ## 网络接口
 

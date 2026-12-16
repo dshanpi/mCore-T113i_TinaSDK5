@@ -41,7 +41,7 @@ mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载�
 | 信号组 | 当前记录 | 接线资料 |
 |---|---|---|
 | SPI0 NAND | PC2 CLK、PC3 CS、PC4 IO0、PC5 IO1、PC6 IO2、PC7 IO3 | 板载存储信号，不作为普通 SPI 扩展口接线 |
-| 显示 | HDMI 组合使用 PD0～PD9 的 MIPI DSI；旧屏幕组合使用 PD0～PD19 的双路 LVDS | [LT9611 模块](lt9611.md) · [旧 LVDS 底板](lvds-board.md) |
+| 显示 | D320 与 HDMI 使用 PD0～PD9 的 MIPI DSI，旧屏幕组合使用 PD0～PD19 的双路 LVDS | [D320 模组](d320fpc2403.md) · [LT9611 模块](lt9611.md) · [旧 LVDS 底板](lvds-board.md) |
 | 调试串口 | TEST PLUS 使用 UART0，旧底板 DEBUG1 使用 UART3 | [TEST PLUS 接口](test-plus-v11.md) · [旧底板接口](lvds-board.md) |
 | 网络与外设 | SDIO、蓝牙 UART、以太网、USB、TF、SPI1、模拟音频 | [TEST PLUS V1.1](test-plus-v11.md)；是否可用取决于底板和系统配置 |
 
@@ -52,6 +52,7 @@ mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载�
 | 配套硬件 | 入口 | 存储边界 |
 |---|---|---|
 | TEST PLUS V1.1＋HDMI_LT9611_V10 | [HDMI / CarPlay 系统](../systems/hdmi-carplay/index.md) | 当前 R6 镜像针对 W25N02KV 256 MiB NAND；不能刷到 128 MiB NAND |
+| TEST PLUS V1.1＋D320FPC2403 | [D320 触摸屏 CarPlay 系统](../systems/d320-carplay/index.md) | R4 本地调试版，512 MiB DRAM 与 W25N02KV 256 MiB SPI NAND |
 | 2026-12-07 旧底板＋M238HVN03.3 | [历史 LVDS 系统](../systems/lvds/index.md) | 历史目标为 512 MiB SPI NAND；不可与当前 HDMI 镜像互换 |
 
 硬件具备接口不等于该镜像已经完成外设验收。请在对应系统页查看实测状态、下载版本和开发方式。
