@@ -109,3 +109,5 @@ tail -n 80 /run/m238-drive/drive.log
 `/run/t113-demo/state` 为 `ready` 表示无线初始化和热点启动完成，不代表手机已认证或视频、音频已经可用。若为 `wifi-unavailable`，检查 AIC 模块日志与 vermagic；若为 `bluetooth-unavailable`，检查 `/run/t113-test/bluetooth.log`；热点失败查看 `/run/t113-test/hotspot.log`。不要将可能包含配对信息的完整运行日志直接发布。
 
 当前实板已有原生 1024×768 视频源与真实触摸操作的确认。R2a 仍需重点观察 SPS level 切换时是否闪出 Qt、整幅亮度是否变化、有无残影，并验证底板功放声音连续性及重启后恢复；新整机镜像烧录后也应复验显示和触摸。制作脚本中的已知私有路径检查只是一道有限检查，发布前仍需单独审查 rootfs 内容，并将镜像与对应差异 SDK 成套保存。
+
+本次实板观察及整机未验收项见[验证记录](VERIFICATION.md)。
