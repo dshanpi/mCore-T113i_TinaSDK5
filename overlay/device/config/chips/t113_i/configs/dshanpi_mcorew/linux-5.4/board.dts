@@ -1415,11 +1415,11 @@ pull up or pull down(default 0), driver level(default 1), data>
 ;For lvds1: use lvds1_pins_a  and lvds1_pins_b instead
 ;For lvds0: use lvds0_pins_a  and lvds0_pins_b instead
 ;----------------------------------------------------------------------------------*/
-/* TEST PLUS J9 -> D320FPC2403, 50 MHz panel timing candidate.
- * Tina includes sync in hbp/vbp. H 10/5/11, V 6/2/20.
- * 50 MHz / (1050 * 796) = 59.823 Hz nominal; 4-lane RGB888 = 300 Mbps.
- * Keep the BSP-compatible horizontal porches: the module's HSW=2 would
- * underflow this non-burst DSI driver's RGB888 HSA packet length.
+/* TEST PLUS J9 -> D320FPC2403, 50 MHz, non-burst RGB888, 300 Mbps/lane.
+ * Tina includes sync in hbp/vbp. H front/sync/back 24/8/20, V 6/2/20.
+ * 50 MHz / (1076 * 796) = 58.377 Hz nominal. HFP >= 21 enables DRQ.
+ * Allow 560 ns through HSW+HBP and 480 ns for HFP. The 1050-pixel
+ * line failed the alternating-row display test on this module.
  * Rails on J9 are fixed; LCD RESET is PD19, backlight is PB11/PWM2.
  */
 &lcd0 {
@@ -1432,9 +1432,9 @@ pull up or pull down(default 0), driver level(default 1), data>
 	lcd_width = <64>;
 	lcd_height = <48>;
 	lcd_dclk_freq = <50>;
-	lcd_ht = <1050>;
-	lcd_hbp = <16>;
-	lcd_hspw = <5>;
+	lcd_ht = <1076>;
+	lcd_hbp = <28>;
+	lcd_hspw = <8>;
 	lcd_vt = <796>;
 	lcd_vbp = <22>;
 	lcd_vspw = <2>;

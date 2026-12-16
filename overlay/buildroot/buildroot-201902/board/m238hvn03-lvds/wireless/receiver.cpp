@@ -215,19 +215,22 @@ int main(int argc,char**argv){
     fprintf(stderr,"Ready %s tcp/%d mdns=%s\n",bench?"BENCH":"PAIRED",rx.port(),rx.avahiError().empty()?"on":"failed");
     std::string buf;
     bool wasActive=false,everActive=false;
-    PairedReceiverIdleExit idleExit;
+    ReceiverSessionIdleExit idleExit;
     const char* finalState="disconnected";
     while(!stopping){
-        if(incoming && ended)break;
         bool active=rx.sessionActive();
         everActive=everActive || active;
         if(wasActive && !active) {video.reset();audio.reset();publishState("connecting");}
         wasActive=active;
         const auto now=std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now().time_since_epoch()).count();
-        if(bt && idleExit.shouldExit(task.done(),active,rx.connecting(),uint64_t(now))){
+        // RFCOMM can remain alive after RTSP ends. Conversely, its trigger
+        // ending must not tear down a still-active or negotiating Wi-Fi session.
+        const bool triggerDone=bt?task.done():ended.load();
+        if((bt || incoming) && idleExit.shouldExit(triggerDone,active,rx.connecting(),uint64_t(now))){
             finalState=everActive?"disconnected":"failed";
-            fprintf(stderr,"Bluetooth trigger finished; no active or negotiating session for 5s, exiting receiver\n");
+            fprintf(stderr,"Wireless session idle for 5s (established=%d trigger_done=%d); cleaning up receiver\n",
+                    everActive?1:0,triggerDone?1:0);
             break;
         }
         char b[128];ssize_t n=read(fd,b,sizeof b);

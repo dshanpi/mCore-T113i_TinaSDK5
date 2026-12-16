@@ -27,7 +27,7 @@ printf '%s\n' t113i-d320-test > "$root/etc/hostname"
 cat >"$root/etc/t113-test-release" <<EOF
 T113i TEST PLUS V1.1 / D320FPC2403 display and touch test R1
 Target: 512 MiB DRAM / W25N02KV 256 MiB SPI NAND
-Display: native 1024x768 DSI 4 lane RGB888, 24 MHz reference timing
+Display: native 1024x768 DSI 4 lane RGB888, timing defined by the matching kernel DTB
 Touch: GT9xx on TWI2 at 0x5d, PB10 interrupt, PE17 reset
 Panel reset: PD19; backlight: PB11/PWM2
 Source: ${T113_SOURCE_REVISION:-development snapshot, see build manifest}

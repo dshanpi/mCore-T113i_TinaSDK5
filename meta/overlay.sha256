@@ -32,10 +32,10 @@ df0061f5b095b4b2a61ec25f444ee9b3760898b8186ec99dce9d35e41df24e82  ./buildroot/bu
 4064e4e1be3215d027d3a94ed37f12a875f0f358e5c767fc3fba62802611172b  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/install.sh
 7b51460da93697d88831709a7402d846e8c10edb9064806a0cedf0d0026cf13c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/linktest.c
 7b8e12023d88c5226f3adf79ae1ccbb267313795a30521284b3974f02fb8e5cc  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/mdns.cpp
-cd73d0feb93dfc01c26e3004f3b5021eb0a94190f2d40d5be606969c9788356a  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/receiver-lifecycle.h
-739738dc166b47edc40d60550f9647fb971a8e7703c63772c5fafe1fc89c6a19  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/receiver.cpp
+e7c7ddd6bb59e08a68decc0af712b43c6342639a46540169750c0ec7011a900d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/receiver-lifecycle.h
+d2d7fe61670c60e5082ba7ff46d366c3a7405dc38ed3db45013f0f00ace37a1c  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/receiver.cpp
 f2588288cec28cc0898ccce4a9bb7191964703c81b3a1d6b9d15203a0b597847  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/tests/h264-config-test.cpp
-5c1140145daad9a07e2d240ded66b44a0ea09c5c145b0cba5c6b067a74c84d75  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/tests/receiver-lifecycle-test.cpp
+c3ea751c11dc3fdbb6547bb5001604fa6d1fac202725a692224dee744cee0b8a  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/tests/receiver-lifecycle-test.cpp
 54ce33fd86383726b806e7a9ba5f891f7d5dfb526615c45ed918fe69d7b6f35d  ./buildroot/buildroot-201902/board/m238hvn03-lvds/wireless/tinyfs.h
 62e11fd4f48278629c4c077b728cfd75c0aa841cb6e36935d9a09f39f72a5aa5  ./buildroot/buildroot-201902/configs/sun8iw20p1_m238hvn03_nand_defconfig
 6be98d6a96efb0c6353f308a3e350c7689fdebda2cdc6225b48897413d885c3e  ./buildroot/buildroot-201902/configs/sun8iw20p1_t113_i_512m_qt5_defconfig
@@ -90,7 +90,7 @@ fc421e866930af90308ab0c3ad2b1ff1431fd1f9af28604e301fa130bbe3a173  ./device/confi
 81f70493b8d2de0ab5416df3c05a0dffded11f5de1e6dafb80ae4dc271cb299c  ./device/config/chips/t113_i/configs/dshanpi_mcorew/buildroot/sys_partition_ab.fex
 b6811e938d1d65679f14daa9a411336990e7d536efe3edbee21c4addfac02a32  ./device/config/chips/t113_i/configs/dshanpi_mcorew/buildroot/sys_partition_nor.fex
 00ecd126472a3c1621407374557e8ab0eda7ae2c63dd7d9856fb574e53ff2c0e  ./device/config/chips/t113_i/configs/dshanpi_mcorew/env.cfg
-d756e1684aa532cf0884cf4bf35a990c8bdc113ce9b3d76d270fa30502579d3c  ./device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/board.dts
+8416e49a4edb7e116ef95ca501906365d3827d70dcdfc176a1e853289fddf9cd  ./device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/board.dts
 82b50635265e7b63d095c1d6ff981c1e2b97034f97d822eee1c437bcdc2fd41c  ./device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/config-5.4
 654fd885b4abb3e4c46483529172476453d7f373e3ab564bd810037763452421  ./device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/config-5.4-recovery
 e35cade02f61735d1d1b40a5f2b9d5cc7f79374673f4b8a26daddf6a74f6f364  ./device/config/chips/t113_i/configs/dshanpi_mcorew/linux-5.4/image_nor.cfg
