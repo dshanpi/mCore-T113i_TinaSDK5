@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build public D320 Qt/receiver sources only; no board or identity access.
+# Build public D320 Qt/receiver/discovery sources only; no board or identity access.
 set -euo pipefail
 fail() { echo "ERROR: $*" >&2; exit 1; }
 if [ "$#" -ne 2 ]; then
@@ -47,9 +47,11 @@ for lib in libfaad.so.2 libopus.so.0; do
     test -f "$sys/lib/$lib" || fail "Missing runtime library: $lib"
 done
 adapter_rel=overlay/buildroot/buildroot-201902/board/m238hvn03-lvds
-inputs=(projection-output.h wireless/build.sh wireless/adapt-allplay.py wireless/audio-output.h wireless/h264-config.h
+inputs=(projection-output.h wireless/build.sh wireless/adapt-allplay.py wireless/audio-output.h wireless/h264-config.h wireless/receiver-lifecycle.h
+    wireless/discover.c
     wireless/iap-check.cpp wireless/linktest.c wireless/mdns.cpp wireless/receiver.cpp wireless/tinyfs.h
     wireless/tests/h264-config-test.cpp
+    wireless/tests/receiver-lifecycle-test.cpp
     cockpit/drive.cpp cockpit/drive.pro cockpit/alpine.png cockpit/DriveSC.ttf cockpit/Clock.ttf cockpit/OFL.txt)
 for file in "${inputs[@]}"; do
     test -f "$src/$adapter_rel/$file" || fail "Missing adapter input: $file"
@@ -57,7 +59,7 @@ done
 
 mkdir -p "$(dirname "$out")"
 mkdir "$out"
-mkdir "$out/upstream" "$out/adapter" "$out/qt"
+mkdir "$out/upstream" "$out/adapter" "$out/qt" "$out/discover"
 # Never build upstream worktree modifications or copy untracked private files.
 git -C "$upstream" archive "$pinned" core platform host tools > "$out/allplay-source.tar"
 tar -xf "$out/allplay-source.tar" -C "$out/upstream"
@@ -86,13 +88,19 @@ fi
 
 # This builds every upstream receiver object, not just the changed adapter.
 bash "$out/adapter/wireless/build.sh" "$out/upstream" "$out/wireless" 2>&1 | tee "$out/wireless-build.log"
+# Keep discovery paired with the receiver's terminal-state lifecycle. The seed
+# image's older discovery service must not silently survive an application build.
+"$HOST_DIR/bin/arm-linux-gnueabi-gcc" -Os -Wall -Wextra -Werror -s \
+    "$out/adapter/wireless/discover.c" \
+    -I"$sys/include/dbus-1.0" -I"$sys/lib/dbus-1.0/include" \
+    -ldbus-1 -o "$out/discover/t113-discover" 2>&1 | tee "$out/discover-build.log"
 (
     cd "$out/qt"
     "$HOST_DIR/bin/qmake" ../adapter/cockpit/drive.pro
     make -j"$jobs"
 ) 2>&1 | tee "$out/qt-build.log"
 
-python3 - "$out/qt/m238-drive" "$out/wireless/t113-wireless" <<'PY'
+python3 - "$out/qt/m238-drive" "$out/wireless/t113-wireless" "$out/discover/t113-discover" <<'PY'
 from pathlib import Path
 import struct
 import sys
@@ -103,12 +111,13 @@ for filename in sys.argv[1:]:
 PY
 (
     cd "$out"
-    sha256sum qt/m238-drive wireless/t113-wireless \
+    sha256sum qt/m238-drive wireless/t113-wireless discover/t113-discover \
         wireless/runtime-lib/libfaad.so.2 wireless/runtime-lib/libopus.so.0
 ) > "$out/app-SHA256SUMS"
 {
     printf 'export DRIVE_BINARY=%q\n' "$out/qt/m238-drive"
     printf 'export RECEIVER_BINARY=%q\n' "$out/wireless/t113-wireless"
+    printf 'export DISCOVER_BINARY=%q\n' "$out/discover/t113-discover"
     printf 'export RUNTIME_LIB_DIR=%q\n' "$out/wireless/runtime-lib"
 } > "$out/app-paths.env"
 cat "$out/app-paths.env"

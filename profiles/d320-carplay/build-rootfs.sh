@@ -2,12 +2,13 @@
 # Clean D320 CarPlay staging only. No device access or identity provisioning.
 set -euo pipefail
 if [ "$#" -ne 2 ]; then
-    echo "Usage: MKFS_UBIFS=... KERNEL_OUT=... DRIVE_BINARY=... RECEIVER_BINARY=... bash $0 CLEAN_R6_TAR NEW_OUTPUT_DIR" >&2
+    echo "Usage: MKFS_UBIFS=... KERNEL_OUT=... DRIVE_BINARY=... RECEIVER_BINARY=... DISCOVER_BINARY=... bash $0 CLEAN_R6_TAR NEW_OUTPUT_DIR" >&2
     exit 2
 fi
 fail() { echo "ERROR: $*" >&2; exit 1; }
 : "${MKFS_UBIFS:?mkfs.ubifs required}" "${KERNEL_OUT:?matching kernel output required}"
 : "${DRIVE_BINARY:?D320 Qt launcher binary required}" "${RECEIVER_BINARY:?D320 receiver binary required}"
+: "${DISCOVER_BINARY:?matching discovery binary required; seed fallback is forbidden}"
 test "$(id -u)" = 0 || fail 'Root privileges required to restore file ownership'
 for tool in python3 depmod readelf sha256sum realpath tar install; do
     command -v "$tool" >/dev/null || fail "Missing host tool: $tool"
@@ -17,6 +18,7 @@ out=$(realpath -m "$2")
 kout=$(realpath -e "$KERNEL_OUT")
 drive=$(realpath -e "$DRIVE_BINARY")
 receiver=$(realpath -e "$RECEIVER_BINARY")
+discover=$(realpath -e "$DISCOVER_BINARY")
 module_strip=${MODULE_STRIP:-}
 if [ -n "$module_strip" ]; then
     module_strip=$(command -v "$module_strip") || fail 'MODULE_STRIP must name an executable cross-strip tool'
@@ -37,7 +39,7 @@ release=$(cat "$kout/include/config/kernel.release")
 case "$release" in ''|*[!0-9A-Za-z._+-]*) fail 'Invalid kernel release' ;; esac
 
 # Reject non-ARM application inputs before creating a staging directory.
-python3 - "$drive" "$receiver" <<'PY'
+python3 - "$drive" "$receiver" "$discover" <<'PY'
 from pathlib import Path
 import struct
 import sys
@@ -191,16 +193,58 @@ for name, source, installed, source_sha, seed_sha in pending:
                                 'installed_sha256': hashlib.sha256(installed.read_bytes()).hexdigest()}
 (out / 'runtime-libraries.json').write_text(json.dumps(report, indent=2) + '\n')
 PY
-install -m 0755 "$drive" "$root/usr/bin/m238-drive"
-install -m 0755 "$receiver" "$root/usr/bin/t113-wireless"
+# Install all three explicit applications as one recorded set. In particular,
+# discovery must be rebuilt alongside the receiver; never retain R6's service.
+python3 - "$root" "$drive" "$receiver" "$discover" "$out" <<'PY'
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+root, drive, receiver, discover, out = map(Path, sys.argv[1:])
+sources = {'m238-drive': drive, 't113-wireless': receiver, 't113-discover': discover}
+env = dict(os.environ, LC_ALL='C')
+needed = re.findall(r'Shared library: \[([^\]]+)\]',
+                    subprocess.check_output(['readelf', '-d', str(discover)], text=True, env=env))
+if 'libdbus-1.so.3' not in needed:
+    raise SystemExit('Discovery must declare its libdbus-1.so.3 dependency')
+if not any((root / directory / 'libdbus-1.so.3').is_file() for directory in ('lib', 'usr/lib')):
+    raise SystemExit('Seed lacks the discovery libdbus-1.so.3 runtime')
+
+report = {'mode': 'explicit_application_inputs', 'applications': {}}
+pending = []
+for name, source in sources.items():
+    installed = root / 'usr/bin' / name
+    if installed.is_symlink() or not installed.is_file():
+        raise SystemExit('Expected a regular seed application: ' + str(installed))
+    source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
+    seed_sha = hashlib.sha256(installed.read_bytes()).hexdigest()
+    if name == 't113-discover' and source_sha == seed_sha:
+        raise SystemExit('DISCOVER_BINARY is the unchanged R6 seed service; build the matching discovery source')
+    pending.append((name, source, installed, source_sha, seed_sha))
+for name, source, installed, source_sha, seed_sha in pending:
+    shutil.copyfile(source, installed)
+    installed.chmod(0o755)
+    installed_sha = hashlib.sha256(installed.read_bytes()).hexdigest()
+    if installed_sha != source_sha:
+        raise SystemExit('Application changed during installation: ' + name)
+    report['applications'][name] = {
+        'source_sha256': source_sha, 'seed_sha256': seed_sha,
+        'installed_sha256': installed_sha, 'installed_bytes': installed.stat().st_size}
+(out / 'application-install.json').write_text(json.dumps(report, indent=2) + '\n')
+PY
 printf '%s\n' t113i-d320-carplay > "$root/etc/hostname"
 # Change stale descriptive text only; preserve the launcher's startup logic.
 sed -i 's/TEST PLUS HDMI framebuffer/TEST PLUS D320 DSI framebuffer/; s/Dshan Drive on HDMI fb0/Dshan Drive on D320 DSI fb0/' \
     "$root/etc/init.d/S99m238lvds"
 cat > "$root/etc/t113-test-release" <<EOF
-T113i TEST PLUS V1.1 / D320FPC2403 CarPlay demo R2a
+T113i TEST PLUS V1.1 / D320FPC2403 CarPlay demo ${T113_RELEASE_NAME:-development snapshot}
 Target: 512 MiB DRAM / W25N02KV 256 MiB SPI NAND
-Display: native 1024x768 DSI 4 lane RGB888, 24 MHz reference timing
+Display: native 1024x768 DSI 4 lane RGB888; ${T113_DISPLAY_TIMING:-see matching kernel DTB and build manifest}
 Touch: GT9xx on TWI2 at 0x5d, PB10 interrupt, PE17 reset
 Panel reset: PD19; backlight: PB11/PWM2
 Kernel modules: $release, installed from the matching kernel build
@@ -208,11 +252,11 @@ Source: ${T113_SOURCE_REVISION:-development snapshot, see build manifest}
 Startup: Wi-Fi/Bluetooth, analog audio, AP and Qt CarPlay launcher; UART0 115200 8N1
 No device identities or pairing state included; provision separately on the test device.
 EOF
-chown root:root "$root/usr/bin/m238-drive" "$root/usr/bin/t113-wireless" \
+chown root:root "$root/usr/bin/m238-drive" "$root/usr/bin/t113-wireless" "$root/usr/bin/t113-discover" \
     "$root/etc/hostname" "$root/etc/t113-test-release" "$root/etc/init.d/S99m238lvds"
 (
     cd "$root"
-    sha256sum usr/bin/m238-drive usr/bin/t113-wireless usr/lib/libfaad.so.2 usr/lib/libopus.so.0 \
+    sha256sum usr/bin/m238-drive usr/bin/t113-wireless usr/bin/t113-discover usr/lib/libfaad.so.2 usr/lib/libopus.so.0 \
         etc/init.d/S35aic8800 etc/init.d/S25cedar_dev etc/init.d/S47testplus-audio \
         etc/init.d/S98test-mode etc/init.d/S99m238lvds etc/t113-demo-mode
 ) > "$out/rootfs-input-SHA256SUMS"

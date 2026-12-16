@@ -10,11 +10,28 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <sys/wait.h>
+#include <sys/syscall.h>
+#include <poll.h>
+#include <errno.h>
+#include <limits.h>
 #define AGENT "org.bluez.AgentManager1"
 #define PROF "org.bluez.ProfileManager1"
 #define CP "ec884348-cd41-40a2-9727-575d50bf1fd3"
 #define IAP "00000000-deca-fade-deca-deafdecacaff"
 #define RUN "/run/t113-pair/"
+#define RECEIVER "/usr/bin/t113-wireless"
+#define RECEIVER_PID "/run/t113-wireless/receiver.pid"
+#define RECEIVER_STATE "/run/t113-wireless/state"
+/* The Tina toolchain predates pidfds; these are the ARM EABI Linux 5.4
+ * syscall numbers. Other platforms must provide their own header constants. */
+#if defined(__arm__) && defined(__ARM_EABI__)
+#ifndef SYS_pidfd_open
+#define SYS_pidfd_open 434
+#endif
+#ifndef SYS_pidfd_send_signal
+#define SYS_pidfd_send_signal 424
+#endif
+#endif
 static DBusConnection *bus;
 static volatile sig_atomic_t stop;
 static void quit(int sig){(void)sig;stop=1;}
@@ -101,6 +118,96 @@ static void trust_confirmed_device(DBusMessage *request){
  dbus_message_iter_close_container(&i,&v);
  invoke(m);
 }
+struct receiver_snapshot {struct stat st;char text[64];};
+static int same_snapshot(const struct receiver_snapshot *a,const struct receiver_snapshot *b){
+ return a->st.st_dev==b->st.st_dev && a->st.st_ino==b->st.st_ino &&
+        a->st.st_size==b->st.st_size &&
+        a->st.st_mtim.tv_sec==b->st.st_mtim.tv_sec && a->st.st_mtim.tv_nsec==b->st.st_mtim.tv_nsec &&
+        !strcmp(a->text,b->text);
+}
+static int read_snapshot(const char *path,struct receiver_snapshot *s){
+ int fd=open(path,O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_NOFOLLOW);
+ if(fd<0)return errno==ENOENT?0:-1;
+ struct stat after;
+ int valid=!fstat(fd,&s->st) && S_ISREG(s->st.st_mode) && s->st.st_uid==geteuid() &&
+           !(s->st.st_mode&0022) && s->st.st_size>0 && s->st.st_size<(off_t)sizeof s->text;
+ ssize_t n=-1;
+ if(valid){do {n=read(fd,s->text,sizeof s->text-1);}while(n<0 && errno==EINTR);}
+ if(n>0)s->text[n]=0;
+ valid=valid && n==s->st.st_size && !fstat(fd,&after) &&
+       after.st_size==s->st.st_size && after.st_mtim.tv_sec==s->st.st_mtim.tv_sec &&
+       after.st_mtim.tv_nsec==s->st.st_mtim.tv_nsec && strlen(s->text)==(size_t)n;
+ close(fd);return valid?1:-1;
+}
+static int current_receiver(const struct receiver_snapshot *pid){
+ struct receiver_snapshot now;
+ return read_snapshot(RECEIVER_PID,&now)==1 && same_snapshot(pid,&now);
+}
+static int terminal_receiver(const struct receiver_snapshot *s){
+ return !strcmp(s->text,"disconnected\n") || !strcmp(s->text,"failed\n") ||
+        !strcmp(s->text,"unavailable\n");
+}
+static int receiver_identity(pid_t pid){
+ char path[80],comm[40]={0},args[256]={0};struct stat proc,exe,installed;
+ snprintf(path,sizeof path,"/proc/%ld",(long)pid);
+ if(stat(path,&proc) || proc.st_uid!=geteuid())return 0;
+ snprintf(path,sizeof path,"/proc/%ld/exe",(long)pid);
+ if(stat(path,&exe) || stat(RECEIVER,&installed) ||
+    exe.st_dev!=installed.st_dev || exe.st_ino!=installed.st_ino)return 0;
+ snprintf(path,sizeof path,"/proc/%ld/comm",(long)pid);
+ FILE *f=fopen(path,"r");if(!f)return 0;
+ int valid=fgets(comm,sizeof comm,f)!=NULL;fclose(f);
+ if(!valid || strcmp(comm,"t113-wireless\n"))return 0;
+ snprintf(path,sizeof path,"/proc/%ld/cmdline",(long)pid);
+ int fd=open(path,O_RDONLY|O_CLOEXEC);if(fd<0)return 0;
+ ssize_t n=read(fd,args,sizeof args-1);close(fd);
+ if(n<=0)return 0;
+ size_t first=strnlen(args,(size_t)n);
+ if(first+1>=(size_t)n)return 0;
+ const char *mode=args+first+1;
+ return !strcmp(mode,"--paired") || !strcmp(mode,"--incoming-fd");
+}
+static int receiver_slot_available(void){
+ struct receiver_snapshot pid,state1,state2;
+ int present=read_snapshot(RECEIVER_PID,&pid);
+ if(present==0)return 1;
+ if(present!=1)return 0;
+ char *end;errno=0;long old=strtol(pid.text,&end,10);
+ if(errno || old<2 || old>INT_MAX || (*end && strcmp(end,"\n")))return 0;
+#if defined(SYS_pidfd_open) && defined(SYS_pidfd_send_signal)
+ int pidfd=(int)syscall(SYS_pidfd_open,(pid_t)old,0);
+ if(pidfd<0)return errno==ESRCH && current_receiver(&pid);
+ struct pollfd waitfd={pidfd,POLLIN,0};
+ int ready=poll(&waitfd,1,0);
+ if(ready>0 && (waitfd.revents&POLLIN)){close(pidfd);return current_receiver(&pid);}
+ int valid=receiver_identity((pid_t)old) && read_snapshot(RECEIVER_STATE,&state1)==1 &&
+           terminal_receiver(&state1) && current_receiver(&pid);
+ /* A state from before this PID publication belongs to a previous launch.
+  * R2b receiver publishes terminal states only after irreversible cleanup. */
+ if(valid)valid=state1.st.st_mtim.tv_sec>pid.st.st_mtim.tv_sec ||
+               (state1.st.st_mtim.tv_sec==pid.st.st_mtim.tv_sec &&
+                state1.st.st_mtim.tv_nsec>=pid.st.st_mtim.tv_nsec);
+ if(valid)valid=read_snapshot(RECEIVER_STATE,&state2)==1 && same_snapshot(&state1,&state2) &&
+               current_receiver(&pid) && receiver_identity((pid_t)old);
+ if(!valid){close(pidfd);return 0;}
+ /* Signal the pinned task, never a reused numeric PID. No SIGKILL fallback:
+  * retain the incoming connection only after the old task has actually exited. */
+ if(syscall(SYS_pidfd_send_signal,pidfd,SIGTERM,NULL,0)<0 && errno!=ESRCH){close(pidfd);return 0;}
+ int exited=0;
+ for(int elapsed=0;elapsed<2000 && !stop;elapsed+=50){
+    waitfd.revents=0;ready=poll(&waitfd,1,50);
+    if(ready>0 && (waitfd.revents&POLLIN)){exited=1;break;}
+    if(ready<0 && errno!=EINTR)break;
+ }
+ close(pidfd);
+ if(!exited || !current_receiver(&pid))return 0;
+ waitpid((pid_t)old,NULL,WNOHANG);
+ puts("INCOMING_RECEIVER_TERMINAL_REAPED");fflush(stdout);return 1;
+#else
+ /* Without pidfds, do not risk signalling a recycled process identifier. */
+ return kill((pid_t)old,0)<0 && errno==ESRCH && current_receiver(&pid);
+#endif
+}
 static int accept_connection(DBusMessage *m){
  DBusMessageIter i;
  int fd=-1;
@@ -111,14 +218,7 @@ static int accept_connection(DBusMessage *m){
  if(access("/usr/bin/t113-wireless",X_OK) || access("/run/t113-wireless/ap.conf",R_OK)){
     close(fd);puts("INCOMING_RECEIVER_UNAVAILABLE");fflush(stdout);return 0;
  }
- FILE *pf=fopen("/run/t113-wireless/receiver.pid","r");
- int old=0;
- if(pf){fscanf(pf,"%d",&old);fclose(pf);}
- if(old>1 && !kill(old,0)){
-    char path[80],comm[40]={0};snprintf(path,sizeof path,"/proc/%d/comm",old);
-    pf=fopen(path,"r");if(pf){fgets(comm,sizeof comm,pf);fclose(pf);}
-    if(!strcmp(comm,"t113-wireless\n")){close(fd);puts("INCOMING_RECEIVER_BUSY");fflush(stdout);return 0;}
- }
+ if(!receiver_slot_available()){close(fd);puts("INCOMING_RECEIVER_BUSY");fflush(stdout);return 0;}
  pid_t child=fork();
  if(child==0){
     if(dup2(fd,3)<0)_exit(126);
@@ -135,7 +235,7 @@ static int accept_connection(DBusMessage *m){
  }
  close(fd);
  if(child<0)return 0;
- pf=fopen("/run/t113-wireless/receiver.pid","w");
+ FILE *pf=fopen(RECEIVER_PID,"w");
  if(pf){fprintf(pf,"%ld\n",(long)child);fclose(pf);}
  puts("INCOMING_RECEIVER_STARTED");fflush(stdout);return 1;
 }

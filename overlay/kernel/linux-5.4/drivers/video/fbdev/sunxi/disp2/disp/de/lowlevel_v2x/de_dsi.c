@@ -677,6 +677,17 @@ u32 dsi_comb_dphy_pll_set(__u32 sel, __u32 dclk, __u32 mode, __u32 format,
 		n = div_u64(frq * 16, 24000000);
 		div_p = 7;
 		div_m0 = 1;
+	} else if (frq <= div_u64(vco, 4)) {
+		/*
+		 * Fill only the >264..325 MHz gap rejected by v1.2: even
+		 * its largest M0 divider cannot exceed the 1.3 GHz floor.
+		 * Use the v1.0/A133 <=536 MHz P-divider selection here;
+		 * 50 MHz RGB888 / four lanes gives N=100, HS=300 MHz.
+		 * Existing working high-rate configurations stay unchanged.
+		 */
+		n = div_u64(frq * 8, 24000000);
+		div_p = 7;
+		div_m0 = 0;
 	} else {
 		/* Keep the existing v1.2 divider selection for higher rates. */
 		frq_p = frq;

@@ -7,6 +7,8 @@
 #include "projection-output.h"
 #include "audio-output.h"
 #include "h264-config.h"
+#include "receiver-lifecycle.h"
+#include <chrono>
 #include <fstream>
 #include <mutex>
 #include <signal.h>
@@ -21,21 +23,24 @@
 
 static volatile sig_atomic_t stopping;
 static void quit(int){ stopping=1; }
-static void publishState(const char* value){
+static void publishState(const char* value,bool terminal=false){
     static std::mutex lock;
+    static bool finalized=false;
     std::lock_guard<std::mutex> guard(lock);
+    if(finalized)return;
     const char* path="/run/t113-wireless/state";
     std::string tmp=std::string(path)+".tmp";
     { std::ofstream out(tmp); out<<value<<"\n"; if(!out)return; }
     rename(tmp.c_str(),path);
+    if(terminal)finalized=true;
 }
 static void progress(const std::string& line){
     if(line.find("Target device:")==0)return;
     fprintf(stderr,"[bt] %s\n",line.c_str());
     if(line.find("authentication passed")!=std::string::npos)publishState("authenticated");
     if(line.find("sent 0x5703")!=std::string::npos)publishState("wifi");
-    if(line.find("Trigger failed")!=std::string::npos)publishState("failed");
-    if(line.find("Phone reports wireless CarPlay unavailable")!=std::string::npos)publishState("unavailable");
+    // BtTask may retry these failures. Publish terminal failure only on exit,
+    // so discovery cannot reap an in-progress retry as a stale receiver.
 }
 class IncomingStream final : public core::IByteStream {
     int fd;
@@ -209,12 +214,22 @@ int main(int argc,char**argv){
     }
     fprintf(stderr,"Ready %s tcp/%d mdns=%s\n",bench?"BENCH":"PAIRED",rx.port(),rx.avahiError().empty()?"on":"failed");
     std::string buf;
-    bool wasActive=false;
+    bool wasActive=false,everActive=false;
+    PairedReceiverIdleExit idleExit;
+    const char* finalState="disconnected";
     while(!stopping){
         if(incoming && ended)break;
         bool active=rx.sessionActive();
-        if(wasActive && !active) {video.reset();audio.reset();publishState("disconnected");}
+        everActive=everActive || active;
+        if(wasActive && !active) {video.reset();audio.reset();publishState("connecting");}
         wasActive=active;
+        const auto now=std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count();
+        if(bt && idleExit.shouldExit(task.done(),active,rx.connecting(),uint64_t(now))){
+            finalState=everActive?"disconnected":"failed";
+            fprintf(stderr,"Bluetooth trigger finished; no active or negotiating session for 5s, exiting receiver\n");
+            break;
+        }
         char b[128];ssize_t n=read(fd,b,sizeof b);
         if(n>0)buf.append(b,n);
         size_t pos;
@@ -232,5 +247,5 @@ int main(int argc,char**argv){
     cancel=true;
     if(incomingStream)incomingStream->close();
     if(incomingThread.joinable())incomingThread.join();
-    close(fd);unlink(fifo);task.stop();rx.stop();publishState("disconnected");
+    close(fd);unlink(fifo);task.stop();rx.stop();publishState(finalState,true);
 }
