@@ -647,34 +647,60 @@ static s32 dsi_dphy_cfg(u32 sel, struct disp_panel_para *panel)
  * @param mode: dsi operation mode,0:video mode; 1:command mode;
  * @param format:dis pixel format
  * @param lane: dis output lane number
- * return ret: clk
+ * return ret: lane bit clock in Hz, or 0 for invalid PLL parameters
  */
 u32 dsi_comb_dphy_pll_set(__u32 sel, __u32 dclk, __u32 mode, __u32 format,
 			  __u32 lane)
 {
-	u64 frq, vco = 1300000000, frq_p;
+	u64 frq, vco = 1300000000, frq_p, actual;
 	u32 n;
 	u32 div_p = 0, div_m0 = 0, m;
 	u8 pixel_bits[3][4] = {
 	    { 24, 24, 18, 16 }, { 24, 24, 16, 0 }, { 24, 24, 18, 16 } };
 
-	frq = dclk * pixel_bits[mode][format] / lane * 1000000; /* unit:Hz */
-
-	frq_p = frq;
-	for (m = 0; frq_p <= vco;) {
-		m++;
-		frq_p = frq * m;
+	if (sel >= DEVICE_DSI_NUM || !dclk || !lane || lane > 4 ||
+	    mode >= ARRAY_SIZE(pixel_bits) ||
+	    format >= ARRAY_SIZE(pixel_bits[0]) || !pixel_bits[mode][format]) {
+		pr_err("[DISP] DSI%u invalid PLL input: dclk=%u mode=%u format=%u lanes=%u\n",
+		       sel, dclk, mode, format, lane);
+		return 0;
 	}
+	frq = div_u64((u64)dclk * pixel_bits[mode][format] * 1000000, lane);
 
-	n = div_u64(frq_p, 24000000);
-	if (m > 4) {
-		WARN(1, "\033[0m\033[31;1;5mpclk is too small err!!!!\033[0m\n");
-	/* To get the desired hs frequency while meeting the VCO, increase pclk */
-		m = 4;
-		return -1;
+	if (frq <= 264000000) {
+		/*
+		 * Restore the low-rate divider from the T113 Tina 5.0 v1.0
+		 * BSP (065a0b367).  The v1.2 m0-only path cannot represent
+		 * the D320's 24 MHz / RGB888 / four-lane, 144 Mbit/s rate.
+		 * HS = 24 MHz * N / (P + 1) / (M0 + 1).
+		 */
+		n = div_u64(frq * 16, 24000000);
+		div_p = 7;
+		div_m0 = 1;
+	} else {
+		/* Keep the existing v1.2 divider selection for higher rates. */
+		frq_p = frq;
+		for (m = 0; frq_p <= vco;) {
+			m++;
+			frq_p = frq * m;
+		}
+		n = div_u64(frq_p, 24000000);
+		if (m > 4) {
+			pr_err("[DISP] DSI%u lane rate %llu cannot use m0-only PLL\n",
+			       sel, (unsigned long long)frq);
+			return 0;
+		}
+		if (m)
+			div_m0 = m - 1;
 	}
-	if (m)
-		div_m0 = m - 1;
+	if (!n || n > 0xff || div_p > 0xf || div_m0 > 3) {
+		pr_err("[DISP] DSI%u PLL divider out of range: n=%u p=%u m0=%u\n",
+		       sel, n, div_p, div_m0);
+		return 0;
+	}
+	actual = div_u64((u64)24000000 * n, (div_p + 1) * (div_m0 + 1));
+	if (!actual || actual > 0xffffffffULL)
+		return 0;
 
 	dphy_dev[sel]->dphy_pll_reg0.bits.n =
 	    n; /* HS_clk:24MHz*n/(p+1)/(m0+1); */
@@ -684,7 +710,10 @@ u32 dsi_comb_dphy_pll_set(__u32 sel, __u32 dclk, __u32 mode, __u32 format,
 	dphy_dev[sel]->dphy_pll_reg0.bits.m1 = 2; /*?? */
 	dphy_dev[sel]->dphy_pll_reg2.dwval = 0; /*Disable sdm*/
 
-	return 24000000 * n / (div_p + 1) / (div_m0 + 1);
+	pr_info("[DISP] DSI%u PLL: pclk=%u MHz lanes=%u target=%llu Hz actual=%llu Hz n=%u p=%u m0=%u m1=2\n",
+		sel, dclk, lane, (unsigned long long)frq,
+		(unsigned long long)actual, n, div_p, div_m0);
+	return (u32)actual;
 }
 
 __s32 dsi_dphy_open(__u32 sel, struct disp_panel_para *panel)
@@ -694,6 +723,10 @@ __s32 dsi_dphy_open(__u32 sel, struct disp_panel_para *panel)
 #ifdef CONFIG_ARCH_SUN50IW10
 	unsigned int ic_ver = 0;
 #endif
+
+	if (sel >= DEVICE_DSI_NUM || !panel ||
+	    !panel->lcd_dsi_lane || panel->lcd_dsi_lane > 4)
+		return -EINVAL;
 
 	for (i = 0; i < panel->lcd_dsi_lane; i++)
 		lane_den |= (1 << i);
@@ -720,8 +753,17 @@ __s32 dsi_dphy_open(__u32 sel, struct disp_panel_para *panel)
 	dphy_dev[sel]->dphy_ana0.bits.reg_selsck = 0;
 	dphy_dev[sel]->dphy_ana0.bits.reg_rsd = 0;
 	dphy_dev[sel]->combo_phy_reg0.bits.en_cp = 1;
-	dsi_comb_dphy_pll_set(sel, panel->lcd_dclk_freq, panel->lcd_dsi_if,
-			      panel->lcd_dsi_format, panel->lcd_dsi_lane);
+	if (!dsi_comb_dphy_pll_set(sel, panel->lcd_dclk_freq, panel->lcd_dsi_if,
+				   panel->lcd_dsi_format, panel->lcd_dsi_lane)) {
+		dphy_dev[sel]->dphy_gctl.bits.module_en = 0;
+		dphy_dev[sel]->dphy_pll_reg0.bits.pll_en = 0;
+		dphy_dev[sel]->dphy_pll_reg0.bits.en_lvs = 0;
+		dphy_dev[sel]->dphy_pll_reg0.bits.ldo_en = 0;
+		dphy_dev[sel]->dphy_pll_reg0.bits.cp36_en = 0;
+		dphy_dev[sel]->combo_phy_reg0.bits.en_cp = 0;
+		pr_err("[DISP] DSI%u PHY enable aborted: PLL setup failed\n", sel);
+		return -EINVAL;
+	}
 	dphy_dev[sel]->dphy_pll_reg0.bits.pll_en = 1;
 	dphy_dev[sel]->dphy_pll_reg0.bits.en_lvs = 1;
 	dphy_dev[sel]->dphy_pll_reg0.bits.ldo_en = 1;
@@ -830,7 +872,7 @@ __s32 lvds_combphy_open(__u32 sel, struct disp_panel_para *panel)
 u32 dsi_io_open(u32 sel, struct disp_panel_para *panel)
 {
 #ifdef SUPPORT_COMBO_DPHY
-	dsi_dphy_open(sel, panel);
+	return dsi_dphy_open(sel, panel);
 #else
 	dphy_dev[sel]->dphy_ana1.bits.reg_vttmode = 0;
 	dphy_dev[sel]->dphy_ana0.bits.reg_selsck = 0;

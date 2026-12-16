@@ -26,6 +26,7 @@ disp-$(CONFIG_SUNXI_DISP2_FB_ROTATION_SUPPORT) += de/disp_rotation_sw.o
 disp-$(CONFIG_SUNXI_DISP2_FB_HW_ROTATION_SUPPORT) += fb_g2d_rot.o
 
 disp-objs += lcd/panels.o lcd/lcd_source.o lcd/default_panel.o
+disp-$(CONFIG_LCD_SUPPORT_D320FPC2403) += lcd/d320fpc2403.o
 disp-$(CONFIG_LCD_SUPPORT_TESTPLUS_LT9611) += lcd/testplus_lt9611.o
 disp-$(CONFIG_LCD_SUPPORT_M238HVN03) += lcd/m238hvn03.o
 disp-objs += of_service.o de/lcd_debug.o

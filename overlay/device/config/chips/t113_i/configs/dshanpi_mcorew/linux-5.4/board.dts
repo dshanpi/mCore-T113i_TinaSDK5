@@ -253,6 +253,15 @@
 		regulator-always-on;
 	};
 
+	/* TEST PLUS J9.23-25: the touch controller has a fixed 3.3 V rail. */
+	reg_ctp_3v3: ctp-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc-ctp";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+	};
+
 	awlink0: awlink@0x0 {
 		#address-cells = <1>;
 		#size-cells = <0>;
@@ -703,7 +712,7 @@
 	};
 
 	pwm2_pin_a: pwm2@0 {
-		/* Carrier J2 pin 36: LCD_BL_PWM -> T113-i PB11/PWM2. */
+		/* Core J1.36 -> TEST PLUS J9.18 LCD_PWM: PB11/PWM2. */
 		pins = "PB11";
 		function = "pwm2";
 		drive-strength = <10>;
@@ -892,13 +901,36 @@
 };
 
 &twi2 {
-	/* J9.26/27 PD20/21. lt9611ctl owns I2C from user space. */
+	/* J9.26/27 PD20/PD21: Goodix touch, no LT9611 on this target. */
 	clock-frequency = <100000>;
 	pinctrl-0 = <&twi2_pins_a>;
 	pinctrl-1 = <&twi2_pins_b>;
 	pinctrl-names = "default", "sleep";
 	twi_drv_used = <0>;
 	status = "okay";
+
+	ctp@5d {
+		/* Linux 5.4 gt9xxnew OF match; A133 uses a different string. */
+		compatible = "allwinner,goodix";
+		device_type = "ctp";
+		reg = <0x5d>;
+		status = "okay";
+		ctp_name = "gt9xxnew_ts";
+		ctp_twi_id = <2>;
+		ctp_twi_addr = <0x5d>;
+		ctp_screen_max_x = <1024>;
+		ctp_screen_max_y = <768>;
+		ctp_revert_x_flag = <0>;
+		ctp_revert_y_flag = <0>;
+		ctp_exchange_x_y_flag = <0>;
+		ctp_gesture_wakeup = <0>;
+		ctp-supply = <&reg_ctp_3v3>;
+		ctp_power_ldo = "vcc-ctp";
+		ctp_power_ldo_vol = <3300>;
+		/* J9.28 IRQ and J9.29 RESET, separate from LCD reset. */
+		ctp_int_port = <&pio PB 10 GPIO_ACTIVE_HIGH>;
+		ctp_wakeup = <&pio PE 17 GPIO_ACTIVE_HIGH>;
+	};
 };
 
 &twi3 {
@@ -1292,8 +1324,8 @@ chn_cfg_mode     : Hardware DE channel allocation config. 0:single display with 
 	def_output_dev           = <0>;
 
 	fb0_format               = <0>;
-	fb0_width                = <1920>;
-	fb0_height               = <1080>;
+	fb0_width                = <1024>;
+	fb0_height               = <768>;
 
 	fb1_format               = <0>;
 	fb1_width                = <0>;
@@ -1383,33 +1415,46 @@ pull up or pull down(default 0), driver level(default 1), data>
 ;For lvds1: use lvds1_pins_a  and lvds1_pins_b instead
 ;For lvds0: use lvds0_pins_a  and lvds0_pins_b instead
 ;----------------------------------------------------------------------------------*/
-/* TEST PLUS J9 -> HDMI_LT9611_V10 J2. CEA VIC 16.
- * Tina includes sync in hbp/vbp. H 88/44/148, V 4/5/36.
- * dclk in whole MHz. Check actual DSI PLL and VSYNC on the target.
+/* TEST PLUS J9 -> D320FPC2403, source A133 b6 panel timings.
+ * Tina includes sync in hbp/vbp. H 10/5/11, V 6/2/20.
+ * 24 MHz / (1050 * 796) = 28.715 Hz nominal, not 60 Hz.
+ * Rails on J9 are fixed; LCD RESET is PD19, backlight is PB11/PWM2.
  */
 &lcd0 {
 	status = "okay";
 	lcd_used = <1>;
-	lcd_driver_name = "testplus_lt9611";
+	lcd_driver_name = "d320fpc2403";
 	lcd_if = <4>;
-	lcd_x = <1920>;
-	lcd_y = <1080>;
-	lcd_dclk_freq = <148>;
-	lcd_ht = <2200>;
-	lcd_hbp = <192>;
-	lcd_hspw = <44>;
-	lcd_vt = <1125>;
-	lcd_vbp = <41>;
-	lcd_vspw = <5>;
+	lcd_x = <1024>;
+	lcd_y = <768>;
+	lcd_width = <64>;
+	lcd_height = <48>;
+	lcd_dclk_freq = <24>;
+	lcd_ht = <1050>;
+	lcd_hbp = <16>;
+	lcd_hspw = <5>;
+	lcd_vt = <796>;
+	lcd_vbp = <22>;
+	lcd_vspw = <2>;
 	lcd_dsi_if = <0>;
 	lcd_dsi_lane = <4>;
 	lcd_dsi_format = <0>;
 	lcd_dsi_eotp = <0>;
 	lcd_dsi_te = <0>;
 	lcd_frm = <0>;
-	lcd_pwm_used = <0>;
-	lcd_backlight = <0>;
-	lcd_gpio_0 = <&pio PE 17 GPIO_ACTIVE_HIGH>;
+	lcd_gamma_en = <0>;
+	lcd_bright_curve_en = <0>;
+	lcd_cmap_en = <0>;
+	deu_mode = <0>;
+	lcdgamma4iep = <22>;
+	smart_color = <90>;
+	lcd_pwm_used = <1>;
+	lcd_pwm_ch = <2>;
+	lcd_pwm_freq = <50000>;
+	lcd_pwm_pol = <0>;
+	lcd_pwm_max_limit = <255>;
+	lcd_backlight = <50>;
+	lcd_gpio_0 = <&pio PD 19 GPIO_ACTIVE_HIGH>;
 	pinctrl-names = "active", "sleep";
 	pinctrl-0 = <&dsi4lane_pins_a>;
 	pinctrl-1 = <&dsi4lane_pins_b>;
@@ -1726,7 +1771,10 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 };
 
 &pwm2 {
-	status = "disabled";
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&pwm2_pin_a>;
+	pinctrl-1 = <&pwm2_pin_b>;
+	status = "okay";
 };
 
 &pwm3 {
@@ -1777,9 +1825,9 @@ tvd_row*tvd_column is the total tvd channel number to be used in multichannel mo
 };
 
 / {
-	model = "DshanPI mCore T113-i / TEST PLUS V1.1 / LT9611";
+	model = "DshanPI mCore T113-i / TEST PLUS V1.1 / D320FPC2403";
 	chosen {
-		firmware-id = "testplus-lt9611-1080p-r4";
+		firmware-id = "testplus-d320fpc2403-dsi-r1";
 	};
 	leds {
 		compatible = "gpio-leds";

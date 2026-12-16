@@ -1,3 +1,11 @@
+config LCD_SUPPORT_D320FPC2403
+	bool "D320FPC2403 3.2-inch 1024x768 MIPI DSI panel"
+	default n
+	help
+	  Four-lane RGB888 DSI panel on TEST PLUS V1.1 J9.
+	  Uses PD19 reset and PB11/PWM2 backlight; initialization is
+	  ported from the supplied A133 b6 driver.
+
 config LCD_SUPPORT_TESTPLUS_LT9611
 	bool "T113i TEST PLUS V1.1 DSI to LT9611 HDMI"
 	default n

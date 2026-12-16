@@ -1,0 +1,38 @@
+#!/bin/sh
+# D320FPC2403 display and touch diagnostics. Never starts the HDMI bridge.
+run=/run/d320-test
+running() {
+    [ -r "$run/pid" ] || return 1
+    pid=$(cat "$run/pid")
+    [ "$(readlink "/proc/$pid/exe" 2>/dev/null)" = /usr/bin/d320-fb-test ]
+}
+case "$1" in
+    start)
+        running && exit 0
+        mkdir -p "$run" || exit 1
+        chmod 0755 "$run"
+        n=0
+        while [ ! -c /dev/fb0 ] && [ "$n" -lt 15 ]; do
+            sleep 1
+            n=$((n+1))
+        done
+        [ -c /dev/fb0 ] || { echo "D320: /dev/fb0 missing"; exit 1; }
+        nohup /usr/bin/d320-fb-test </dev/null >"$run/test.log" 2>&1 &
+        echo "$!" >"$run/pid"
+        sleep 1
+        running || { cat "$run/test.log"; exit 1; }
+        echo "D320 display/touch test started; log: $run/test.log"
+        ;;
+    stop)
+        if running; then
+            kill "$pid"
+            n=0
+            while running && [ "$n" -lt 5 ]; do sleep 1; n=$((n+1)); done
+            running && exit 1
+        fi
+        rm -f "$run/pid"
+        ;;
+    restart) "$0" stop && exec "$0" start; exit 1 ;;
+    *) echo "Usage: $0 start|stop|restart"; exit 2 ;;
+esac
+exit 0
