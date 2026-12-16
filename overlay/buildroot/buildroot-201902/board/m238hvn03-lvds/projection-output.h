@@ -8,10 +8,39 @@
 #ifndef PROJECTION_CAPTURE
 #include <alsa/asoundlib.h>
 #include <sdk_player/AWStreamPlayer.h>
+#include <fcntl.h>
+#include <linux/fb.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 #endif
+
+struct ProjectionDisplaySize {
+    unsigned width;
+    unsigned height;
+};
+
+inline ProjectionDisplaySize projectionDisplaySize()
+{
+    ProjectionDisplaySize size{1920, 1080};
+#ifndef PROJECTION_CAPTURE
+    int fd = open("/dev/fb0", O_RDONLY | O_CLOEXEC);
+    fb_var_screeninfo info{};
+    bool valid = fd >= 0 && ioctl(fd, FBIOGET_VSCREENINFO, &info) == 0 &&
+                 info.xres > 0 && info.xres <= 4096 &&
+                 info.yres > 0 && info.yres <= 4096;
+    if (fd >= 0) close(fd);
+    if (valid) {
+        size = {info.xres, info.yres};
+    } else {
+        fprintf(stderr, "Cannot query /dev/fb0 size; using 1920x1080 fallback\n");
+    }
+#endif
+    return size;
+}
 
 // Some adapters split a large Annex B NAL across multiple USB messages.
 class Output {
+    ProjectionDisplaySize displaySize;
     std::vector<unsigned char> pending;
     unsigned zeros = 0;
     unsigned count = 0;
@@ -34,10 +63,13 @@ class Output {
 #else
         if (!decoder) {
             awstreamplayer::PlayerParam params{};
-            params.dispW = 1920;
-            params.dispH = 1080;
+            params.dispW = displaySize.width;
+            params.dispH = displaySize.height;
             params.zorder = 20;
             params.codecType = awstreamplayer::CODEC_H264;
+            // Zero src/crop sizes let the decoder use the H.264 SPS dimensions.
+            fprintf(stderr, "Video display rectangle: 0,0 %ux%u\n",
+                    params.dispW, params.dispH);
             decoder = awstreamplayer::AWStreamPlayer::create(&params);
             if (!decoder) throw std::runtime_error("Failed to create AWStreamPlayer");
         }
@@ -76,6 +108,9 @@ class Output {
     }
 
 public:
+    explicit Output(ProjectionDisplaySize size = projectionDisplaySize())
+        : displaySize(size) {}
+
     ~Output()
     {
         closeAudio();

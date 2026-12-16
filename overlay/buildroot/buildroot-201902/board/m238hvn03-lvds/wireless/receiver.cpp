@@ -65,12 +65,15 @@ public:
 };
 class Video final : public core::IVideoOutput {
     std::mutex lock;
+    ProjectionDisplaySize displaySize;
     std::unique_ptr<Output> output;
     std::vector<uint8_t> header;
     bool needHeader=true;
     unsigned frames=0;
     int configuredWidth=0,configuredHeight=0;
 public:
+    explicit Video(ProjectionDisplaySize size):displaySize(size){}
+
     void configure(core::VideoCodec c,int w,int h,const std::vector<uint8_t>& d) override {
         std::lock_guard<std::mutex> guard(lock);
         if(c!=core::VideoCodec::H264 || d.size()<7 || d[0]!=1) return;
@@ -99,7 +102,7 @@ public:
         if(header.empty() || !n || n>2*1024*1024) return false;
         try {
             bool first=!output;
-            if(first) output.reset(new Output);
+            if(first) output.reset(new Output(displaySize));
             if(needHeader) {output->video(header.data(),header.size());needHeader=false;}
             output->video(data,n);
             output->finishUnit();
@@ -133,13 +136,16 @@ int main(int argc,char**argv){
     umask(0077);
     publishState("connecting");
     signal(SIGPIPE,SIG_IGN);signal(SIGTERM,quit);signal(SIGINT,quit);
-    Video video;
+    const ProjectionDisplaySize display=projectionDisplaySize();
+    Video video(display);
     AnalogAudio audio;
     auto services=allplay::posix::makePlatformServices();
     core::airplay::Receiver rx;
     core::airplay::ReceiverConfig cfg;
     cfg.ifname="wlan0";cfg.bindAddr="192.168.53.1";cfg.name="T113i-Drive";
-    cfg.width=1920;cfg.height=1080;cfg.fps=30;cfg.video=&video;
+    cfg.width=display.width;cfg.height=display.height;cfg.fps=30;cfg.video=&video;
+    fprintf(stderr,"CarPlay advertised display: %dx%d @ %d fps\n",
+            cfg.width,cfg.height,cfg.fps);
     cfg.audio=&audio;
     cfg.stateDir=bench?"/run/t113-wireless/bench":"/etc/t113-pairing";
     cfg.mfiDir=bench?"":"/etc/t113-mfi";
@@ -205,6 +211,8 @@ int main(int argc,char**argv){
         size_t pos;
         while((pos=buf.find('\n'))!=std::string::npos){
             int x,y,down;
+            // Control FIFO stays in its existing 1920x1080 logical coordinates.
+            // sendTouch maps these normalized values to the advertised display.
             if(sscanf(buf.c_str(),"%d %d %d",&x,&y,&down)==3 && x>=0 && x<1920 && y>=0 && y<1080)
                 rx.sendTouch({{x/1919.f,y/1079.f,down!=0}});
             buf.erase(0,pos+1);

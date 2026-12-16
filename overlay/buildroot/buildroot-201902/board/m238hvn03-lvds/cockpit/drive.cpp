@@ -5,6 +5,8 @@
 #include <QtGui/QPainterPath>
 #include <QtGui/QMouseEvent>
 #include <QtGui/QKeyEvent>
+#include <QtGui/QScreen>
+#include <QtGui/QTouchEvent>
 #include <QtCore/QDateTime>
 #include <QtCore/QDir>
 #include <QtCore/QProcess>
@@ -12,12 +14,17 @@
 #include <QtCore/QTimer>
 #include <QtNetwork/QNetworkInterface>
 #include <fcntl.h>
+#include <cerrno>
+#include <cstdio>
 #include <signal.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 static volatile sig_atomic_t quitRequested;
 static const char fifo[] = "/run/m238-drive/keys";
+static const char wirelessInputFifo[] = "/run/t113-wireless/input";
+static const QSize logicalSize(1920,1080);
+static const QRect logicalRect(QPoint(0,0),logicalSize);
 static const QString names[] = {"CarPlay","Android Auto","CarLife","ICCOA Carlink"};
 static const char *accent[] = {"#42e59e","#5eafff","#ffd257","#b19afa"};
 static QString family, clockFamily;
@@ -107,6 +114,109 @@ class Drive : public QWidget {
     QString pairing;
     QString wireless;
     QString demoState;
+    int wirelessInputFd=-1;
+    QSocketNotifier *wirelessWriteReady=nullptr;
+    bool wirelessPointerDown=false, wirelessReleasePending=false;
+    bool qtTouchSequence=false;
+    int primaryTouchId=-1;
+    QPoint lastWirelessPoint;
+
+    QRectF uiViewport() const {
+        qreal scale=qMin(width()/1920.,height()/1080.);
+        QSizeF extent(logicalSize.width()*scale,logicalSize.height()*scale);
+        return QRectF(QPointF((width()-extent.width())/2.,(height()-extent.height())/2.),extent);
+    }
+    QPointF uiPosition(const QPointF &physical) const {
+        QRectF area=uiViewport();
+        return QPointF((physical.x()-area.left())*1920./area.width(),
+                       (physical.y()-area.top())*1080./area.height());
+    }
+    QPoint wirelessPosition(const QPointF &physical) const {
+        // The receiver FIFO is a stable 1920x1080 normalized input protocol.
+        // Video fills the physical framebuffer, independently of the UI margins.
+        return QPoint(qBound(0,qRound(physical.x()*1919./qMax(1,width()-1)),1919),
+                      qBound(0,qRound(physical.y()*1079./qMax(1,height()-1)),1079));
+    }
+    void closeWirelessInput() {
+        if(wirelessWriteReady){
+            wirelessWriteReady->setEnabled(false);
+            wirelessWriteReady->deleteLater();wirelessWriteReady=nullptr;
+        }
+        if(wirelessInputFd>=0)::close(wirelessInputFd);
+        wirelessInputFd=-1;wirelessPointerDown=false;wirelessReleasePending=false;
+    }
+    int writeWirelessPoint(bool down) {
+        if(wirelessInputFd<0)return -1;
+        char packet[64];
+        int length=snprintf(packet,sizeof(packet),"%d %d %d\n",
+                            lastWirelessPoint.x(),lastWirelessPoint.y(),down?1:0);
+        ssize_t count;
+        do {count=::write(wirelessInputFd,packet,size_t(length));} while(count<0 && errno==EINTR);
+        if(count==length)return 1;
+        if(count<0 && (errno==EAGAIN || errno==EWOULDBLOCK))return 0;
+        return -1;
+    }
+    void flushWirelessRelease() {
+        if(!wirelessReleasePending)return;
+        int result=writeWirelessPoint(false);
+        if(result==0){
+            // Keep UP pending until the nonblocking FIFO becomes writable.
+            if(wirelessWriteReady)wirelessWriteReady->setEnabled(true);
+            return;
+        }
+        if(result<0)fprintf(stderr,"CarPlay input closed before release could be delivered\n");
+        closeWirelessInput();
+    }
+    void releaseWirelessPointer() {
+        if(!wirelessPointerDown)return;
+        wirelessReleasePending=true;flushWirelessRelease();
+    }
+    void beginWirelessPointer(const QPointF &point) {
+        if(preview || wirelessPointerDown || wirelessReleasePending)return;
+        wirelessInputFd=::open(wirelessInputFifo,O_WRONLY|O_NONBLOCK|O_CLOEXEC|O_NOFOLLOW);
+        if(wirelessInputFd<0){fprintf(stderr,"CarPlay input is not ready\n");return;}
+        struct stat info{};
+        if(fstat(wirelessInputFd,&info) || !S_ISFIFO(info.st_mode) || info.st_uid!=geteuid()){
+            closeWirelessInput();return;
+        }
+        lastWirelessPoint=wirelessPosition(point);
+        if(writeWirelessPoint(true)!=1){closeWirelessInput();return;}
+        wirelessPointerDown=true;
+        wirelessWriteReady=new QSocketNotifier(wirelessInputFd,QSocketNotifier::Write,this);
+        wirelessWriteReady->setEnabled(false);
+        connect(wirelessWriteReady,&QSocketNotifier::activated,this,[this](int){flushWirelessRelease();});
+    }
+    void moveWirelessPointer(const QPointF &point) {
+        if(!wirelessPointerDown || wirelessReleasePending)return;
+        QPoint next=wirelessPosition(point);
+        if(next==lastWirelessPoint)return;
+        lastWirelessPoint=next;
+        if(writeWirelessPoint(true)<0)closeWirelessInput();
+    }
+    void pointerDown(const QPointF &physical) {
+        // Read the session at contact start so a newly displayed video owns
+        // the touch immediately, without waiting for the 500ms status timer.
+        if(!preview)wireless=wirelessState();
+        if(wireless=="streaming") {beginWirelessPointer(physical);return;}
+        if(!uiViewport().contains(physical))return;
+        localPress(uiPosition(physical).toPoint());
+    }
+    void pointerUp(const QPointF &physical) {
+        if(wirelessPointerDown && !wirelessReleasePending)
+            lastWirelessPoint=wirelessPosition(physical);
+        releaseWirelessPointer();
+    }
+    void localPress(const QPoint &pt) {
+        if(streaming){if(qEnvironmentVariableIsEmpty("M238_TOUCH"))openPage(-1);return;}
+        if(page<0){
+            if(QRect(1650,27,219,110).contains(pt)) openPage(4);
+            for(int i=0;i<4;i++) if(card(i).contains(pt))openPage(i);
+        }else if(!QRect(484,237,952,606).contains(pt)||QRect(1300,250,120,110).contains(pt))openPage(-1);
+        else if(page==4 && QRect(925,522,430,66).contains(pt)) command(pt.x()<1140?"1080p":"720p");
+        else if(actionRect(page).contains(pt)) activate();
+        else if(page==2) for(int i=0;i<12;i++) if(keyRect(i).contains(pt))
+            digit(i==9?".":i==10?"0":i==11?"del":QString::number(i+1));
+    }
     QString wirelessState() const {
         bool ok=false;
         int pid=readValue("/run/t113-wireless/receiver.pid").toInt(&ok);
@@ -227,7 +337,7 @@ class Drive : public QWidget {
         }
     }
     void dialog(QPainter &p) {
-        p.fillRect(rect(),QColor(1,9,19,183));
+        p.fillRect(logicalRect,QColor(1,9,19,183));
         box(p,{484,237,952,606},42,QColor("#142237"),QColor("#415673"));
         p.setPen(stroke(pale,4));
         p.drawLine(1343,293,1366,316);p.drawLine(1343,316,1366,293);
@@ -246,7 +356,8 @@ class Drive : public QWidget {
         } else {
             QStringList lines;
             if(page==4) {
-                lines<<"Dshan Drive   /   T113-i     ·     HDMI" << ("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
+                lines<<QString("Dshan Drive   /   T113-i     ·     %1 × %2").arg(width()).arg(height())
+                     << ("本机地址     "+(ip.isEmpty()?QString("未连接"):ip));
                 label(p,{565,522,300,66},"投屏分辨率",28,pale);
                 for(int k=0;k<2;++k){
                     QRect area(925+k*220,522,210,66);
@@ -384,20 +495,50 @@ class Drive : public QWidget {
     }
 protected:
     void paintEvent(QPaintEvent *) override {
-        QPainter p(this); p.setRenderHint(QPainter::Antialiasing);
+        QPainter p(this);p.fillRect(rect(),QColor("#030b16"));
+        QRectF area=uiViewport();
+        p.translate(area.topLeft());p.scale(area.width()/1920.,area.height()/1080.);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
         home(p); if(page>=0) dialog(p);
     }
+    bool event(QEvent *event) override {
+        if(event->type()==QEvent::TouchBegin || event->type()==QEvent::TouchUpdate ||
+           event->type()==QEvent::TouchEnd || event->type()==QEvent::TouchCancel){
+            auto touch=static_cast<QTouchEvent *>(event);
+            if(event->type()==QEvent::TouchBegin){
+                qtTouchSequence=true;primaryTouchId=-1;
+                if(!touch->touchPoints().isEmpty()){
+                    const auto &point=touch->touchPoints().first();
+                    primaryTouchId=point.id();pointerDown(point.pos());
+                }
+            }else{
+                for(const auto &point:touch->touchPoints())if(point.id()==primaryTouchId){
+                    if(point.state()==Qt::TouchPointReleased){pointerUp(point.pos());primaryTouchId=-1;}
+                    else moveWirelessPointer(point.pos());
+                    break;
+                }
+            }
+            if(event->type()==QEvent::TouchEnd || event->type()==QEvent::TouchCancel){
+                releaseWirelessPointer();primaryTouchId=-1;qtTouchSequence=false;
+            }
+            touch->accept();return true;
+        }
+        if(event->type()==QEvent::WindowDeactivate || event->type()==QEvent::Hide)
+            releaseWirelessPointer();
+        return QWidget::event(event);
+    }
     void mousePressEvent(QMouseEvent *e) override {
-        QPoint pt=e->pos();
-        if(streaming){if(qEnvironmentVariableIsEmpty("M238_TOUCH"))openPage(-1);return;}
-        if(page<0){
-            if(QRect(1650,27,219,110).contains(pt)) openPage(4);
-            for(int i=0;i<4;i++) if(card(i).contains(pt))openPage(i);
-        }else if(!QRect(484,237,952,606).contains(pt)||QRect(1300,250,120,110).contains(pt))openPage(-1);
-        else if(page==4 && QRect(925,522,430,66).contains(pt)) command(pt.x()<1140?"1080p":"720p");
-        else if(actionRect(page).contains(pt)) activate();
-        else if(page==2) for(int i=0;i<12;i++) if(keyRect(i).contains(pt))
-            digit(i==9?".":i==10?"0":i==11?"del":QString::number(i+1));
+        if(e->source()!=Qt::MouseEventNotSynthesized || qtTouchSequence || e->button()!=Qt::LeftButton)return;
+        pointerDown(e->localPos());e->accept();
+    }
+    void mouseMoveEvent(QMouseEvent *e) override {
+        if(e->source()!=Qt::MouseEventNotSynthesized || qtTouchSequence || !(e->buttons()&Qt::LeftButton))return;
+        moveWirelessPointer(e->localPos());e->accept();
+    }
+    void mouseReleaseEvent(QMouseEvent *e) override {
+        if(e->source()!=Qt::MouseEventNotSynthesized || qtTouchSequence || e->button()!=Qt::LeftButton)return;
+        pointerUp(e->localPos());e->accept();
     }
     void keyPressEvent(QKeyEvent *e) override{
         switch(e->key()){
@@ -410,17 +551,21 @@ protected:
         }
     }
 public:
-    Drive(const QString &assets,bool sample):preview(sample) {
+    Drive(const QString &assets,bool sample,QSize previewSize=logicalSize):preview(sample) {
         setWindowFlags(Qt::FramelessWindowHint);
-        setFixedSize(1920,1080);
+        setAttribute(Qt::WA_AcceptTouchEvents);
+        QSize physical=sample?previewSize:QGuiApplication::primaryScreen()->geometry().size();
+        if(physical.width()<160 || physical.height()<120)qFatal("Invalid display dimensions");
+        setFixedSize(physical);
+        fprintf(stderr,"Drive display %dx%d; UI 1920x1080; CarPlay input full-screen\n",width(),height());
         QImage image(assets+"/alpine.png");
         if(image.isNull()) qFatal("No wallpaper");
-        scene=QPixmap::fromImage(image.scaled(size(),Qt::IgnoreAspectRatio,Qt::SmoothTransformation));
+        scene=QPixmap::fromImage(image.scaled(logicalSize,Qt::IgnoreAspectRatio,Qt::SmoothTransformation));
         QPainter p(&scene);
         QLinearGradient shade(0,0,0,1080);
         shade.setColorAt(0,QColor(3,14,34,115));shade.setColorAt(.30,QColor(3,14,34,0));
         shade.setColorAt(.56,QColor(5,12,24,0));shade.setColorAt(.9,QColor(5,12,24,181));
-        shade.setColorAt(1,QColor(5,12,24,226));p.fillRect(rect(),shade); p.end();
+        shade.setColorAt(1,QColor(5,12,24,226));p.fillRect(logicalRect,shade); p.end();
         player.setProcessChannelMode(QProcess::MergedChannels);
         connect(&player,&QProcess::readyRead,this,[this]{processLog();});
         connect(&player,&QProcess::errorOccurred,this,[this](QProcess::ProcessError){
@@ -460,7 +605,10 @@ public:
             QString minute=QDateTime::currentDateTimeUtc().toString("yyyyMMddhhmm");
             QString now=address();bool found=adapterFound();
             QString ws=wirelessState();
-            if(ws!=wireless){wireless=ws;update();}
+            if(ws!=wireless){
+                if(ws!="streaming")releaseWirelessPointer();
+                wireless=ws;update();
+            }
             QString next=readValue("/run/t113-pair/state");
             if(next!=pairing){pairing=next;if(confirming())page=0;update();}
             bool available=identityAvailable();
@@ -474,11 +622,18 @@ public:
         refresh.start(500);
         openPage(0);
     }
-    ~Drive() override {stop(); if(discovery.state()!=QProcess::NotRunning){discovery.terminate();discovery.waitForFinished(2000);} if(!preview)unlink(fifo);}
+    ~Drive() override {releaseWirelessPointer();closeWirelessInput();stop(); if(discovery.state()!=QProcess::NotRunning){discovery.terminate();discovery.waitForFinished(2000);} if(!preview)unlink(fifo);}
     bool capture(const QString &out) {
         auto snap=[&](const QString &file){return grab().save(out+"/"+file+".png");};
         if(!snap("home"))return false;
-        command("left");command("ok"); if(page!=0||!snap("carplay"))return false;
+        QRectF viewport=uiViewport();
+        QPointF physicalCard(viewport.left()+card(0).center().x()*viewport.width()/1920.,
+                             viewport.top()+card(0).center().y()*viewport.height()/1080.);
+        QMouseEvent click(QEvent::MouseButtonPress,physicalCard,Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(this,&click);
+        if(page!=0||!snap("carplay"))return false;
+        if(wirelessPosition(QPointF(0,0))!=QPoint(0,0) ||
+           wirelessPosition(QPointF(width()-1,height()-1))!=QPoint(1919,1079))return false;
         command("home");command("carlife");command("ip 192.168.1.50");
         if(page!=2||!snap("carlife"))return false;
         command("ip 300.1.2.3");command("ok");
@@ -491,8 +646,18 @@ public:
 };
 
 int main(int argc,char **argv) {
+    QApplication::setAttribute(Qt::AA_SynthesizeMouseForUnhandledTouchEvents,false);
     QApplication app(argc,argv);
-    bool sample=argc==4 && QByteArray(argv[1])=="--preview";
+    bool sample=(argc==4 || argc==5) && QByteArray(argv[1])=="--preview";
+    QSize previewSize=logicalSize;
+    if(sample && argc==5){
+        auto fields=QString::fromLatin1(argv[4]).split('x');
+        bool validWidth=false,validHeight=false;
+        int w=fields.value(0).toInt(&validWidth),h=fields.value(1).toInt(&validHeight);
+        if(fields.size()!=2 || !validWidth || !validHeight || w<160 || h<120 || w>4096 || h>4096)
+            qFatal("Preview dimensions must be WIDTHxHEIGHT, between 160x120 and 4096x4096");
+        previewSize=QSize(w,h);
+    }
     QString assets=sample?QString::fromLocal8Bit(argv[2]):QString("/usr/share/m238-drive");
     auto load=[&](QString file){
         int id=QFontDatabase::addApplicationFont(assets+"/"+file);
@@ -501,7 +666,8 @@ int main(int argc,char **argv) {
     };
     family=load("DriveSC.ttf");clockFamily=load("Clock.ttf");
     signal(SIGTERM,[](int){quitRequested=1;});
-    Drive window(assets,sample);
+    signal(SIGPIPE,SIG_IGN);
+    Drive window(assets,sample,previewSize);
     if(sample)return window.capture(argv[3])?0:1;
     window.showFullScreen();
     return app.exec();
