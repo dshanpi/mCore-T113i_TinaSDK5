@@ -198,7 +198,7 @@ printf '%s\n' t113i-d320-carplay > "$root/etc/hostname"
 sed -i 's/TEST PLUS HDMI framebuffer/TEST PLUS D320 DSI framebuffer/; s/Dshan Drive on HDMI fb0/Dshan Drive on D320 DSI fb0/' \
     "$root/etc/init.d/S99m238lvds"
 cat > "$root/etc/t113-test-release" <<EOF
-T113i TEST PLUS V1.1 / D320FPC2403 CarPlay demo R2
+T113i TEST PLUS V1.1 / D320FPC2403 CarPlay demo R2a
 Target: 512 MiB DRAM / W25N02KV 256 MiB SPI NAND
 Display: native 1024x768 DSI 4 lane RGB888, 24 MHz reference timing
 Touch: GT9xx on TWI2 at 0x5d, PB10 interrupt, PE17 reset

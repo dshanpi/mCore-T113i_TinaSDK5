@@ -47,8 +47,9 @@ for lib in libfaad.so.2 libopus.so.0; do
     test -f "$sys/lib/$lib" || fail "Missing runtime library: $lib"
 done
 adapter_rel=overlay/buildroot/buildroot-201902/board/m238hvn03-lvds
-inputs=(projection-output.h wireless/build.sh wireless/adapt-allplay.py wireless/audio-output.h
+inputs=(projection-output.h wireless/build.sh wireless/adapt-allplay.py wireless/audio-output.h wireless/h264-config.h
     wireless/iap-check.cpp wireless/linktest.c wireless/mdns.cpp wireless/receiver.cpp wireless/tinyfs.h
+    wireless/tests/h264-config-test.cpp
     cockpit/drive.cpp cockpit/drive.pro cockpit/alpine.png cockpit/DriveSC.ttf cockpit/Clock.ttf cockpit/OFL.txt)
 for file in "${inputs[@]}"; do
     test -f "$src/$adapter_rel/$file" || fail "Missing adapter input: $file"

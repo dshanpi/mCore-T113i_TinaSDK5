@@ -1,8 +1,20 @@
-# D320 开机 CarPlay 演示配置
+# D320 开机 CarPlay 演示配置 R2a
 
 本配置面向 **mCore-T113iW + TEST PLUS V1.1 + D320FPC2403 原生 DSI 屏**，目标为 512 MiB DRAM、W25N02KV 256 MiB SPI NAND。接线、屏参和触摸管脚沿用 [D320 显示配置](../d320-test/README.md)。J9 此时接 D320 模块，不接 LT9611 HDMI 模块。
 
-R2 的目标是开机进入适配 1024×768 屏幕的 Qt 界面，启动 Wi-Fi、蓝牙、热点和底板模拟音频，为 CarPlay 演示准备接收端。R1 的色条/触摸诊断自启不再运行。**这里提供干净 rootfs 制作入口；脚本本身没有执行烧录、手机连接或显示/音频验收。** 功能结果需要按最终 R2 镜像分别记录，不能沿用旧 HDMI 镜像的验收结论。
+本 profile 当前生成 **R2a**：开机进入适配 1024×768 屏幕的 Qt 界面，启动 Wi-Fi、蓝牙、热点和底板模拟音频，为 CarPlay 演示准备接收端。R1 的色条/触摸诊断自启不再运行。rootfs 脚本只负责组装干净文件系统；烧录和实测结果按最终镜像单独记录，不能沿用旧 HDMI 镜像的验收结论。
+
+## R2 问题与 R2a 修复状态
+
+R2 已烧录启动并接通 CarPlay。当前实板已确认 iPhone 实际视频源为 **1024×768**，用户也已确认真实触摸能够操作；这不是仅凭配置字符串判断的原生分辨率。
+
+已定位一处闪画面原因：iPhone 的 H.264 `avcC` 中，SPS 的 `level_idc` 在 `0x1f` 与 `0x20` 之间变化。旧 receiver 看到头部字节变化就调用 `output.reset`，重建播放器和视频层；视频层短暂消失时会露出底下的 Qt 界面。
+
+R2a 在仅有 SPS level 变化时保留现有 Output/播放器，并重新注入更新后的 SPS；其他需要重建的配置变化仍保留对应处理。Qt 在视频 streaming 期间停止绘制，保留触摸输入，减少底层界面刷新对显示的干扰。
+
+**R2a 应用已在实板热更新，仍等待用户验收，尚不能声称闪烁已经解决或运行稳定。** 整幅亮度闪动、残影和长时间播放效果仍待用户确认；音频连续性、重启恢复和新整机镜像的完整验收也需继续记录。当前热更新结果不能冒充尚未交付的 R2a 整机镜像验收。
+
+屏幕沿用 R1 时序：`24 MHz / (1050 × 796)`，名义刷新率约 **28.715 Hz**。CarPlay 的 30 fps 请求不是面板实测刷新率，本版不宣称 60 Hz 或 60 fps。
 
 ## 启动内容
 
@@ -59,15 +71,15 @@ sudo env \
   T113_SOURCE_REVISION="$(git rev-parse HEAD)" \
   bash profiles/d320-carplay/build-rootfs.sh \
     /home/ubuntu/T113-inputs/r6b-demo-rootfs-audit.tar \
-    "$d320_work/rootfs-carplay-r2"
+    "$d320_work/rootfs-carplay-r2a"
 ```
 
-上例假定构建配套的 `runtime-lib/` 已与 receiver 一起放进 `artifacts/`；实际目录不同则修改 `RUNTIME_LIB_DIR`。`DRIVE_BINARY` 和 `RECEIVER_BINARY` 必须是本次准备使用的完整产物路径，不能仅凭同名就使用旧 HDMI 固定尺寸程序。若源码仍有未提交修改，应在 `T113_SOURCE_REVISION` 和配套构建记录中注明实际快照，不能仅记录旧提交。新输出目录必须尚不存在；脚本需要 root 权限恢复 seed 内文件属主，但不会更改原 SDK、输入种子或内核构建目录。
+上例假定本次 **R2a** 应用及构建配套的 `runtime-lib/` 已放进 `artifacts/`；实际目录不同则修改三个应用/运行库输入。`DRIVE_BINARY` 和 `RECEIVER_BINARY` 必须是本次准备使用的完整产物路径，不能仅凭同名就使用 R2 旧接收端或旧 HDMI 固定尺寸程序。若源码仍有未提交修改，应在 `T113_SOURCE_REVISION` 和配套构建记录中注明实际快照，不能仅记录旧提交。新输出目录必须尚不存在；脚本需要 root 权限恢复 seed 内文件属主，但不会更改原 SDK、输入种子或内核构建目录。
 
 成功后生成：
 
 ```text
-rootfs-carplay-r2/
+rootfs-carplay-r2a/
   rootfs/                       # 新的干净 staging 根目录
   rootfs.ubifs                  # 待与 D320 kernel/DTB 一起打包
   module-install.json           # 新模块 release、vermagic、SHA-256
@@ -75,7 +87,7 @@ rootfs-carplay-r2/
   rootfs-input-SHA256SUMS        # 应用和保留启动项的 SHA-256
 ```
 
-UBIFS 参数仍为 `-m 4096 -e 258048 -c 375 -F -x zlib`，只适用于本配置的既定 NAND/分区布局。后续用 [D320 打包入口](../d320-test/BUILD.md) 将该 `rootfs.ubifs` 与配套的 D320 `zImage`、`sunxi.dtb`、`vmlinux` 打包，并用 R2 文件名区分；不要在打包时重新拿 R6 的 HDMI DTB 替换。
+UBIFS 参数仍为 `-m 4096 -e 258048 -c 375 -F -x zlib`，只适用于本配置的既定 NAND/分区布局。后续用 [D320 打包入口](../d320-test/BUILD.md) 将该 `rootfs.ubifs` 与配套的 D320 `zImage`、`sunxi.dtb`、`vmlinux` 打包，并用 R2a 文件名区分；保留已有 R2 产物，不覆盖旧版本，也不要在打包时重新拿 R6 的 HDMI DTB 替换。
 
 ## 按最终镜像验收
 
@@ -96,4 +108,4 @@ tail -n 80 /run/m238-drive/drive.log
 
 `/run/t113-demo/state` 为 `ready` 表示无线初始化和热点启动完成，不代表手机已认证或视频、音频已经可用。若为 `wifi-unavailable`，检查 AIC 模块日志与 vermagic；若为 `bluetooth-unavailable`，检查 `/run/t113-test/bluetooth.log`；热点失败查看 `/run/t113-test/hotspot.log`。不要将可能包含配对信息的完整运行日志直接发布。
 
-继续在实板验证 Qt 全屏布局、真实触摸坐标、CarPlay 发现/配对、视频显示比例与稳定性、底板功放声音连续性及重启后恢复。显示测试和 CarPlay 视频可能使用不同显示层，两者都需验证。制作脚本中的已知私有路径检查只是一道有限检查，发布前仍需单独审查 rootfs 内容，并将镜像与对应差异 SDK 成套保存。
+当前实板已有原生 1024×768 视频源与真实触摸操作的确认。R2a 仍需重点观察 SPS level 切换时是否闪出 Qt、整幅亮度是否变化、有无残影，并验证底板功放声音连续性及重启后恢复；新整机镜像烧录后也应复验显示和触摸。制作脚本中的已知私有路径检查只是一道有限检查，发布前仍需单独审查 rootfs 内容，并将镜像与对应差异 SDK 成套保存。

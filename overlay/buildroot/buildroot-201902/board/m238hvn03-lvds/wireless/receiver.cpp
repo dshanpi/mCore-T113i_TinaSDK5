@@ -6,6 +6,7 @@
 #include "posix/posix.h"
 #include "projection-output.h"
 #include "audio-output.h"
+#include "h264-config.h"
 #include <fstream>
 #include <mutex>
 #include <signal.h>
@@ -68,6 +69,7 @@ class Video final : public core::IVideoOutput {
     ProjectionDisplaySize displaySize;
     std::unique_ptr<Output> output;
     std::vector<uint8_t> header;
+    std::vector<uint8_t> configuration;
     bool needHeader=true;
     unsigned frames=0;
     int configuredWidth=0,configuredHeight=0;
@@ -92,10 +94,17 @@ public:
                 i+=n;
             }
         }
-        if(tmp==header && w==configuredWidth && h==configuredHeight)return;
-        output.reset();needHeader=true;
+        if(d==configuration && w==configuredWidth && h==configuredHeight)return;
+        // iPhone can switch only level_idc while leaving the coded picture and
+        // PPS unchanged. Resending that SPS must not tear down the DE layer.
+        const bool keepDecoder=h264CanKeepDecoderForLevelUpdate(
+            configuration,d,configuredWidth,configuredHeight,w,h);
+        if(!keepDecoder) output.reset();
+        needHeader=true;
+        configuration=d;
         header.swap(tmp);configuredWidth=w;configuredHeight=h;
-        fprintf(stderr,"H264 config %dx%d\n",w,h);
+        fprintf(stderr,"H264 config %dx%d%s\n",w,h,
+                keepDecoder?"; level-only update, keeping decoder":"; decoder reset");
     }
     bool feedAnnexB(const uint8_t* data,size_t n) override {
         std::lock_guard<std::mutex> guard(lock);

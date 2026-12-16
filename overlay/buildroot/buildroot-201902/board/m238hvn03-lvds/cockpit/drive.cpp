@@ -118,6 +118,7 @@ class Drive : public QWidget {
     QSocketNotifier *wirelessWriteReady=nullptr;
     bool wirelessPointerDown=false, wirelessReleasePending=false;
     bool qtTouchSequence=false;
+    bool wirelessOwnsDisplay=false;
     int primaryTouchId=-1;
     QPoint lastWirelessPoint;
 
@@ -196,8 +197,8 @@ class Drive : public QWidget {
     void pointerDown(const QPointF &physical) {
         // Read the session at contact start so a newly displayed video owns
         // the touch immediately, without waiting for the 500ms status timer.
-        if(!preview)wireless=wirelessState();
-        if(wireless=="streaming") {beginWirelessPointer(physical);return;}
+        if(syncWirelessDisplay()) {beginWirelessPointer(physical);return;}
+        if(wirelessOwnsDisplay)return;
         if(!uiViewport().contains(physical))return;
         localPress(uiPosition(physical).toPoint());
     }
@@ -222,6 +223,27 @@ class Drive : public QWidget {
         int pid=readValue("/run/t113-wireless/receiver.pid").toInt(&ok);
         if(!ok || pid<2 || readValue(QString("/proc/%1/comm").arg(pid))!="t113-wireless") return {};
         return readValue("/run/t113-wireless/state");
+    }
+    bool syncWirelessDisplay() {
+        if(preview)return false;
+        const QString next=wirelessState();
+        if(next!=wireless){
+            if(next!="streaming")releaseWirelessPointer();
+            wireless=next;
+        }
+        if(wireless!="streaming")return false;
+        if(!wirelessOwnsDisplay){
+            wirelessOwnsDisplay=true;
+            setUpdatesEnabled(false);
+            fprintf(stderr,"CarPlay owns display; Qt drawing suspended, input remains active\n");
+        }
+        return true;
+    }
+    void requestUiUpdate() {
+        // A queued UI callback must not overwrite a newly arriving video.
+        // Only the refresh timer resumes drawing after a disconnected session.
+        if(syncWirelessDisplay() || wirelessOwnsDisplay)return;
+        QWidget::update();
     }
     QString wirelessLabel() const {
         if(wireless=="streaming")return "无线 CarPlay 画面接收中";
@@ -265,7 +287,7 @@ class Drive : public QWidget {
         return "尚未连接 iPhone";
     }
     void requestDiscovery() {
-        if(preview || confirming() || wirelessBusy())return;
+        if(preview || syncWirelessDisplay() || wirelessOwnsDisplay || confirming() || wirelessBusy())return;
         if(discovery.state()==QProcess::NotRunning){
             pairing.clear();discoveryFailed=false;
             discovery.start("/usr/bin/t113-discover",QStringList{});
@@ -424,7 +446,7 @@ class Drive : public QWidget {
             if(line.contains("timed out")) status="连接超时";
         }
         if(logBuf.size()>4096) logBuf.clear();
-        if(!streaming) update();
+        if(!streaming) requestUiUpdate();
     }
     void stop() {
         if(active()){
@@ -434,6 +456,7 @@ class Drive : public QWidget {
         streaming=false;
     }
     void openPage(int n) {
+        if(syncWirelessDisplay() || wirelessOwnsDisplay)return;
         stop(); status.clear(); focus=-1; page=n;
         if(page==0 && !preview){
             // Refresh before an explicit action so a newly arriving pairing
@@ -441,26 +464,27 @@ class Drive : public QWidget {
             wireless=wirelessState();pairing=readValue("/run/t113-pair/state");
             requestDiscovery();
         }
-        update();
+        requestUiUpdate();
     }
     void activate(){
+        if(syncWirelessDisplay() || wirelessOwnsDisplay)return;
         if(page<0){openPage(focus<0?0:focus);return;}
         if(page==0){
             if(confirming() && readValue("/run/t113-pair/state")==pairing) {
                 QFile marker("/run/t113-pair/ok");
                 if(marker.open(QIODevice::WriteOnly))marker.close();
-            } else if(canReopenDiscovery()) {requestDiscovery();update();}
+            } else if(canReopenDiscovery()) {requestDiscovery();requestUiUpdate();}
             else openPage(-1);
             return;
         }
         if(page>=3){openPage(-1);return;}
-        if(active()){stop();status="已停止";update();return;}
+        if(active()){stop();status="已停止";requestUiUpdate();return;}
         QStringList args;
         if(page==2){
             QHostAddress addr(phone);
             if(addr.protocol()!=QAbstractSocket::IPv4Protocol || addr.toString()!=phone ||
                addr.isLoopback() || addr.isMulticast() || addr==QHostAddress::AnyIPv4 || addr==QHostAddress::Broadcast){
-                status="请检查 IP 地址";update();return;
+                status="请检查 IP 地址";requestUiUpdate();return;
             }
             args<<"--carlife"<<phone;
         } else args<<(usb?"--usb":"--relay");
@@ -469,24 +493,26 @@ class Drive : public QWidget {
         const QString device=qEnvironmentVariable("M238_TOUCH");
         if(device.startsWith("/dev/input/event")) args<<device;
         player.start("/usr/bin/m238-projection",args);
-        update();
+        requestUiUpdate();
     }
     void digit(QString s) {
+        if(syncWirelessDisplay() || wirelessOwnsDisplay)return;
         if(page!=2 || active()) return;
         if(s=="del") phone.chop(1);
         else if(phone.size()<15 && s.size()==1 && QString("0123456789.").contains(s)) phone+=s;
-        status.clear();update();
+        status.clear();requestUiUpdate();
     }
     void command(QString s) {
+        if(syncWirelessDisplay() || wirelessOwnsDisplay)return;
         if(s=="home"||s=="back") openPage(-1);
-        else if((s=="720p"||s=="1080p")&&!active()){fullHD=s=="1080p";update();}
+        else if((s=="720p"||s=="1080p")&&!active()){fullHD=s=="1080p";requestUiUpdate();}
         else if(s=="ok") activate();
         else if(s=="left"||s=="right"){
             if(page<0) focus=focus<0?0:(focus+(s=="left"?4:1))%5;
             else if(page==4) fullHD=s=="left";
-            update();
+            requestUiUpdate();
         }else if(s.startsWith("ip ") && page==2 && !active()){
-            phone=s.mid(3,15);status.clear();update();
+            phone=s.mid(3,15);status.clear();requestUiUpdate();
         }else {
             int idx=QStringList({"carplay","auto","carlife","iccoa","info"}).indexOf(s);
             if(idx>=0) openPage(idx);
@@ -495,6 +521,7 @@ class Drive : public QWidget {
     }
 protected:
     void paintEvent(QPaintEvent *) override {
+        if(syncWirelessDisplay() || wirelessOwnsDisplay)return;
         QPainter p(this);p.fillRect(rect(),QColor("#030b16"));
         QRectF area=uiViewport();
         p.translate(area.topLeft());p.scale(area.width()/1920.,area.height()/1080.);
@@ -503,6 +530,12 @@ protected:
         home(p); if(page>=0) dialog(p);
     }
     bool event(QEvent *event) override {
+        // setUpdatesEnabled(true) queues a redraw. Recheck at delivery, so a
+        // reconnect between the timer and that queued event cannot paint Qt.
+        if((event->type()==QEvent::UpdateRequest || event->type()==QEvent::Paint) &&
+           (syncWirelessDisplay() || wirelessOwnsDisplay)){
+            event->accept();return true;
+        }
         if(event->type()==QEvent::TouchBegin || event->type()==QEvent::TouchUpdate ||
            event->type()==QEvent::TouchEnd || event->type()==QEvent::TouchCancel){
             auto touch=static_cast<QTouchEvent *>(event);
@@ -554,6 +587,7 @@ public:
     Drive(const QString &assets,bool sample,QSize previewSize=logicalSize):preview(sample) {
         setWindowFlags(Qt::FramelessWindowHint);
         setAttribute(Qt::WA_AcceptTouchEvents);
+        setAttribute(Qt::WA_OpaquePaintEvent);
         QSize physical=sample?previewSize:QGuiApplication::primaryScreen()->geometry().size();
         if(physical.width()<160 || physical.height()<120)qFatal("Invalid display dimensions");
         setFixedSize(physical);
@@ -569,19 +603,19 @@ public:
         player.setProcessChannelMode(QProcess::MergedChannels);
         connect(&player,&QProcess::readyRead,this,[this]{processLog();});
         connect(&player,&QProcess::errorOccurred,this,[this](QProcess::ProcessError){
-            status="无法启动接收程序";update();
+            status="无法启动接收程序";requestUiUpdate();
         });
         connect(&player,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),this,[this](int rc,QProcess::ExitStatus){
             processLog();streaming=false;
             if(!rc) status="连接已结束";
             else if(status!="版本不兼容"&&status!="需要厂商认证"&&status!="连接超时") status="连接失败，请检查设备";
-            update();
+            requestUiUpdate();
         });
         connect(&discovery,&QProcess::errorOccurred,this,[this](QProcess::ProcessError){
-            discoveryFailed=true;update();
+            discoveryFailed=true;requestUiUpdate();
         });
         connect(&discovery,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),this,[this](int rc,QProcess::ExitStatus){
-            discoveryFailed=rc!=0;update();
+            discoveryFailed=rc!=0;requestUiUpdate();
         });
         if(preview) return;
         int fd;
@@ -601,26 +635,30 @@ public:
         demoState=readValue("/run/t113-demo/state");
         connect(&refresh,&QTimer::timeout,this,[this]{
             if(quitRequested){qApp->quit();return;}
+            const QString previousWireless=wireless;
+            if(syncWirelessDisplay())return;
+            if(wirelessOwnsDisplay){
+                wirelessOwnsDisplay=false;
+                setUpdatesEnabled(true);
+                fprintf(stderr,"CarPlay released display; Qt menu drawing resumed\n");
+            }
             if(streaming)return;
             QString minute=QDateTime::currentDateTimeUtc().toString("yyyyMMddhhmm");
             QString now=address();bool found=adapterFound();
-            QString ws=wirelessState();
-            if(ws!=wireless){
-                if(ws!="streaming")releaseWirelessPointer();
-                wireless=ws;update();
-            }
+            if(previousWireless!=wireless)requestUiUpdate();
             QString next=readValue("/run/t113-pair/state");
-            if(next!=pairing){pairing=next;if(confirming())page=0;update();}
+            if(next!=pairing){pairing=next;if(confirming())page=0;requestUiUpdate();}
             bool available=identityAvailable();
-            if(available!=identityReady){identityReady=available;update();}
+            if(available!=identityReady){identityReady=available;requestUiUpdate();}
             QString demo=readValue("/run/t113-demo/state");
-            if(demo!=demoState){demoState=demo;update();}
+            if(demo!=demoState){demoState=demo;requestUiUpdate();}
             if(ip!=now||found!=usb||minute!=previousMinute){
-                previousMinute=minute;ip=now;usb=found;update();
+                previousMinute=minute;ip=now;usb=found;requestUiUpdate();
             }
         });
         refresh.start(500);
-        openPage(0);
+        // A UI restart must preserve an already streaming wireless session.
+        if(!syncWirelessDisplay())openPage(0);
     }
     ~Drive() override {releaseWirelessPointer();closeWirelessInput();stop(); if(discovery.state()!=QProcess::NotRunning){discovery.terminate();discovery.waitForFinished(2000);} if(!preview)unlink(fifo);}
     bool capture(const QString &out) {
