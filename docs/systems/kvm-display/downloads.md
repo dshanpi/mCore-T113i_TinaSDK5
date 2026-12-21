@@ -2,6 +2,8 @@
 
 [打开 R2 预发布及全部附件](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/tag/kvm-display-r2-20261221)
 
+第一次使用请跟着[上手教程](first-run.md)操作。只想看画面、听声音时，下载镜像、双端应用和校验文件即可。
+
 本版面向 **mCore-T113iW、512 MiB、W25N02KV 256 MiB SPI NAND、TEST PLUS V1.1、D320 屏和 AIC8800D80 SDIO**。新镜像待上板验证。弱信号下曾出现突发掉帧和声卡欠载，默认接收方案额外缓冲 220 ms。使用前查阅[完整验证范围](validation.md)。
 
 ## 按用途选择文件

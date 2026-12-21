@@ -46,10 +46,15 @@ for (const [file, text] of html) {
 // not hide a missing path from a hardware, scenario or system landing page.
 const d320 = 'systems/d320-carplay';
 const kvm = 'systems/kvm-display';
+const firstRun = kvm + '/first-run';
 const rendered = slug => html.get(path.join(dist, slug === 'index' ? '' : slug, 'index.html')) || '';
 const body = slug => rendered(slug).split('sl-markdown-content')[1]?.split('<footer')[0] || '';
 const links = markup => [...markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m => m[1].split('#')[0]);
 for (const [entry, target] of [
+  ['index', firstRun], ['systems', firstRun], ['scenarios/kvm-display', firstRun],
+  [kvm, firstRun], [kvm + '/downloads', firstRun], [kvm + '/use', firstRun],
+  ...['wiring', 'downloads', 'install', 'quickstart', 'use', 'development', 'validation']
+    .map(page => [firstRun, kvm + '/' + page]),
   ['index', kvm], ['systems', kvm], ['scenarios', 'scenarios/kvm-display'], ['scenarios/kvm-display', kvm],
   ['hardware', kvm], ['hardware/mcore-t113i', kvm], ['hardware/test-plus-v11', kvm], ['hardware/d320fpc2403', kvm],
   ['index', d320], ['systems', d320], ['scenarios/carplay', d320],
@@ -88,6 +93,9 @@ for (const url of [
 }
 if (!body(kvm + '/wiring').includes('data-hardware-explorer-root="kvm"')) {
   failures.push('Missing KVM Display hardware locator');
+}
+for (const slug of [firstRun, kvm + '/use']) {
+  if (!body(slug).includes(base + '/images/kvm-osd-r2.png')) failures.push(slug + ': missing KVM status bar preview');
 }
 for (const scope of ['d320', 'kvm']) {
   const manual = navigationFor(scope);

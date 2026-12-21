@@ -15,5 +15,5 @@
 [KVM Display R2](../../systems/kvm-display/index.md) 提供接收镜像、应用和配套差异 SDK。A133 继续使用兼容的 DsKVM 系统。接收镜像单独占用 T113i 的 NAND，原有系统和身份需要预先备份。
 
 - **只有接收板**也可以先[连接屏幕](../../systems/kvm-display/wiring.md)并做[本地音视频检查](../../systems/kvm-display/quickstart.md)。
-- **已有两板**先看[发送端要求和交付文件](../../systems/kvm-display/downloads.md)，再按[配对与运行](../../systems/kvm-display/use.md)测试。
+- **已有两板**按[上手教程](../../systems/kvm-display/first-run.md)接线、烧录、听左右声道并完成首次配对。已经登记过的设备可直接查看[双板启动步骤](../../systems/kvm-display/use.md)。
 - **需要低延迟远控**时注意当前限制。R2 暂无键鼠回传，实测的应用在弱信号下仍有停顿，额外缓冲也会增加延迟。详见[验证范围](../../systems/kvm-display/validation.md)。

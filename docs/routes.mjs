@@ -46,6 +46,7 @@ export const routes = [
   {"source":"docs/systems/d320-carplay/build.md","slug":"systems/d320-carplay/build","scope":"d320","title":"D320 编译与打包","navTitle":"编译应用、内核与镜像","group":"Tina5 SDK 开发"},
   {"source":"docs/systems/d320-carplay/validation.md","slug":"systems/d320-carplay/validation","scope":"d320","title":"D320 R4 实板验证记录","navTitle":"实测结果与待测项","group":"版本与验证"},
   {"source":"docs/systems/kvm-display/index.md","slug":"systems/kvm-display","scope":"kvm","title":"KVM Display 无线接收屏","navTitle":"系统介绍与阅读路线","group":"开始之前"},
+  {"source":"docs/systems/kvm-display/first-run.md","slug":"systems/kvm-display/first-run","scope":"kvm","title":"KVM Display R2 上手教程 · 从接线到第一帧","navTitle":"上手教程 · 从接线到第一帧","group":"开始之前"},
   {"source":"docs/systems/kvm-display/wiring.md","slug":"systems/kvm-display/wiring","scope":"kvm","title":"连接 D320、底板喇叭与 A133","navTitle":"1. 双板接线","group":"快速启动"},
   {"source":"docs/systems/kvm-display/downloads.md","slug":"systems/kvm-display/downloads","scope":"kvm","title":"KVM Display R2 镜像、应用与 SDK","navTitle":"2. 下载与校验","group":"快速启动"},
   {"source":"docs/systems/kvm-display/install.md","slug":"systems/kvm-display/install","scope":"kvm","title":"把 KVM Display R2 写入 SPI NAND","navTitle":"3. 烧录与首次启动","group":"快速启动"},

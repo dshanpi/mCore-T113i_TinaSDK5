@@ -80,7 +80,7 @@
 
 把电脑的 HDMI 画面和声音送到 T113i。顶部显示接收速率与两端信号强度。接收板用独立系统，整机烧录会覆盖原系统。
 
-[阅读 KVM Display 手册](systems/kvm-display/index.md)　[下载镜像、应用与 SDK](systems/kvm-display/downloads.md)
+[上手教程](systems/kvm-display/first-run.md)　[阅读 KVM Display 手册](systems/kvm-display/index.md)　[下载镜像、应用与 SDK](systems/kvm-display/downloads.md)
 
 </section>
 <section class="system-entry">

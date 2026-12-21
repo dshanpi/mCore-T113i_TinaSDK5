@@ -32,6 +32,8 @@ kvm-display selftest
 kvm-display demo
 ```
 
-观察测试画面是否连续变化，并分别听两只扬声器。画面异常时查 `cat /sys/class/disp/disp/attr/sys`，确认输出为 1024 × 768。需要重插 J9、P1 时先断开所有电源。声音异常时先核对两路喇叭和 `cat /proc/asound/cards`，再查看播放日志有没有写入错误或声卡欠载。
+样片持续两秒。观察黄色方块是否沿网格从左向右移动，第一秒听左声道 440 Hz，第二秒听右声道 660 Hz。样片内容已在电脑端解码核对，实板还需现场观察和试听。
+
+画面异常时查 `cat /sys/class/disp/disp/attr/sys`，确认输出为 1024 × 768。需要重插 J9、P1 时先断开所有电源。声音异常时先核对两路喇叭和 `cat /proc/asound/cards`，再查看播放日志有没有写入错误或声卡欠载。
 
 本地播放正常后继续[双板配对与图传](use.md)。

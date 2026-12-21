@@ -1,6 +1,6 @@
 # 配对与接收 A133 音视频
 
-本页适用于 **A133 DsKVM 发送端和 T113i D320 KVM Display R2 接收端**。第一次配置需要一台可信 Linux 电脑，能分别进入两块板的本地 root Shell，并有私密的文件传递方式。已有同一对板的有效身份时，保留现有文件，直接从第 3 步开始。
+本页适用于 **A133 DsKVM 发送端和 T113i D320 KVM Display R2 接收端**。第一次配置需要一台可信 Linux 电脑，能分别进入两块板的本地 root Shell，并有私密的文件传递方式。首次拷贝文件可见[上手教程第 5 步](first-run.md)。已有同一对板的有效身份时，保留现有文件，直接从第 3 步开始。
 
 ## 1. 两端分别核对
 
@@ -96,7 +96,7 @@ python3 -B tools/rawpair.py /root/kvm-pair "$TX_MAC" "$RX_MAC"
 kvm-display run
 ```
 
-在 **150 秒内**到 **A133** 启动发送程序。
+随后立即在 **A133** 启动发送程序。组网需在约 **150 秒内**完成。
 
 ```sh
 cd /tmp/kvm-tx && chmod 700 . ./* && sh run.sh
@@ -119,6 +119,8 @@ grep '^pair=confirmed ' /run/kvm-display/media.log
 需要对比原 24＋8 前向纠错模式时，结束默认 d81 会话，T113i 改用 `kvm-display run fec`，A133 在发送目录改用 `sh run.sh fec`，两端须使用同一模式。
 
 ## 4. 看懂顶部状态栏
+
+![D320 顶栏示例，接收流量和两端信号强度均为演示值](../../public/images/kvm-osd-r2.png)
 
 | 字段 | 读法 |
 |---|---|

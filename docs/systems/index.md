@@ -47,7 +47,7 @@ J9 直连 MIPI DSI，屏幕自带触摸。实测开机界面与本地视频输�
 
 接收 A133 DsKVM 的 HDMI 画面和 Opus 声音。先做本机自检，再配置双板身份。无线联调仍有突发掉帧和音频欠载。
 
-[进入系统手册](kvm-display/index.md)
+[上手教程](kvm-display/first-run.md) · [进入系统手册](kvm-display/index.md)
 
 [接线](kvm-display/wiring.md) · [烧录](kvm-display/install.md) · [双板配对](kvm-display/use.md)
 

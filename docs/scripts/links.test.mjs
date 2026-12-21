@@ -83,7 +83,7 @@ test('D320 chapters, sidebar and both directions of pagination stay in the DSI m
 
 test('KVM Display hardware and scenario route into an isolated receiver manual', () => {
   const root = 'systems/kvm-display';
-  const chapters = ['index', 'wiring', 'downloads', 'install', 'quickstart', 'use', 'development', 'validation'];
+  const chapters = ['index', 'first-run', 'wiring', 'downloads', 'install', 'quickstart', 'use', 'development', 'validation'];
   const slugs = chapters.map(name => name === 'index' ? root : root + '/' + name);
   assert.equal(contexts.kvm.back, 'systems');
   assert.deepEqual(categories.filter(item => item.scopes.includes('kvm')).map(item => item.slug), ['systems']);
