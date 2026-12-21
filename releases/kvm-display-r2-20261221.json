@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "repository": "dshanpi/mCore-T113i_TinaSDK5",
+  "tag": "kvm-display-r2-20261221",
+  "channel": "prerelease",
+  "hardware": "mCore-T113iW TEST PLUS V1.1 / D320FPC2403 MIPI 1024x768 / 512 MiB / W25N02KV 256 MiB SPI NAND / AIC8800D80 SDIO",
+  "source_commit": "8d501c77ab2149317395e106164f34a0fc9a6c86",
+  "docs_url": "https://dshanpi.github.io/mCore-T113i_TinaSDK5/systems/kvm-display/",
+  "image": {
+    "file": "T113i_D320_KVM_Display_R2.img",
+    "bytes": 122635264,
+    "sha256": "df3ad0ad484595dd90a2214d6e94e7e4d60568f749ada7be75fe610924e9d014"
+  },
+  "sdk": {
+    "file": "T113i_D320_KVM_Display_R2_SDK.tar.gz",
+    "bytes": 122061555,
+    "sha256": "2c4c8ea1178832d0affc8a52e03530eb239d541f85d381b1536bd748a70cbfea"
+  },
+  "applications": {
+    "file": "DsKVM_Direct80_R2_Apps.tar.gz",
+    "bytes": 2370925,
+    "sha256": "2b30d8707dba616f245ac5d70765f27a938d21ea37a7aec82942b73f04c870a2"
+  },
+  "instructions": "README.md",
+  "application_instructions": "APPLICATIONS.md",
+  "build_instructions": "GETTING_STARTED.md",
+  "image_verification": "image-verification.json",
+  "hardware_verification": "hardware-verification.json",
+  "offline_smoke": "arm-smoke.txt",
+  "base_sdk": {
+    "name": "Allwinner Tina5 T113-i SDK",
+    "version": "v1.2 working copy, pinned in meta/source-manifest.xml",
+    "manifest": "meta/source-manifest.xml",
+    "manifest_sha256": "14a81e3003d3a03b781cc4fd2ab9392f889077df6e9a3b352797387e45513569",
+    "source_url": "https://forums.100ask.net/t/topic/7393",
+    "acquisition": "Obtain Tina5 T113-i v1.2 and prepare the toolchain, media sysroot and packing tools per GETTING_STARTED.md. The differential SDK includes the D320 BSP inputs and runtime seed. A fresh build of the entire base SDK has not been verified."
+  },
+  "private_assets_included": false,
+  "known_limitations": [
+    "R2 镜像尚未烧录，未验证冷启动、首次配对、实机硬解、屏幕、喇叭或长稳运行。",
+    "旧接收系统临时运行 d81 时出现突发丢帧与声卡欠载。额外预缓冲 220 ms，无法达到端到端 P95 低于 100 ms 的目标。",
+    "D320 物理分辨率为 1024×768，时序约 58.38 Hz。1080p60 输入按 1024×576 等比显示。",
+    "T113i 私有组主会发信标。两端无线口无 IP，须当地允许使用信道 161 和 80 MHz 频宽。A133 需已安装兼容 DsKVM 媒体服务、presence-wpa 与 wpa_cli。",
+    "需要离线登记。单次拉流最多 3600 秒，断开需手动重启，未实现键鼠回传。",
+    "差异 SDK 依赖预构建 Tina5 v1.2 工具链与媒体库。尚未验证从全新基础 SDK 开始构建。运行库缺少可选 WMV3 插件。"
+  ]
+}

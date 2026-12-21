@@ -45,10 +45,13 @@ for (const [file, text] of html) {
 // Inspect rendered Markdown only: an automatic sidebar or footer link must
 // not hide a missing path from a hardware, scenario or system landing page.
 const d320 = 'systems/d320-carplay';
+const kvm = 'systems/kvm-display';
 const rendered = slug => html.get(path.join(dist, slug === 'index' ? '' : slug, 'index.html')) || '';
 const body = slug => rendered(slug).split('sl-markdown-content')[1]?.split('<footer')[0] || '';
 const links = markup => [...markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m => m[1].split('#')[0]);
 for (const [entry, target] of [
+  ['index', kvm], ['systems', kvm], ['scenarios', 'scenarios/kvm-display'], ['scenarios/kvm-display', kvm],
+  ['hardware', kvm], ['hardware/mcore-t113i', kvm], ['hardware/test-plus-v11', kvm], ['hardware/d320fpc2403', kvm],
   ['index', d320], ['systems', d320], ['scenarios/carplay', d320],
   ['hardware', 'hardware/d320fpc2403'], ['hardware/d320fpc2403', d320]
 ]) {
@@ -72,17 +75,37 @@ for (const slug of [d320, d320 + '/downloads']) {
     }
   }
 }
-const manual = navigationFor('d320');
-for (const { slug } of manual) {
-  const page = rendered(slug);
-  const nav = page.match(/<nav\b[^>]*data-doc-scope="d320"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
-  const chapters = links(nav).filter(href => href.startsWith(hrefFor('systems')) && href !== hrefFor('systems'));
-  if (chapters.join('\n') !== manual.map(item => hrefFor(item.slug)).join('\n')) {
-    failures.push(slug + ': D320 sidebar is missing, incomplete or contains other systems');
-  }
-  for (const [rel, target] of Object.entries(adjacentPages(slug))) {
-    const tag = page.match(new RegExp('<a\\b[^>]*\\brel="' + rel + '"[^>]*>'))?.[0] || '';
-    if (links(tag)[0] !== (target ? target.link : undefined)) failures.push(slug + ': wrong ' + rel + ' chapter');
+// R2 is a separate system, with three paired assets and dedicated FEL instructions.
+const tag = 'kvm-display-r2-20261221';
+const downloads = links(body(kvm + '/downloads'));
+for (const url of [
+  repository + '/releases/tag/' + tag,
+  ...['T113i_D320_KVM_Display_R2.img', 'DsKVM_Direct80_R2_Apps.tar.gz',
+    'T113i_D320_KVM_Display_R2_SDK.tar.gz', 'SHA256SUMS', 'release.json']
+    .map(name => repository + '/releases/download/' + tag + '/' + name)
+]) {
+  if (!downloads.includes(url)) failures.push('Missing KVM Display asset link: ' + url);
+}
+if (!body(kvm + '/wiring').includes('data-hardware-explorer-root="kvm"')) {
+  failures.push('Missing KVM Display hardware locator');
+}
+for (const scope of ['d320', 'kvm']) {
+  const manual = navigationFor(scope);
+  for (const { slug } of manual) {
+    const page = rendered(slug);
+    const nav = page.match(new RegExp('<nav\\b[^>]*data-doc-scope="' + scope + '"[^>]*>[\\s\\S]*?</nav>'))?.[0] || '';
+    if (scope === 'kvm' && links(body(slug)).some(href =>
+      href.startsWith(hrefFor('systems')) && !href.startsWith(hrefFor(kvm)))) {
+      failures.push(slug + ': unexpected link to a different system in KVM Display instructions');
+    }
+    const chapters = links(nav).filter(href => href.startsWith(hrefFor('systems')) && href !== hrefFor('systems'));
+    if (chapters.join('\n') !== manual.map(item => hrefFor(item.slug)).join('\n')) {
+      failures.push(slug + ': manual sidebar is missing, incomplete or contains other systems');
+    }
+    for (const [rel, target] of Object.entries(adjacentPages(slug))) {
+      const tag = page.match(new RegExp('<a\\b[^>]*\\brel="' + rel + '"[^>]*>'))?.[0] || '';
+      if (links(tag)[0] !== (target ? target.link : undefined)) failures.push(slug + ': wrong ' + rel + ' chapter');
+    }
   }
 }
 if (failures.length) { console.error([...new Set(failures)].join('\n')); process.exit(1); }

@@ -44,7 +44,7 @@
 
 ## J9 显示接口
 
-**J9 只能选一路。** 接 [D320 触摸屏](d320fpc2403.md) 时使用 [D320 接线图](../systems/d320-carplay/wiring.md)。下面表格的控制脚用途以 LT9611 为例，两种接法的差异如下。
+**J9 只能选一路。** 接 [D320 触摸屏](d320fpc2403.md) 时按用途查看 [KVM Display 接线图](../systems/kvm-display/wiring.md)或 [CarPlay 接线图](../systems/d320-carplay/wiring.md)。下面表格的控制脚用途以 LT9611 为例，两种接法的差异如下。
 
 | J9 | D320 直连屏 R4 | LT9611 HDMI R6 |
 |---|---|---|
@@ -99,7 +99,7 @@ J9 为 **30 芯、0.5 mm 间距 FPC 连接器**，原理图另标 31、32 为接
 
 按转接件实际引出的网络核对 TX、RX，不以插头朝向猜测。串口模块的电源针留空；需要同时烧录和读串口时，转接件还需保持 USB0 D+/D− 下载通道。需要确认彻底断电时，也要核对串口与 USB 是否存在反向供电路径。
 
-进入 FEL 的按键顺序是：按住 FEL1，短按并松开 AP_RST1，再松开 FEL1。烧录步骤按屏幕选择 [D320 系统](../systems/d320-carplay/install.md) 或 [HDMI 系统](../systems/hdmi-carplay/index.md)。
+进入 FEL 的按键顺序是：按住 FEL1，短按并松开 AP_RST1，再松开 FEL1。按用途选择 [D320 KVM Display](../systems/kvm-display/install.md)、[D320 CarPlay](../systems/d320-carplay/install.md) 或 [HDMI CarPlay](../systems/hdmi-carplay/index.md) 的烧录步骤。
 
 ## 网络接口
 
@@ -125,6 +125,8 @@ J9 为 **30 芯、0.5 mm 间距 FPC 连接器**，原理图另标 31、32 为接
 | J5 | 该路扬声器正端 | 该路扬声器负端 |
 
 **扬声器负端不是 GND，不要把两路负端并接到地。** 阻抗和功率按底板设计选用。当前 HDMI 系统的声音由这些功放输出，HDMI 只传视频。
+
+[无线 HDMI 接收屏](../scenarios/kvm-display/index.md)使用 [KVM Display R2](../systems/kvm-display/index.md)，由 J4、J5 分别输出两路声音。
 
 应用场景：[CarPlay 车载娱乐](../scenarios/carplay.md)。对应教程：[HDMI / CarPlay 系统](../systems/hdmi-carplay/index.md)；技术记录：[无线与音频](../wireless.md)。
 

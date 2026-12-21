@@ -39,6 +39,23 @@ J9 直连 MIPI DSI，屏幕自带触摸。实测开机界面与本地视频输�
 </section>
 <section class="catalog-card">
 
+## KVM Display 无线接收屏
+
+<span class="doc-status available">R2 预发布 · 新镜像待上板</span>
+
+**TEST PLUS V1.1 ＋ D320 ＋ 双 AIC8800D80**
+
+接收 A133 DsKVM 的 HDMI 画面和 Opus 声音。先做本机自检，再配置双板身份。无线联调仍有突发掉帧和音频欠载。
+
+[进入系统手册](kvm-display/index.md)
+
+[接线](kvm-display/wiring.md) · [烧录](kvm-display/install.md) · [双板配对](kvm-display/use.md)
+
+[下载镜像、应用与 SDK](kvm-display/downloads.md)
+
+</section>
+<section class="catalog-card">
+
 ## M238 LVDS 显示
 
 <span class="doc-status historical">历史显示适配</span>
@@ -74,7 +91,7 @@ J9 直连 MIPI DSI，屏幕自带触摸。实测开机界面与本地视频输�
 ## 还没确定选哪个系统
 
 - 已有硬件：先到 [硬件资料](../hardware/index.md) 核对底板、存储和显示接口。
-- 先有产品想法：到 [应用场景](../scenarios/index.md) 选择 CarPlay、工业 HMI 或墨水屏看板。
+- 先有产品想法：到 [应用场景](../scenarios/index.md) 选择 CarPlay、无线接收屏、工业 HMI 或墨水屏看板。
 
 ## 镜像与 SDK 成套下载
 

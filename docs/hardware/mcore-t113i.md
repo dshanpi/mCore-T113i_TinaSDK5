@@ -53,10 +53,11 @@ mCore-T113i 是本项目使用的核心板，底板负责提供显示、下载�
 |---|---|---|
 | TEST PLUS V1.1＋HDMI_LT9611_V10 | [HDMI / CarPlay 系统](../systems/hdmi-carplay/index.md) | 当前 R6 镜像针对 W25N02KV 256 MiB NAND；不能刷到 128 MiB NAND |
 | TEST PLUS V1.1＋D320FPC2403 | [D320 触摸屏 CarPlay 系统](../systems/d320-carplay/index.md) | R4 本地调试版，512 MiB DRAM 与 W25N02KV 256 MiB SPI NAND |
+| TEST PLUS V1.1＋D320FPC2403＋AIC8800D80 SDIO | [KVM Display R2](../systems/kvm-display/index.md) | 接收端预发布，512 MiB DRAM 与 W25N02KV 256 MiB SPI NAND |
 | 2026-12-07 旧底板＋M238HVN03.3 | [历史 LVDS 系统](../systems/lvds/index.md) | 历史目标为 512 MiB SPI NAND；不可与当前 HDMI 镜像互换 |
 
 硬件具备接口不等于该镜像已经完成外设验收。请在对应系统页查看实测状态、下载版本和开发方式。
 
-应用场景：[CarPlay 车载娱乐](../scenarios/carplay.md)、[工业 HMI 的 LVDS 显示基础](../scenarios/hmi.md)。按场景页列出的底板和系统继续阅读。
+应用场景：[CarPlay 车载娱乐](../scenarios/carplay.md)、[无线 HDMI 接收屏](../scenarios/kvm-display/index.md)、[工业 HMI 的 LVDS 显示基础](../scenarios/hmi.md)。按场景页列出的底板和系统继续阅读。
 
 资料依据：[原硬件记录（固定提交）](https://github.com/dshanpi/mCore-T113i_TinaSDK5/blob/6816349b0a69adc2f2e78a38390aa7e1c594f41a/docs/HARDWARE.md)、[接口记录（固定提交）](https://github.com/dshanpi/mCore-T113i_TinaSDK5/blob/6816349b0a69adc2f2e78a38390aa7e1c594f41a/docs/INTERFACES.md)、[历史 LVDS 使用说明](../drive.md)。

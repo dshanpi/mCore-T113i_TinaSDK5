@@ -23,7 +23,7 @@
 
 先选你要做的产品，再看需要的硬件和对应教程。
 
-**CarPlay · 工业 HMI · 墨水屏看板**
+**CarPlay · 无线接收屏 · 工业 HMI · 墨水屏看板**
 
 [选择应用场景](scenarios/index.md)
 
@@ -34,7 +34,7 @@
 
 已确定系统？直接阅读它自己的接线、烧录、使用、开发和下载说明。
 
-**HDMI CarPlay · D320 触摸屏 · M238 LVDS · EinkOS**
+**HDMI CarPlay · D320 CarPlay · KVM Display · M238 LVDS · EinkOS**
 
 [进入系统手册](systems/index.md)
 
@@ -68,6 +68,19 @@
 直接用 J9 驱动 1024 × 768 触摸屏。已有预装板的用户可以先检查屏幕和触摸，不用重刷或连接手机。
 
 [开始阅读 D320 手册](systems/d320-carplay/index.md)　[已装机自检](systems/d320-carplay/quickstart.md)　[查看屏参和源码](systems/d320-carplay/development.md)
+
+</section>
+<section class="system-entry">
+
+### KVM Display 无线接收屏
+
+<span class="doc-status available">R2 预发布 · 新镜像待上板</span>
+
+**A133 DsKVM ＋ 两块 AIC8800D80 ＋ TEST PLUS V1.1 和 D320**
+
+把电脑的 HDMI 画面和声音送到 T113i。顶部显示接收速率与两端信号强度。接收板用独立系统，整机烧录会覆盖原系统。
+
+[阅读 KVM Display 手册](systems/kvm-display/index.md)　[下载镜像、应用与 SDK](systems/kvm-display/downloads.md)
 
 </section>
 <section class="system-entry">

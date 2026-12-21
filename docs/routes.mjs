@@ -17,6 +17,7 @@ export const routes = [
   {"source":"docs/hardware/resources.md","slug":"hardware/resources","scope":"hardware","title":"原理图与硬件资料下载","navTitle":"原理图与资料下载","group":"资料下载"},
   {"source":"docs/scenarios/index.md","slug":"scenarios","scope":"scenarios","title":"按应用场景选教程","navTitle":"全部场景","group":"目录","catalog":true},
   {"source":"docs/scenarios/carplay.md","slug":"scenarios/carplay","scope":"scenarios","title":"CarPlay 车载娱乐","navTitle":"CarPlay 车载娱乐","group":"应用场景"},
+  {"source":"docs/scenarios/kvm-display/index.md","slug":"scenarios/kvm-display","scope":"scenarios","title":"无线 HDMI 接收屏","navTitle":"无线 HDMI 接收屏","group":"应用场景"},
   {"source":"docs/scenarios/hmi.md","slug":"scenarios/hmi","scope":"scenarios","title":"工业 HMI 与 LVDS 显示","navTitle":"工业 HMI","group":"应用场景"},
   {"source":"docs/scenarios/eink.md","slug":"scenarios/eink","scope":"scenarios","title":"墨水屏信息看板","navTitle":"墨水屏信息看板","group":"应用场景"},
   {"source":"docs/systems/index.md","slug":"systems","scope":"systems","title":"系统手册","navTitle":"全部系统","group":"目录","catalog":true,"aliases":["docs/CATALOG.md"]},
@@ -44,6 +45,14 @@ export const routes = [
   {"source":"docs/systems/d320-carplay/development.md","slug":"systems/d320-carplay/development","scope":"d320","title":"D320 差异 SDK 开发","navTitle":"核对底包与修改源码","group":"Tina5 SDK 开发"},
   {"source":"docs/systems/d320-carplay/build.md","slug":"systems/d320-carplay/build","scope":"d320","title":"D320 编译与打包","navTitle":"编译应用、内核与镜像","group":"Tina5 SDK 开发"},
   {"source":"docs/systems/d320-carplay/validation.md","slug":"systems/d320-carplay/validation","scope":"d320","title":"D320 R4 实板验证记录","navTitle":"实测结果与待测项","group":"版本与验证"},
+  {"source":"docs/systems/kvm-display/index.md","slug":"systems/kvm-display","scope":"kvm","title":"KVM Display 无线接收屏","navTitle":"系统介绍与阅读路线","group":"开始之前"},
+  {"source":"docs/systems/kvm-display/wiring.md","slug":"systems/kvm-display/wiring","scope":"kvm","title":"连接 D320、底板喇叭与 A133","navTitle":"1. 双板接线","group":"快速启动"},
+  {"source":"docs/systems/kvm-display/downloads.md","slug":"systems/kvm-display/downloads","scope":"kvm","title":"KVM Display R2 镜像、应用与 SDK","navTitle":"2. 下载与校验","group":"快速启动"},
+  {"source":"docs/systems/kvm-display/install.md","slug":"systems/kvm-display/install","scope":"kvm","title":"把 KVM Display R2 写入 SPI NAND","navTitle":"3. 烧录与首次启动","group":"快速启动"},
+  {"source":"docs/systems/kvm-display/quickstart.md","slug":"systems/kvm-display/quickstart","scope":"kvm","title":"KVM Display 本地自检","navTitle":"4. 检查显示与声音","group":"快速启动"},
+  {"source":"docs/systems/kvm-display/use.md","slug":"systems/kvm-display/use","scope":"kvm","title":"配对与接收 A133 音视频","navTitle":"5. 双板配对与图传","group":"使用与排查"},
+  {"source":"docs/systems/kvm-display/development.md","slug":"systems/kvm-display/development","scope":"kvm","title":"KVM Display R2 开发与重建","navTitle":"差异 SDK 与应用源码","group":"Tina5 SDK 开发"},
+  {"source":"docs/systems/kvm-display/validation.md","slug":"systems/kvm-display/validation","scope":"kvm","title":"KVM Display R2 验证与已知限制","navTitle":"实测数据与待测项","group":"版本与验证"},
   {"source":"docs/systems/lvds/index.md","slug":"systems/lvds","scope":"lvds","title":"M238 LVDS 显示系统","navTitle":"系统介绍","group":"显示适配"},
   {"source":"docs/systems/lvds/wiring.md","slug":"systems/lvds/wiring","scope":"lvds","title":"M238 LVDS：硬件接线","navTitle":"硬件接线","group":"显示适配"},
   {"source":"docs/systems/lvds/development.md","slug":"systems/lvds/development","scope":"lvds","title":"M238 LVDS：显示与 SDK 开发","navTitle":"显示与 SDK 开发","group":"显示适配"},
@@ -85,6 +94,7 @@ export const categories = [
       "systems",
       "hdmi",
       "d320",
+      "kvm",
       "lvds",
       "einkos"
     ]
@@ -121,6 +131,11 @@ export const contexts = {
     "description": "TEST PLUS V1.1 ＋ 3.2 英寸 DSI",
     "back": "systems"
   },
+  "kvm": {
+    "title": "KVM Display",
+    "description": "A133 DsKVM 发送 ＋ D320 接收",
+    "back": "systems"
+  },
   "lvds": {
     "title": "M238 LVDS 显示",
     "description": "专用 LVDS 底板 ＋ M238HVN03",
@@ -149,6 +164,7 @@ export const learningPaths = [
     'systems/hdmi-carplay/install', 'systems/hdmi-carplay/quickstart', 'systems/hdmi-carplay/use',
     'systems/hdmi-carplay/development'],
   routes.filter(page => page.scope === 'd320').map(page => page.slug),
+  routes.filter(page => page.scope === 'kvm').map(page => page.slug),
   ['systems/lvds', 'systems/lvds/downloads', 'systems/lvds/wiring', 'systems/lvds/development'],
 ];
 export function adjacentPages(slug) {
@@ -168,7 +184,7 @@ export const routeForPath = pathname => {
 export function navigationFor(scope) {
   if (scope === 'home') return categories.map(item => ({ ...item, title: item.label, navTitle: item.label, group: '分类入口' }));
   if (scope === 'systems') return routes
-    .filter(item => ['systems', 'systems/hdmi-carplay', 'systems/d320-carplay', 'systems/lvds', 'systems/einkos'].includes(item.slug))
+    .filter(item => ['systems', 'systems/hdmi-carplay', 'systems/d320-carplay', 'systems/kvm-display', 'systems/lvds', 'systems/einkos'].includes(item.slug))
     .map(item => ({ ...item, navTitle: item.scope === 'systems' ? '全部系统' : item.title, group: item.scope === 'systems' ? '目录' : '系统列表' }));
   return routes.filter(item => item.scope === scope);
 }

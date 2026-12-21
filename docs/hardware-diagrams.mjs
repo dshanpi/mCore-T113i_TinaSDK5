@@ -289,3 +289,13 @@ hardwareDiagrams.d320 = {
     return { ...item, ...d320Pins[id] };
   }),
 };
+
+// Same connectors as D320 CarPlay, but FEL and RESET open this system's image instructions.
+hardwareDiagrams.kvm = {
+  ...hardwareDiagrams.d320,
+  title: 'KVM Display · 接收板接口',
+  items: hardwareDiagrams.d320.items.map(item =>
+    ['reset', 'fel'].includes(item.id)
+      ? { ...item, href: '/mCore-T113i_TinaSDK5/systems/kvm-display/install/' }
+      : item),
+};

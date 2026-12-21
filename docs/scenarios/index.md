@@ -18,6 +18,18 @@
 </section>
 <section class="scenario-entry">
 
+## 无线 HDMI 接收屏
+
+用 A133 DsKVM 采集电脑画面，在另一块 T113i 的 D320 小屏上观看，声音从接收板的扬声器输出。
+
+- 准备两端的 AIC8800D80 SDIO 模组和天线，图传接口无需 IP 地址。
+- [KVM Display R2](../systems/kvm-display/index.md) 提供独立接收镜像，暂不支持键鼠回传。
+
+[查看双板组合与限制](kvm-display/index.md)
+
+</section>
+<section class="scenario-entry">
+
 ## 工业 HMI
 
 以 LVDS 大屏显示状态、参数和操作界面，作为设备人机界面的显示基础。

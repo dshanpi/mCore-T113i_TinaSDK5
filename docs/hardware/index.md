@@ -54,6 +54,7 @@
 |---|---|
 | mCore-T113i＋512 MiB DRAM＋W25N02KV 256 MiB SPI NAND＋TEST PLUS V1.1＋LT9611 | [HDMI / CarPlay 系统](../systems/hdmi-carplay/index.md) · [接线教程](../systems/hdmi-carplay/wiring.md) |
 | mCore-T113iW＋512 MiB DRAM＋W25N02KV 256 MiB SPI NAND＋TEST PLUS V1.1＋D320 | [D320 触摸屏 CarPlay](../systems/d320-carplay/index.md) · [接线教程](../systems/d320-carplay/wiring.md) |
+| mCore-T113iW＋512 MiB DRAM＋W25N02KV 256 MiB SPI NAND＋TEST PLUS V1.1＋D320＋AIC8800D80 | [KVM Display R2](../systems/kvm-display/index.md) · [无线接收屏场景](../scenarios/kvm-display/index.md) |
 | T113-i 核心板＋512 MiB SPI NAND＋2026-12-07 旧底板＋M238HVN03.3 | [历史 LVDS 系统](../systems/lvds/index.md) |
 
 想先了解能做什么，可从 [应用场景](../scenarios/index.md) 开始。EinkOS 的板型和屏幕支持以 [其官方文档](https://dshanpi.github.io/EinkOS/) 为准；这里没有将 TEST PLUS 列为已完成墨水屏适配的硬件。

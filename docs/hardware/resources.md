@@ -34,6 +34,7 @@
 | DSI_TFT_D320C2403_V11 模组 | [单页原理图](../public/hardware/dsi-tft-d320c2403-v11.pdf) · [接口定义](d320fpc2403.md) · [配套 R4 文件说明](../systems/d320-carplay/downloads.md)。本站副本隐藏页脚本机目录，保留电路、文件名和日期 |
 | LT9611 HDMI 模块原理图 | [本站 PDF](../public/hardware/hdmi-lt9611-v10.pdf) · [模块接线说明](lt9611.md)；不在上述三个文件的目录内 |
 | HDMI / CarPlay 镜像及同版本差异 SDK | [该系统下载页](../systems/hdmi-carplay/downloads.md)指向对应 GitHub Release；镜像与配套差异 SDK 在同一版本附件中 |
+| D320 无线接收屏 | [KVM Display R2 镜像、应用和差异 SDK](../systems/kvm-display/downloads.md) |
 | 历史 LVDS 适配资料 | [LVDS 系统版本与源码](../systems/lvds/downloads.md)，按历史底板及屏幕版本阅读 |
 | Tina5 SDK 基础包 | [论坛下载入口](https://forums.100ask.net/t/topic/7393)，再按所选系统的开发教程应用配套差异包 |
 

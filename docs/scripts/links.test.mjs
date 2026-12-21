@@ -80,3 +80,23 @@ test('D320 chapters, sidebar and both directions of pagination stay in the DSI m
     assert.equal(next && next.link, i === slugs.length - 1 ? false : hrefFor(slugs[i + 1]), slug + ' next');
   }
 });
+
+test('KVM Display hardware and scenario route into an isolated receiver manual', () => {
+  const root = 'systems/kvm-display';
+  const chapters = ['index', 'wiring', 'downloads', 'install', 'quickstart', 'use', 'development', 'validation'];
+  const slugs = chapters.map(name => name === 'index' ? root : root + '/' + name);
+  assert.equal(contexts.kvm.back, 'systems');
+  assert.deepEqual(categories.filter(item => item.scopes.includes('kvm')).map(item => item.slug), ['systems']);
+  assert.equal(routeForPath(hrefFor('scenarios/kvm-display')).scope, 'scenarios');
+  assert.ok(navigationFor('systems').some(page => page.slug === root));
+  assert.deepEqual(navigationFor('kvm').map(page => page.slug), slugs);
+  assert.equal(rewriteLink('../../systems/kvm-display/index.md', 'docs/scenarios/kvm-display/index.md'), hrefFor(root));
+  for (const [i, slug] of slugs.entries()) {
+    const page = routeForPath(hrefFor(slug));
+    assert.equal(page.scope, 'kvm');
+    assert.equal(page.source, 'docs/' + root + '/' + chapters[i] + '.md');
+    const { prev, next } = adjacentPages(slug);
+    assert.equal(prev && prev.link, i === 0 ? false : hrefFor(slugs[i - 1]), slug + ' prev');
+    assert.equal(next && next.link, i === slugs.length - 1 ? false : hrefFor(slugs[i + 1]), slug + ' next');
+  }
+});
