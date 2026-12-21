@@ -35,7 +35,7 @@ size = 252
 
 [partition]
     name         = boot-resource
-    size         = 504
+    size         = 34272
     downloadfile = "boot-resource.fex"
     user_type    = 0x8000
 
@@ -54,27 +54,21 @@ size = 252
 
 [partition]
     name         = boot
-    size         = 35280
+    size         = 20160
     downloadfile = "boot.fex"
     user_type    = 0x8000
 
 [partition]
     name         = rootfs
-    size         = 50400
-    downloadfile = "rootfs.fex"
+    size         = 191520
+    downloadfile = "rootfs-ubifs.fex"
     user_type    = 0x8000
 
 [partition]
-    name         = recovery
-    size         = 40960
-    ;downloadfile = "recovery.fex"
+    name         = dsp0
+    size         = 2016
+    ;downloadfile = "amp_dsp0.fex"
     user_type    = 0x8000
-
-;[partition]
-;    name         = dsp0
-;    size         = 2048
-;    downloadfile = "amp_dsp0.fex"
-;    user_type    = 0x8000
 
 [partition]
     name         = private
@@ -85,4 +79,3 @@ size = 252
 [partition]
     name         = UDISK
     user_type    = 0x8100
-

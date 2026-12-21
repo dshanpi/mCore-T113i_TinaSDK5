@@ -734,8 +734,8 @@ twi_sda  = port:PE13<2><1><default><default>
 ;----------------------------------------------------------------------------------
 [uart_para]
 uart_debug_port = 0
-uart_debug_tx   = port:PB8<6><1><default><default>
-uart_debug_rx   = port:PB9<6><1><default><default>
+uart_debug_tx   = port:PB08<6><1><default><default>
+uart_debug_rx   = port:PB09<6><1><default><default>
 
 
 ;----------------------------------------------------------------------------------

@@ -1,0 +1,55 @@
+#!/bin/sh
+set -eu
+umask 077
+test "$(id -u)" = 0
+app=/usr/lib/kvm-display
+run=/run/kvm-display
+demo=/usr/share/dskvm/demo.dsav
+case ${1:-status} in
+ inspect)
+    cat /etc/dskvm-release
+    (cd / && sha256sum -c /usr/share/dskvm/radio.sha256)
+    iw dev wlan0 info | grep -E 'type |channel ' || :
+    ip addr show dev wlan0 | awk '/inet6? /{n++} END{print "wlan0 addresses",n+0}'
+    cat /proc/asound/cards
+    test -c /dev/fb0 && test -c /dev/cedar_dev && test -e /sys/class/net/wlan0
+    ;;
+ selftest)
+    "$app/dsmedia" --test <"$demo"
+    echo 'PASS offline DSAV and Opus'
+    ;;
+ demo)
+    ! pidof dsmedia direct d81 >/dev/null 2>&1 || exit 1
+    trap 'dspanel idle || :' EXIT
+    dspanel black
+    "$app/dsmedia" --local <"$demo" >/dev/null
+    ;;
+ pair)
+    test "$#" = 2
+    sh "$app/install-pair.sh" "$2"
+    dspanel wait || :
+    ;;
+ run)
+    test -s /etc/dskvm-raw-lab/link.json || { echo "Receiver not paired"; exit 1; }
+    ! pidof dsmedia direct d81 rf80 osd80 >/dev/null 2>&1 || exit 1
+    test ! -L "$run"
+    mkdir -p "$run"
+    chmod 700 "$run"
+    test ! -e "$run/session.lock"
+    cp "$app"/* "$run/"
+    cd "$run"
+    dspanel black
+    echo 'Waiting for A133 on channel 161. Press Ctrl+C to exit.'
+    trap 'dspanel wait || :' EXIT
+    sh ./run.sh "${2:-repair}"
+    ;;
+ status)
+    if test -s /etc/dskvm-raw-lab/link.json; then echo PAIRED; else echo UNPAIRED; fi
+    if test -d "$run"; then
+        cd "$run"
+        if test -f group.sh; then sh ./group.sh status; fi
+        for f in media.log pcm.log; do if test -s "$f"; then tail -n 3 "$f"; fi; done
+    fi
+    ;;
+ *) echo 'Usage: kvm-display inspect|selftest|demo|pair /path/rx.json|run [repair|fec]|status' >&2; exit 2 ;;
+esac

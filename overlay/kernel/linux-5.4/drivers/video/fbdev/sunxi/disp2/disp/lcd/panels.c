@@ -17,6 +17,15 @@ struct __lcd_panel *panel_array[] = {
 	&default_eink,
 #endif
 	&default_panel,
+#ifdef CONFIG_LCD_SUPPORT_D320FPC2403
+	&d320fpc2403_panel,
+#endif
+#ifdef CONFIG_LCD_SUPPORT_TESTPLUS_LT9611
+	&testplus_lt9611_panel,
+#endif
+#ifdef CONFIG_LCD_SUPPORT_M238HVN03
+	&m238hvn03_panel,
+#endif
 #ifdef CONFIG_LCD_SUPPORT_LT070ME05000
 	&lt070me05000_panel,
 #endif
@@ -26,17 +35,14 @@ struct __lcd_panel *panel_array[] = {
 #ifdef CONFIG_LCD_SUPPORT_T27P06
 	&t27p06_panel,
 #endif
-#ifdef CONFIG_LCD_SUPPORT_AML020T024A_MIPI
-	&aml020t024a_panel,
-#endif
-#ifdef CONFIG_LCD_SUPPORT_LT8912B
-        &lt8912b_panel,
-#endif
 #ifdef CONFIG_LCD_SUPPORT_DX0960BE40A1
 	&dx0960be40a1_panel,
 #endif
 #ifdef CONFIG_LCD_SUPPORT_TFT720X1280
 	&tft720x1280_panel,
+#endif
+#ifdef CONFIG_LCD_SUPPORT_TFT800X1280
+	&tft800x1280_panel,
 #endif
 #ifdef CONFIG_LCD_SUPPORT_S6D7AA0X01
 	&S6D7AA0X01_panel,
@@ -160,4 +166,3 @@ int lcd_init(void)
 
 	return 0;
 }
-

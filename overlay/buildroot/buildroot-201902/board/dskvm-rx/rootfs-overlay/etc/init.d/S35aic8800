@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+case "$1" in
+start)
+    # The dedicated WLAN must never acquire a link-local address on creation.
+    knob=/proc/sys/net/ipv6/conf/default/disable_ipv6
+    if [ -e "$knob" ]; then
+        original=$(cat "$knob")
+        echo 1 > "$knob"
+        trap 'echo "$original" > "$knob"' EXIT
+    fi
+    dir=/lib/modules/$(uname -r)
+    [ -d /sys/module/aic8800_bsp ] || insmod "$dir/aic8800_bsp.ko"
+    [ -d /sys/module/aic8800_fdrv ] || insmod "$dir/aic8800_fdrv.ko" aicwf_dbg_level=0 mesh=1
+    ;;
+stop) : ;;
+*) exit 2 ;;
+esac

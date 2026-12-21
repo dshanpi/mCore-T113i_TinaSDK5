@@ -1,38 +1,25 @@
-# mCore-T113i 系统与开发资料
+# KVM Display R2 · T113i D320
 
-使用介绍、硬件规格、接口与开发说明统一放在 GitHub Pages；每个系统版本的镜像和配套差异化 SDK 放在同一个 GitHub Release。
+面向 mCore-T113iW、TEST PLUS V1.1、512 MiB DRAM、W25N02KV 256 MiB SPI NAND、D320FPC2403 及配套转接板。A133 DsKVM 发送，T113i 接收。两块 AIC8800D80 使用 5805 MHz 私有组，图传口不分配 IP。此分支独立于 CarPlay。
 
-- [文档与使用入口](https://dshanpi.github.io/mCore-T113i_TinaSDK5/)
-- [系统下载与适用硬件](https://dshanpi.github.io/mCore-T113i_TinaSDK5/downloads/)
-- [HDMI R6 演示版镜像与配套差异 SDK](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/tag/hdmi-r6-demo-20261214)
-- [HDMI 适配开发分支](https://github.com/dshanpi/mCore-T113i_TinaSDK5/tree/feature/1080p-hdmi-display)
-- [文档与发布 Skill 门禁](https://github.com/dshanpi/mCore-T113i_TinaSDK5/blob/docs/platform-catalog/skills/dshan-system-release/SKILL.md)
+[系统手册](https://dshanpi.github.io/mCore-T113i_TinaSDK5/systems/kvm-display/) · [预发布下载](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/tag/kvm-display-r2-20261221) · [构建与开发](GETTING_STARTED.md) · [源码分支](https://github.com/dshanpi/mCore-T113i_TinaSDK5/tree/kvm-display)
 
-## 基础 SDK
+**整机预发布**。R2 由干净输入构建，尚未整机烧录、冷启动或完成长稳验收。开发板临时运行 d81 时，150 秒内视频图层缓冲区切换均值为 59.95 次/秒。后续弱信号突发曾丢 29 帧，声卡出现欠载。D320 物理分辨率为 1024×768，1080p 输入按 1024×576 等比显示。d81 额外预缓冲 220 ms，不能满足端到端 P95 低于 100 ms 的目标。没有键鼠回传。
 
-[Tina5 SDK 基础包：百问网论坛下载](https://forums.100ask.net/t/topic/7393)。
+## 从哪里开始
 
-下载基础包后，按对应 Release 差异包中的 `GETTING_STARTED.md` 操作，并用 `meta/source-manifest.xml` 核对固定组件版本。不要叠加论坛中另一款 T113s3-Pro 板的扩展补丁；GitHub 自动生成的 Source code 附件也不能代替配套差异 SDK。
+1. 下载同一个预发布中的镜像、差异 SDK、应用包和校验文件。校验全部文件用 `sha256sum -c SHA256SUMS`。备份原板数据与身份。128 MiB NAND、LT9611、LVDS 板不适用。
+2. 断电连接 TEST PLUS J9 到 D320 转接板 P1，屏体接 J1。喇叭用 J4、J5 差分端，负端不可接地。按手册通过 USB3 进入下载模式，用 [LYNX Imager](https://github.com/dshanpi/lynx-imager/releases) 将 IMAGEWTY 镜像写入 SPI NAND。整机写入会覆盖原系统。
+3. UART0 使用 3.3 V、115200 8N1。启动后先运行 `kvm-display inspect` 和 `kvm-display selftest`。期望 DSAV dry=1、video=120、audio_decoded=100。用 `kvm-display demo` 查看两秒本地测试图，扬声器会发声。
+4. 在受信任的 Linux 电脑解开 `DsKVM_Direct80_R2_Apps.tar.gz`，按包内 [应用说明](apps/README.md) 生成本对设备专用身份。首次启动不会自动配对。接收端先运行 `kvm-display run`，A133 再运行 `sh run.sh`。连接成功前不要启动第二个拉流任务。
 
-## 当前版本
+## 目录
 
-HDMI R6 是 TEST PLUS V1.1＋LT9611、W25N02KV 256 MiB SPI NAND 的**预发布演示版**。镜像不含产品证书、私钥和手机配对数据；新板完成 CarPlay 认证需要在本地单独配置设备身份。
+- `apps/` 包含双端媒体传输、离线配对、接收播放、顶部状态栏、A133 取流和测试代码。
+- `app/panel.cpp` 绘制 D320 空闲页，`overlay/` 保留板级配置、设备树、驱动与启动服务。
+- `scripts/` 提供镜像封装与根文件系统审计，`tests/` 提供 ARM 模拟烟测和合成码流。
+- 差异 SDK 另外包含 `inputs/` 与 `SDK-PAIRING.json`。GitHub 自动生成的源码压缩包缺少这些固定输入。
 
-全新 SDK 从零编译、本版真实手机画面与音频复测、独立断电冷启动和长期播放仍未验收。完整适用范围、验证结果与限制以 [Release](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/tag/hdmi-r6-demo-20261214) 为准。
+预览图使用样例数值。左侧速率含链路协议和补发开销，后两项分别为本端收到对端的信号强度。
 
-## 历史覆盖式差异备份说明
-
-以下保留原仓库说明及历史路径；开发当前 HDMI 版本请使用对应 Release 内的说明。
-
-包含：`repo status` 中实际新增/修改的源码、配置、下载包、固件包；未追踪目录完整展开复制。
-
-排除：`out/`、`bak/`、`project/`、`a133-tina-aidesktop/`、`tools/OpenixCLI/`、`tools/serial_agent/`、`prebuilt/rootfsbuilt/`、`.local_patch/`、编译缓存目录。
-
-注意：`openwrt/target/` 和 `openwrt/openwrt/target/` 是源码配置目录，不按缓存排除。
-
-使用：
-```sh
-/path/to/a133-tina-aidesktop/scripts/apply_overlay.sh /path/to/TinaSDK
-# 审查 meta/delete_list.txt 后，如需删除：
-/path/to/a133-tina-aidesktop/scripts/apply_deletes.sh /path/to/TinaSDK
-```
+![D320 顶部状态栏](docs/osd-preview.png)

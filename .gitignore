@@ -1,0 +1,16 @@
+/inputs/
+/out*/
+/apps/src/rebuild.*/
+/apps/src/dslink/livefeed
+SDK-PAIRING.json
+*.img
+*.pyc
+__pycache__/
+link.json
+mesh.key
+rx.json
+tx.json
+*.log
+wpa.conf
+p2p-peer
+discovery.enabled

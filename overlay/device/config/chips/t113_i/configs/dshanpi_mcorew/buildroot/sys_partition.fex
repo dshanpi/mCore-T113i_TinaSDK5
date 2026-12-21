@@ -10,7 +10,7 @@
 ;    mbr的大小, 以Kbyte为单位
 ;***************************************************************************************************
 [mbr]
-size = 16384
+size = 252
 
 ;***************************************************************************************************
 ;                                              分区配置
@@ -35,49 +35,47 @@ size = 16384
 
 [partition]
     name         = boot-resource
-    size         = 34438
+    size         = 34272
     downloadfile = "boot-resource.fex"
     user_type    = 0x8000
 
 
 [partition]
     name         = env
-    size         = 2048
+    size         = 504
     downloadfile = "env.fex"
     user_type    = 0x8000
 
 [partition]
     name         = env-redund
-    size         = 2048
+    size         = 504
     downloadfile = "env.fex"
     user_type    = 0x8000
 
 [partition]
     name         = boot
-    size         = 35200
+    size         = 20160
     downloadfile = "boot.fex"
     user_type    = 0x8000
 
 [partition]
     name         = rootfs
-    size         = 2097152
-    downloadfile = "rootfs.fex"
+    size         = 191520
+    downloadfile = "rootfs-ubifs.fex"
     user_type    = 0x8000
 
 [partition]
     name         = dsp0
-    size         = 2048
+    size         = 2016
     ;downloadfile = "amp_dsp0.fex"
     user_type    = 0x8000
 
 [partition]
     name         = private
-    size         = 32768
+    size         = 2016
     ro           = 0
     user_type    = 0x8000
 
 [partition]
     name         = UDISK
     user_type    = 0x8100
-
-

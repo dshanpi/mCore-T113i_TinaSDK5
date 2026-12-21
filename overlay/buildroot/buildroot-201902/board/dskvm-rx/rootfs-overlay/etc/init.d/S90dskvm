@@ -1,0 +1,9 @@
+#!/bin/sh
+# No wireless group or media session until the local operator starts one.
+case "$1" in
+ start)
+    if test -s /etc/dskvm-raw-lab/link.json; then dspanel wait; else dspanel idle; fi ;;
+ stop) : ;;
+ status) kvm-display status ;;
+ *) exit 2 ;;
+esac

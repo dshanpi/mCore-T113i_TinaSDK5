@@ -26,9 +26,11 @@ disp-$(CONFIG_SUNXI_DISP2_FB_ROTATION_SUPPORT) += de/disp_rotation_sw.o
 disp-$(CONFIG_SUNXI_DISP2_FB_HW_ROTATION_SUPPORT) += fb_g2d_rot.o
 
 disp-objs += lcd/panels.o lcd/lcd_source.o lcd/default_panel.o
+disp-$(CONFIG_LCD_SUPPORT_D320FPC2403) += lcd/d320fpc2403.o
+disp-$(CONFIG_LCD_SUPPORT_TESTPLUS_LT9611) += lcd/testplus_lt9611.o
+disp-$(CONFIG_LCD_SUPPORT_M238HVN03) += lcd/m238hvn03.o
 disp-objs += of_service.o de/lcd_debug.o
 
-disp-$(CONFIG_LCD_SUPPORT_LT8912B) += lcd/lt8912b.o
 disp-$(CONFIG_LCD_SUPPORT_HE0801A068) += lcd/he0801a068.o
 disp-$(CONFIG_EINK_PANEL_USED) += lcd/default_eink.o
 disp-$(CONFIG_LCD_SUPPORT_LT070ME05000) += lcd/lt070me05000.o
@@ -36,6 +38,7 @@ disp-$(CONFIG_LCD_SUPPORT_WTQ05027D01) += lcd/wtq05027d01.o
 disp-$(CONFIG_LCD_SUPPORT_T27P06) += lcd/t27p06.o
 disp-$(CONFIG_LCD_SUPPORT_DX0960BE40A1) += lcd/dx0960be40a1.o
 disp-$(CONFIG_LCD_SUPPORT_TFT720X1280) += lcd/tft720x1280.o
+disp-$(CONFIG_LCD_SUPPORT_TFT800X1280) += lcd/tft800x1280.o
 disp-$(CONFIG_LCD_SUPPORT_S6D7AA0X01) += lcd/S6D7AA0X01.o
 disp-$(CONFIG_LCD_SUPPORT_GG1P4062UTSW) += lcd/cpu_gg1p4062utsw.o
 disp-$(CONFIG_LCD_SUPPORT_LS029B3SX02) +=  lcd/ls029b3sx02.o
@@ -68,7 +71,6 @@ disp-$(CONFIG_LCD_SUPPORT_K080_IM2HYL802R_800X1280) += lcd/K080_IM2HYL802R_800X1
 disp-$(CONFIG_LCD_SUPPORT_K101_IM2BYL02_L_800X1280) += lcd/K101_IM2BYL02_L_800X1280.o
 disp-$(CONFIG_LCD_SUPPORT_NT35510_MIPI) += lcd/nt35510.o
 disp-$(CONFIG_LCD_SUPPORT_B080UAN01_MIPI1200X1920) += lcd/b080uan01_mipi1200x1920.o
-disp-$(CONFIG_LCD_SUPPORT_AML020T024A_MIPI) += lcd/aml020t024a.o
 disp-y += lcd/super_lcd_driver.o
 
 disp-$(CONFIG_EINK_PANEL_USED) += de/disp_eink_manager.o \
@@ -78,4 +80,3 @@ disp-$(CONFIG_EINK_PANEL_USED) += de/disp_eink_manager.o \
 disp-objs += $(obj_low)
 
 disp-$(CONFIG_SUNXI_DISP2_PQ) += pq/drv_pq.o pq/pq_common.o
-

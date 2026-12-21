@@ -1,0 +1,22 @@
+#!/bin/sh
+# TEST PLUS V1.1: differential LINEOUT -> U1/U16 AW8010 -> J4/J5.
+# SHUTDOWN# is enabled by hardware; no CPU PA-enable GPIO is fitted.
+set_control() {
+    amixer -q -c 0 cset "name=$1" "$2"
+}
+case "$1" in
+    start|restart)
+        set_control 'DAC Digital Volume' 63 &&
+        set_control 'DACL Volume' 160 &&
+        set_control 'DACR Volume' 160 &&
+        set_control 'LINEOUT Volume' 20 &&
+        set_control 'LINEOUTL Output Select' differ &&
+        set_control 'LINEOUTR Output Select' differ &&
+        set_control 'HPOUT Switch' off &&
+        set_control 'LINEOUTL Switch' on &&
+        set_control 'LINEOUTR Switch' on &&
+        set_control 'SPK Switch' on || exit 1
+        ;;
+    stop) ;;
+    *) echo "Usage: $0 start|stop|restart"; exit 2 ;;
+esac

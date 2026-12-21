@@ -32,68 +32,6 @@
 	pmu_safe_vol = <3500>;
 };
 
-&rgb18_pins_a {
-	allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9", \
-	"PD10", "PD11", "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", "PD18", "PD19", \
-	"PD20", "PD21";
-	allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9", \
-	"PD10", "PD11", "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", "PD18", "PD19", \
-	"PD20", "PD21";
-	allwinner,function = "rgb18";
-	allwinner,muxsel = <2>;
-	allwinner,drive = <3>;
-	allwinner,pull = <0>;
-};
-
-&rgb18_pins_b {
-	allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9", \
-	"PD10", "PD11", "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", "PD18", "PD19", \
-	"PD20", "PD21";
-	allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9", \
-	"PD10", "PD11", "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", "PD18", "PD19", \
-	"PD20", "PD21";
-	allwinner,function = "rgb18_suspend";
-	allwinner,muxsel = <7>;
-	allwinner,drive = <1>;
-	allwinner,pull = <0>;
-};
-
-&dsi4lane_pins_a {
-    allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-    allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-    allwinner,function = "dsi4lane";
-    allwinner,muxsel = <4>;
-    allwinner,drive = <3>;
-    allwinner,pull = <0>;
-	};
-
-&dsi4lane_pins_b {
-    allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-    allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-    allwinner,function = "dsi4lane_suspend";
-    allwinner,muxsel = <7>;
-    allwinner,drive = <1>;
-    allwinner,pull = <0>;
-};
-
-&lvds0_pins_a {
-	allwinner,pins  = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-	allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-	allwinner,function = "lvds0";
-	allwinner,muxsel = <3>;
-	allwinner,drive = <3>;
-	allwinner,pull = <0>;
-};
-
-&lvds0_pins_b {
-	allwinner,pins  = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-	allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4", "PD5", "PD6", "PD7", "PD8", "PD9";
-	allwinner,function = "io_disabled";
-	allwinner,muxsel = <7>;
-	allwinner,drive = <3>;
-	allwinner,pull = <0>;
-};
-
 &pwm0_pin_a {
 	pins = "PB5";
 	function = "pwm0";
@@ -109,10 +47,28 @@
 };
 
 &pwm0 {
-        pinctrl-names = "active", "sleep";
-        pinctrl-0 = <&pwm0_pin_a>;
-        pinctrl-1 = <&pwm0_pin_b>;
-        status = "okay";
+	status = "disabled";
+};
+
+&pwm2_pin_a {
+	/* Carrier J2 pin 36: LCD_BL_PWM -> T113-i PB11/PWM2. */
+	pins = "PB11";
+	function = "pwm2";
+	muxsel = <3>;
+	drive-strength = <10>;
+	bias-pull-up;
+};
+
+&pwm2_pin_b {
+	pins = "PB11";
+	function = "gpio_in";
+	muxsel = <0>;
+	bias-pull-down;
+};
+
+&pwm2 {
+	/* Linux owns the panel backlight; U-Boot must leave PB11 untouched. */
+	status = "disabled";
 };
 
 &pwm3_pin_a {
@@ -130,10 +86,8 @@
 };
 
 &pwm3 {
-	pinctrl-names = "active", "sleep";
-	pinctrl-0 = <&pwm3_pin_a>;
-	pinctrl-1 = <&pwm3_pin_b>;
-	status = "okay";
+	/* No PWM backlight on LT9611. */
+	status = "disabled";
 };
 
 &sdc0_pins_a {
@@ -339,144 +293,51 @@
 	};
 };
 
+&dsi4lane_pins_a {
+	allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4",
+			 "PD5", "PD6", "PD7", "PD8", "PD9";
+	allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4",
+			  "PD5", "PD6", "PD7", "PD8", "PD9";
+	allwinner,function = "dsi4lane";
+	allwinner,muxsel = <4>;
+	allwinner,drive = <3>;
+	allwinner,pull = <0>;
+};
+
+&dsi4lane_pins_b {
+	allwinner,pins = "PD0", "PD1", "PD2", "PD3", "PD4",
+			 "PD5", "PD6", "PD7", "PD8", "PD9";
+	allwinner,pname = "PD0", "PD1", "PD2", "PD3", "PD4",
+			  "PD5", "PD6", "PD7", "PD8", "PD9";
+	allwinner,function = "dsi4lane_suspend";
+	allwinner,muxsel = <7>;
+	allwinner,drive = <1>;
+	allwinner,pull = <0>;
+};
+
 &disp {
-	disp_init_enable         = <1>;
-	disp_mode                = <0>;
-
-	screen0_output_type      = <1>;
-	screen0_output_mode      = <4>;
-
-	screen1_output_type      = <3>;
-	screen1_output_mode      = <10>;
-
-	screen1_output_format    = <0>;
-	screen1_output_bits      = <0>;
-	screen1_output_eotf      = <4>;
-	screen1_output_cs        = <257>;
-	screen1_output_range     = <2>;
-	screen1_output_scan      = <0>;
-	screen1_output_aspect_ratio = <8>;
-
-	dev0_output_type         = <1>;
-	dev0_output_mode         = <4>;
-	dev0_screen_id           = <0>;
-	dev0_do_hpd              = <0>;
-
-	dev1_output_type         = <4>;
-	dev1_output_mode         = <10>;
-	dev1_screen_id           = <1>;
-	dev1_do_hpd              = <1>;
-
-	def_output_dev           = <0>;
-
-	fb0_format               = <0>;
-	fb0_width                = <0>;
-	fb0_height               = <0>;
-
-	fb1_format               = <0>;
-	fb1_width                = <0>;
-	fb1_height               = <0>;
-	chn_cfg_mode             = <1>;
-
-	disp_para_zone           = <1>;
-	/*VCC-LCD*/
-/*	dc1sw-supply = <&reg_dc1sw>;*/
-	/*VCC-DSI*/
-/*	eldo3-supply = <&reg_eldo3>;*/
-	/*VCC-PD*/
-/*	dcdc1-supply = <&reg_dcdc1>;*/
+	/* Linux owns the panel; U-Boot must not initialize a display engine. */
+	disp_init_enable = <0>;
+	status = "disabled";
 };
-
-#if 0
-&lcd0 {
-        lcd_used            = <1>;
-
-        lcd_driver_name     = "aml020t024a";
-        lcd_backlight       = <100>;
-        lcd_if              = <4>;
-
-        lcd_x               = <480>;
-        lcd_y               = <360>;
-        lcd_width           = <46>;
-        lcd_height          = <41>;
-        lcd_dclk_freq       = <30>;
-
-        lcd_pwm_used        = <1>;
-        lcd_pwm_ch          = <0>;
-        lcd_pwm_freq        = <1000>;
-        lcd_pwm_pol         = <0>;
-        lcd_pwm_max_limit   = <255>;
-
-        lcd_hbp             = <80>;
-        lcd_ht              = <660>;
-        lcd_hspw            = <4>;
-        lcd_vbp             = <15>;
-        lcd_vt              = <390>;
-        lcd_vspw            = <2>;
-
-        lcd_dsi_if          = <0>;
-        lcd_dsi_lane        = <2>;
-        lcd_lvds_if         = <0>;
-        lcd_lvds_colordepth = <0>;
-        lcd_lvds_mode       = <0>;
-        lcd_frm             = <0>;
-        lcd_hv_clk_phase    = <0>;
-        lcd_hv_sync_polarity= <0>;
-        lcd_io_phase        = <0x0000>;
-        lcd_gamma_en        = <0>;
-        lcd_bright_curve_en = <0>;
-        lcd_cmap_en         = <0>;
-        lcd_fsync_en        = <0>;
-        lcd_fsync_act_time  = <1000>;
-        lcd_fsync_dis_time  = <1000>;
-        lcd_fsync_pol       = <0>;
-
-        deu_mode            = <0>;
-        lcdgamma4iep        = <22>;
-        smart_color         = <90>;
-
-        lcd_gpio_0 =  <&pio PB 7 GPIO_ACTIVE_HIGH>;
-        pinctrl-0 = <&dsi4lane_pins_a>;
-        pinctrl-1 = <&dsi4lane_pins_b>;
-};
-#endif
 
 &lcd0 {
-        lcd_used            = <1>;
-
-        lcd_driver_name     = "panel-lt8912b-hdmi";
-        lcd_backlight       = <255>;
-        lcd_if              = <4>;
-
-        lcd_x               = <1920>;
-        lcd_y               = <1080>;
-        lcd_dclk_freq       = <148>;
-
-        lcd_hbp             = <192>;
-        lcd_ht              = <2200>;
-        lcd_hspw            = <44>;
-        lcd_vbp             = <41>;
-        lcd_vt              = <1125>;
-        lcd_vspw            = <5>;
-
-        lcd_dsi_lane        = <4>;
-        lcd_dsi_if          = <0>;
-        lcd_dsi_format      = <0>;
-        lcd_dsi_te          = <0>;
-        lcd_frm             = <0>;
-        lcd_io_phase        = <0>;
-        lcd_gamma_en        = <0>;
-        lcd_bright_curve_en = <0>;
-        lcd_cmap_en         = <0>;
-
-        deu_mode            = <0>;
-        lcdgamma4iep        = <22>;
-        smart_color         = <90>;
-
-        lcd_gpio_0 = <&pio PE 17 GPIO_ACTIVE_HIGH>;
-        pinctrl-0 = <&dsi4lane_pins_a>;
-        pinctrl-1 = <&dsi4lane_pins_b>;
+	/* No DSI pins, RESET GPIO or backlight PWM are owned by U-Boot. */
+	lcd_used = <0>;
+	status = "disabled";
 };
+
+/* Keep unused display outputs out of the U-Boot DTB. */
+/delete-node/ &lcd1;
+/delete-node/ &eink;
+/delete-node/ &rgb24_pins_a;
+/delete-node/ &rgb24_pins_b;
+/delete-node/ &rgb18_pins_a;
+/delete-node/ &rgb18_pins_b;
+/delete-node/ &lvds0_pins_a;
+/delete-node/ &lvds0_pins_b;
+/delete-node/ &dsi2lane_pins_a;
+/delete-node/ &dsi2lane_pins_b;
 
 &r_pio {
         twi2_pins_a: twi2@0 {
@@ -512,8 +373,6 @@
 	pwm7 = &pwm7;
 	disp = &disp;
 	lcd0 = &lcd0;
-	lcd1 = &lcd1;
-	eink = &eink;
 	spi0 = &spi0;
 	twi2 = &twi2;
 };
