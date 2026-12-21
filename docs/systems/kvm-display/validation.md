@@ -16,6 +16,12 @@
 
 ARM 测试在 Linux 上通过 QEMU 用户模式运行，使用隔离的网络和空设备目录。详见 [arm-smoke.txt 测试记录](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/kvm-display-r2-20261221/arm-smoke.txt)及[重建和离线复测步骤](development.md)。从全新基础 SDK 开始全量编译仍待验证。
 
+### 从发布附件重建
+
+在已准备好的 Tina5 v1.2 环境中，解压本版差异 SDK 和双端应用包后重新构建。输入、应用源码和板级改动共 332 项摘要均匹配。重建的接收程序与应用包 `rx` 目录逐文件一致，ARM 隔离测试和 7 项离线配对工具测试均通过。
+
+两次构建的内核、设备树和根文件系统内的文件内容相同。两次使用的创建权限掩码不同，`/etc/issue`、`/etc/hostname`、`/etc/dskvm-release` 和 `/usr/share/dskvm/radio.sha256` 的权限分别为首次 0664、重建 0644。UBIFS 和整机镜像的摘要也有变化。下载原始镜像时须完全匹配发布摘要，重建时请保留本次生成的 `image-verification.json` 用于逐项核对。
+
 **待实板验收**的项目包括 SPI NAND 写入、独立冷启动、首次配对、双机无线收发、H.264 硬件解码、D320 显示、左右扬声器和长时间运行。详见 [hardware-verification.json](https://github.com/dshanpi/mCore-T113i_TinaSDK5/releases/download/kvm-display-r2-20261221/hardware-verification.json)。
 
 ## 已有接收板的临时应用测试
